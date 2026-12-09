@@ -239,7 +239,7 @@ export function PlannerScreen({
           aria-label="Usar mi ubicación actual"
           variant="ghost"
           size="sm"
-          className="absolute bottom-3 right-3 z-20 h-12 w-12 shrink-0 rounded-full border border-white/15 bg-ink-950/85 text-white"
+          className="absolute bottom-16 right-3 z-20 h-12 w-12 shrink-0 rounded-full border border-white/15 bg-ink-950/85 text-white"
         >
           {gpsStatus === "locating" ? (
             <Spinner className="h-5 w-5" color="success" size="sm" />
