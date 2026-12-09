@@ -1,0 +1,149 @@
+export type MapStyleId =
+  | "esri-dark"
+  | "esri-light"
+  | "esri-imagery"
+  | "esri-topo"
+  | "esri-street"
+  | "osm-standard";
+
+export interface MapStyle {
+  id: MapStyleId;
+  name: string;
+  description: string;
+  url: string;
+  subdomains?: string;
+  attribution: string;
+  maxNativeZoom: number;
+  maxZoom: number;
+  previewColor: string;
+}
+
+export interface VoiceSettings {
+  enabled: boolean;
+  rate: number;
+  pitch: number;
+  volume: number;
+  language: "es-ES" | "es-MX" | "es-419";
+}
+
+export interface AppSettings {
+  mapStyle: MapStyleId;
+  voice: VoiceSettings;
+  units: "metric" | "imperial";
+  autoRecalc: boolean;
+  recalcThresholdMeters: number;
+  recalcThresholdDurationMs: number;
+  showNextCue: boolean;
+  zoomOnManeuver: boolean;
+  keepScreenOn: boolean;
+  reduceMotion: boolean;
+  highContrast: boolean;
+}
+
+export const DEFAULT_SETTINGS: AppSettings = {
+  mapStyle: "esri-dark",
+  voice: {
+    enabled: true,
+    rate: 1.03,
+    pitch: 1,
+    volume: 1,
+    language: "es-ES",
+  },
+  units: "metric",
+  autoRecalc: true,
+  recalcThresholdMeters: 40,
+  recalcThresholdDurationMs: 4000,
+  showNextCue: true,
+  zoomOnManeuver: true,
+  keepScreenOn: true,
+  reduceMotion: false,
+  highContrast: false,
+};
+
+const ESRI_ATTRIBUTION = "© Esri, HERE, Garmin, © OpenStreetMap contributors";
+
+/**
+ * Solo estilos con teselas públicas sin clave. Los proveedores que exigen una
+ * API key (Stadia, CARTO) o que retiraron su servicio (Stamen, wmflabs) se
+ * eliminaron para no ofrecer opciones que se ven en blanco.
+ */
+export const MAP_STYLES: MapStyle[] = [
+  {
+    id: "esri-dark",
+    name: "Esri Dark Gray",
+    description: "Oscuro oficial de Esri, sin clave API y con gran contraste.",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    attribution: ESRI_ATTRIBUTION,
+    maxNativeZoom: 16,
+    maxZoom: 19,
+    previewColor: "#20232a",
+  },
+  {
+    id: "esri-light",
+    name: "Esri Light Gray",
+    description: "Claro y neutro, ideal para conducir de día.",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    attribution: ESRI_ATTRIBUTION,
+    maxNativeZoom: 16,
+    maxZoom: 19,
+    previewColor: "#e9e9e9",
+  },
+  {
+    id: "esri-imagery",
+    name: "Satélite",
+    description: "Imagen aérea de Esri, útil para referencias visuales.",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    attribution: "© Esri, Maxar, Earthstar Geographics, © OpenStreetMap contributors",
+    maxNativeZoom: 17,
+    maxZoom: 19,
+    previewColor: "#39433a",
+  },
+  {
+    id: "esri-topo",
+    name: "Esri Topographic",
+    description: "Mapa topográfico claro con nombres de calles y relieves.",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+    attribution: ESRI_ATTRIBUTION,
+    maxNativeZoom: 19,
+    maxZoom: 19,
+    previewColor: "#e7e1d5",
+  },
+  {
+    id: "esri-street",
+    name: "Esri Streets",
+    description: "Calles a color, clara y con nombres de vías.",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    attribution: ESRI_ATTRIBUTION,
+    maxNativeZoom: 19,
+    maxZoom: 19,
+    previewColor: "#eee9df",
+  },
+  {
+    id: "osm-standard",
+    name: "OpenStreetMap",
+    description: "El mapa clásico de OSM, claro y muy detallado.",
+    url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    subdomains: "abc",
+    attribution: "© OpenStreetMap contributors",
+    maxNativeZoom: 19,
+    maxZoom: 19,
+    previewColor: "#f2efe9",
+  },
+];
+
+export function getMapStyle(id: MapStyleId): MapStyle {
+  return MAP_STYLES.find((s) => s.id === id) ?? MAP_STYLES[0];
+}
+
+/**
+ * Tesela de muestra de Madrid para las tarjetas de configuración. Se pide a
+ * z12, que existe en todos los proveedores y ocupa muy poco.
+ */
+export function mapStylePreviewUrl(style: MapStyle): string {
+  return style.url
+    .replace("{s}", "a")
+    .replace("{z}", "12")
+    .replace("{x}", "2005")
+    .replace("{y}", "1544")
+    .replace("{r}", "");
+}

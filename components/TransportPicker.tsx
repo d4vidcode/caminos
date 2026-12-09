@@ -1,0 +1,63 @@
+"use client";
+
+import type { TravelMode } from "@/types/navigation";
+import { CarIcon, MotorcycleIcon, WalkIcon } from "@/components/icons";
+
+const MODES: Array<{
+  id: TravelMode;
+  label: string;
+  detail: string;
+  Icon: typeof CarIcon;
+}> = [
+  { id: "auto", label: "Auto", detail: "Ruta rápida", Icon: CarIcon },
+  {
+    id: "motorcycle",
+    label: "Moto",
+    detail: "Evita autopistas",
+    Icon: MotorcycleIcon,
+  },
+  { id: "pedestrian", label: "A pie", detail: "Calles y senderos", Icon: WalkIcon },
+];
+
+interface TransportPickerProps {
+  mode: TravelMode;
+  onChange: (mode: TravelMode) => void;
+}
+
+export function TransportPicker({ mode, onChange }: TransportPickerProps) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Modo de transporte"
+      className="grid grid-cols-3 gap-2.5"
+    >
+      {MODES.map(({ id, label, detail, Icon }) => {
+        const selected = mode === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            onClick={() => onChange(id)}
+            className={`flex min-h-[86px] flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-3 transition-colors active:scale-[0.98] ${
+              selected
+                ? "border-neon bg-neon text-ink-950 shadow-neon"
+                : "border-ink-line bg-ink-850 text-white hover:border-white/25"
+            }`}
+          >
+            <Icon className={`h-7 w-7 ${selected ? "text-ink-950" : "text-white"}`} />
+            <span className="text-sm font-extrabold leading-none">{label}</span>
+            <span
+              className={`text-[10px] font-semibold leading-none ${
+                selected ? "text-ink-950/65" : "text-muted"
+              }`}
+            >
+              {detail}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}

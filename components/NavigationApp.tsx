@@ -1,0 +1,430 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { NavigationScreen } from "@/components/NavigationScreen";
+import { PlannerScreen, type GpsStatus } from "@/components/PlannerScreen";
+import { SettingsProvider } from "@/contexts/SettingsContext";
+import { ToastProvider, useToast } from "@/components/ToastProvider";
+import { useOnlineStatus } from "@/hooks/useOnlineStatus";
+import { primeAudio } from "@/services/audio";
+import {
+  getCurrentPosition,
+  geolocationErrorMessage,
+} from "@/services/geolocation";
+import { reverseAddress } from "@/services/nominatim";
+import { primeSpeech, speak } from "@/services/speech";
+import { fetchRoutes, routingErrorMessage } from "@/services/valhalla";
+import type {
+  CachedRoute,
+  Place,
+  RoutePlan,
+  TravelMode,
+} from "@/types/navigation";
+import {
+  cacheRouteOptions,
+  clearActiveRoute,
+  getCachedRouteOptions,
+  loadActiveRoute,
+  routeCacheKey,
+  saveActiveRoute,
+} from "@/utils/storage";
+
+interface SearchOverrides {
+  origin?: Place;
+  destination?: Place;
+  mode?: TravelMode;
+}
+
+function NavigationAppInner() {
+  const online = useOnlineStatus();
+
+  const [mode, setMode] = useState<TravelMode>("auto");
+  const [origin, setOrigin] = useState<Place | null>(null);
+  const [destination, setDestination] = useState<Place | null>(null);
+  const [userLocation, setUserLocation] = useState<Place | null>(null);
+  const [accuracy, setAccuracy] = useState<number | null>(null);
+  const [gpsStatus, setGpsStatus] = useState<GpsStatus>("idle");
+  const [gpsMessage, setGpsMessage] = useState<string | null>(null);
+
+  const [plans, setPlans] = useState<RoutePlan[]>([]);
+  const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [activeRoute, setActiveRoute] = useState<RoutePlan | null>(null);
+  const [resume, setResume] = useState<CachedRoute | null>(null);
+
+  const { show: showToast } = useToast();
+
+  const abortRef = useRef<AbortController | null>(null);
+  const autoLocatedRef = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadActiveRoute()
+      .then((entry) => {
+        if (!cancelled && entry) setResume(entry);
+      })
+      .catch(() => undefined);
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(
+    () => () => {
+      abortRef.current?.abort();
+    },
+    [],
+  );
+
+  const locate = useCallback(
+    async (
+      forceOrigin: boolean,
+      requireHighAccuracy = false,
+      showToastForGps = false
+    ): Promise<Place | null> => {
+      setGpsStatus("locating");
+      setGpsMessage(null);
+
+      if (showToastForGps) {
+        showToast(
+          async (report) => {
+            const fix = await getCurrentPosition({
+              timeout: 15_000,
+              maximumAge: requireHighAccuracy ? 0 : 5_000,
+              requireHighAccuracy,
+            });
+            report(100);
+            return fix;
+          },
+          {
+            loading: "Obteniendo GPS",
+            waiting: requireHighAccuracy ? "Alta precisión" : "Ubicación rápida",
+            count: { total: 100, unit: "%", verb: "Localizando" },
+            success: (fix) => {
+              const gpsPlace: Place = {
+                lat: fix.position.lat,
+                lng: fix.position.lng,
+                label: "Mi ubicación",
+                source: "gps",
+              };
+
+              setUserLocation(gpsPlace);
+              setAccuracy(fix.accuracy);
+              setGpsStatus("ready");
+              setOrigin((previous) => {
+                if (!forceOrigin && previous && previous.source === "search") {
+                  return previous;
+                }
+                return gpsPlace;
+              });
+
+              void reverseAddress(fix.position).then((detail) => {
+                if (!detail) return;
+                setOrigin((previous) => {
+                  if (!previous || previous.source !== "gps") return previous;
+                  return { ...previous, detail };
+                });
+              });
+
+              return [
+                "Ubicación lista",
+                `Precisión ${fix.accuracy?.toFixed(0) ?? "?"}m`,
+              ];
+            },
+            error: (error: unknown) => {
+              setGpsStatus("error");
+              setGpsMessage(geolocationErrorMessage(error));
+              return [
+                "GPS no disponible",
+                error instanceof Error ? error.message : "Error desconocido",
+              ];
+            },
+          }
+        );
+        return null;
+      }
+
+      try {
+        const fix = await getCurrentPosition({
+          timeout: 15_000,
+          maximumAge: requireHighAccuracy ? 0 : 5_000,
+          requireHighAccuracy,
+        });
+        const gpsPlace: Place = {
+          lat: fix.position.lat,
+          lng: fix.position.lng,
+          label: "Mi ubicación",
+          source: "gps",
+        };
+
+        setUserLocation(gpsPlace);
+        setAccuracy(fix.accuracy);
+        setGpsStatus("ready");
+        setOrigin((previous) => {
+          if (!forceOrigin && previous && previous.source === "search") {
+            return previous;
+          }
+          return gpsPlace;
+        });
+
+        void reverseAddress(fix.position).then((detail) => {
+          if (!detail) return;
+          setOrigin((previous) => {
+            if (!previous || previous.source !== "gps") return previous;
+            return { ...previous, detail };
+          });
+        });
+
+        return gpsPlace;
+      } catch (reason) {
+        setGpsStatus("error");
+        setGpsMessage(geolocationErrorMessage(reason));
+        return null;
+      }
+    },
+    [showToast],
+  );
+
+  useEffect(() => {
+    if (autoLocatedRef.current) return;
+    autoLocatedRef.current = true;
+    // Primera vez: no exigimos alta precisión para no bloquear al usuario
+    void locate(false, false);
+  }, [locate]);
+
+  const searchRoutes = useCallback(
+    async (overrides: SearchOverrides = {}) => {
+      const from = overrides.origin ?? origin;
+      const to = overrides.destination ?? destination;
+      const searchMode = overrides.mode ?? mode;
+
+      if (!from || !to) {
+        setError("Necesitas un origen y un destino para calcular la ruta.");
+        return;
+      }
+
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+
+      setLoading(true);
+      setError(null);
+
+      const key = routeCacheKey(from, to, searchMode);
+
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        const cached = await getCachedRouteOptions(key);
+        if (controller.signal.aborted) return;
+
+        if (cached) {
+          setPlans(cached.plans);
+          setSelectedRouteId(cached.plans[0]?.id ?? null);
+          setError(
+            "Sin conexión. Usando la última ruta guardada para esta búsqueda.",
+          );
+        } else {
+          setError(
+            "Sin conexión. Conecta a internet para calcular una ruta nueva.",
+          );
+        }
+        setLoading(false);
+        return;
+      }
+
+      showToast(
+        async (report) => {
+          const result = await fetchRoutes({
+            origin: from,
+            destination: to,
+            mode: searchMode,
+            destinationLabel: to.label,
+            alternates: 2,
+            signal: controller.signal,
+          });
+
+          if (controller.signal.aborted) throw new Error("Aborted");
+          if (!result.length) throw new Error("Sin rutas");
+
+          report(100);
+          return result;
+        },
+        {
+          loading: "Calculando ruta",
+          waiting: `${from.label} → ${to.label}`,
+          count: { total: 100, unit: "%", verb: "Calculando" },
+          success: (routes: RoutePlan[]) => {
+            setPlans(routes);
+            setSelectedRouteId(routes[0].id);
+            void cacheRouteOptions(key, routes);
+            setLoading(false);
+            return [
+              "Ruta calculada",
+              `${routes.length} alternativa${routes.length > 1 ? "s" : ""} encontrada${routes.length > 1 ? "s" : ""}`,
+            ];
+          },
+          error: (error: unknown) => {
+            setLoading(false);
+            return [
+              "Error al calcular ruta",
+              error instanceof Error ? error.message : "Error desconocido",
+            ];
+          },
+        }
+      );
+    },
+    [destination, mode, origin, showToast],
+  );
+
+  const handleModeChange = (nextMode: TravelMode) => {
+    if (nextMode === mode) return;
+    setMode(nextMode);
+    setError(null);
+
+    if (plans.length > 0 && origin && destination) {
+      setPlans([]);
+      setSelectedRouteId(null);
+      void searchRoutes({ mode: nextMode });
+    }
+  };
+
+  const clearPlans = () => {
+    setPlans([]);
+    setSelectedRouteId(null);
+  };
+
+  const handleOriginSelect = (place: Place) => {
+    setOrigin(place);
+    clearPlans();
+    setError(null);
+  };
+
+  const handleDestinationSelect = (place: Place) => {
+    setDestination(place);
+    clearPlans();
+    setError(null);
+  };
+
+  const handleClearOrigin = () => {
+    setOrigin(null);
+    clearPlans();
+    setError(null);
+  };
+
+  const handleClearDestination = () => {
+    setDestination(null);
+    clearPlans();
+    setError(null);
+  };
+
+  const handleUseMyLocation = async () => {
+    await locate(true, true, true);
+
+    // The toast handles the GPS, but we need to check if plans exist and recalculate
+    // The toast callback sets origin, so we can just trigger search if needed
+    if (plans.length > 0 && destination && origin?.source === "gps") {
+      setPlans([]);
+      setSelectedRouteId(null);
+      void searchRoutes({ origin, destination });
+    }
+  };
+
+  const handleStartNavigation = () => {
+    const selected =
+      plans.find((plan) => plan.id === selectedRouteId) ?? plans[0] ?? null;
+
+    if (!selected) {
+      setError("Primero calcula una ruta.");
+      return;
+    }
+
+    const active: RoutePlan = {
+      ...selected,
+      destinationLabel: destination?.label ?? selected.destinationLabel,
+    };
+
+    void primeAudio();
+    primeSpeech();
+    setActiveRoute(active);
+    setResume(null);
+    void saveActiveRoute(active);
+    speak("Navegación iniciada.");
+  };
+
+  const handleResume = () => {
+    if (!resume) return;
+    void primeAudio();
+    primeSpeech();
+    setActiveRoute(resume.plan);
+    setResume(null);
+    speak("Navegación reanudada.");
+  };
+
+  const handleDiscardResume = () => {
+    setResume(null);
+    void clearActiveRoute();
+  };
+
+  const handleRouteUpdate = useCallback((updated: RoutePlan) => {
+    setActiveRoute(updated);
+    void saveActiveRoute(updated);
+  }, []);
+
+  const handleFinish = useCallback(() => {
+    setActiveRoute(null);
+    setResume(null);
+    setError(null);
+    void clearActiveRoute();
+  }, []);
+
+  return (
+    <SettingsProvider>
+      {activeRoute ? (
+        <NavigationScreen
+          route={activeRoute}
+          online={online}
+          onRouteUpdate={handleRouteUpdate}
+          onFinish={handleFinish}
+        />
+      ) : (
+        <PlannerScreen
+          online={online}
+          mode={mode}
+          origin={origin}
+          destination={destination}
+          userLocation={userLocation}
+          accuracy={accuracy}
+          gpsStatus={gpsStatus}
+          gpsMessage={gpsMessage}
+          plans={plans}
+          selectedRouteId={selectedRouteId}
+          loading={loading}
+          error={error}
+          resume={resume}
+          onModeChange={handleModeChange}
+          onOriginSelect={handleOriginSelect}
+          onDestinationSelect={handleDestinationSelect}
+          onClearOrigin={handleClearOrigin}
+          onClearDestination={handleClearDestination}
+          onUseMyLocation={() => void handleUseMyLocation()}
+          onSearchRoutes={() => void searchRoutes()}
+          onSelectRoute={setSelectedRouteId}
+          onStartNavigation={handleStartNavigation}
+          onDismissError={() => setError(null)}
+          onResume={handleResume}
+          onDiscardResume={handleDiscardResume}
+        />
+      )}
+    </SettingsProvider>
+  );
+}
+
+export function NavigationApp() {
+  return (
+    <ToastProvider>
+      <NavigationAppInner />
+    </ToastProvider>
+  );
+}

@@ -1,0 +1,155 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #04060a;
+  overscroll-behavior-y: none;
+  text-rendering: optimizeSpeed;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+::selection {
+  background: rgba(37, 255, 143, 0.28);
+  color: #ffffff;
+}
+
+input[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #223041 transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #223041;
+  border-radius: 999px;
+}
+
+/* Leaflet: fondo oscuro y sin controles que distraigan. */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  background: #050a0f;
+  font-family: inherit;
+  outline: none;
+}
+
+.leaflet-control-attribution,
+.leaflet-control-container {
+  display: none;
+}
+
+.leaflet-tile {
+  will-change: auto;
+}
+
+.caminos-div-icon {
+  background: transparent;
+  border: 0;
+}
+
+.caminos-user-dot {
+  width: 20px;
+  height: 20px;
+  margin: 3px;
+  border-radius: 50%;
+  background: #2f8cff;
+  border: 3px solid #eaf3ff;
+  box-shadow: 0 0 0 6px rgba(47, 140, 255, 0.18);
+}
+
+.caminos-pin-inner {
+  transform: rotate(var(--map-counter-rotate, 0deg))
+    scale(var(--map-counter-scale, 1));
+  transform-origin: 50% 90%;
+  transition: transform 260ms linear;
+}
+
+.caminos-origin-dot {
+  width: 14px;
+  height: 14px;
+  margin: 5px;
+  border-radius: 50%;
+  background: #f5f9fc;
+  border: 3px solid #04060a;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Ajuste manual de movimiento reducido desde Configuración. */
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-reduce-motion="true"] .caminos-pin-inner {
+  transition: none !important;
+}
+
+/* Alto contraste forzado: refuerza textos secundarios y bordes. */
+html[data-high-contrast="true"] body {
+  background: #000000;
+}
+
+html[data-high-contrast="true"] .text-muted {
+  color: #e4edf6;
+}
+
+html[data-high-contrast="true"] .text-white\/50,
+html[data-high-contrast="true"] .text-white\/55,
+html[data-high-contrast="true"] .text-white\/65 {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+html[data-high-contrast="true"] .border-ink-line {
+  border-color: rgba(255, 255, 255, 0.38);
+}
+
+html[data-high-contrast="true"] .bg-ink-900,
+html[data-high-contrast="true"] .bg-ink-950 {
+  background-color: #000000;
+}
