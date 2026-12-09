@@ -26,6 +26,8 @@ interface SettingsScreenProps {
   online: boolean;
   currentDistance?: number;
   currentDuration?: number;
+  /** "overlay" = fixed full-screen (mobile + nav). "panel" = fills its grid cell on desktop. */
+  variant?: "overlay" | "panel";
 }
 
 export function SettingsScreen({
@@ -33,6 +35,7 @@ export function SettingsScreen({
   online,
   currentDistance,
   currentDuration,
+  variant = "overlay",
 }: SettingsScreenProps) {
   const {
     settings,
@@ -92,7 +95,11 @@ export function SettingsScreen({
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-title"
-      className="fixed inset-0 z-50 flex flex-col bg-ink-950 text-white"
+      className={
+        variant === "panel"
+          ? "fixed inset-0 z-50 flex flex-col bg-ink-900 text-white lg:relative lg:inset-auto lg:z-auto lg:h-full"
+          : "fixed inset-0 z-50 flex flex-col bg-ink-900 text-white"
+      }
     >
       <header className="flex shrink-0 items-center justify-between gap-3 border-b border-ink-line bg-ink-900/95 px-4 py-3 sticky top-0 z-10">
         <h1 id="settings-title" className="text-xl font-black tracking-tight text-white">

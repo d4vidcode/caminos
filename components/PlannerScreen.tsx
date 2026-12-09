@@ -167,17 +167,6 @@ export function PlannerScreen({
     return () => window.clearTimeout(timer);
   }, [plans]);
 
-  if (showSettings) {
-    return (
-      <SettingsScreen
-        onClose={() => setShowSettings(false)}
-        online={online}
-        currentDistance={selectedPlan?.distanceMeters}
-        currentDuration={selectedPlan?.durationSeconds}
-      />
-    );
-  }
-
   return (
     <>
       <main className="min-h-dvh bg-ink-950 text-white lg:grid lg:h-dvh lg:grid-cols-[minmax(0,1.35fr)_minmax(430px,1fr)] lg:overflow-hidden">
@@ -260,6 +249,16 @@ export function PlannerScreen({
       </section>
 
       <section className="relative z-10 -mt-5 rounded-t-[28px] border-t border-ink-line bg-ink-900 px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-5 shadow-panel lg:m-0 lg:h-full lg:overflow-y-auto lg:rounded-none lg:border-l lg:border-t-0 lg:px-7 lg:pb-10 lg:pt-7">
+        {showSettings ? (
+          <SettingsScreen
+            variant="panel"
+            onClose={() => setShowSettings(false)}
+            online={online}
+            currentDistance={selectedPlan?.distanceMeters}
+            currentDuration={selectedPlan?.durationSeconds}
+          />
+        ) : (
+          <>
         <header className="flex items-start justify-between gap-3 mb-4">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-neon/40 bg-neon/10 text-neon">
@@ -585,6 +584,8 @@ export function PlannerScreen({
             </p>
           </Card>
         </footer>
+          </>
+        )}
       </section>
     </main>
 
