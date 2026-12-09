@@ -33,34 +33,13 @@ export interface FetchRoutesOptions {
   signal?: AbortSignal;
 }
 
-export async function fetchRoutes({
-  origin,
-  destination,
-  mode,
-  destinationLabel = "Destino",
-  alternates = 2,
-  heading,
-  signal,
-}: FetchRoutesOptions): Promise<RoutePlan[]> {
-  const endpoint =
-    process.env.NEXT_PUBLIC_VALHALLA_URL?.trim() || DEFAULT_VALHALLA_URL;
-
-  const originLocation: ValhallaRouteRequest["locations"][number] = {
-    lat: origin.lat,
-    lon: origin.lng,
-    type: "break",
-  };
-
-  if (typeof heading === "number" && Number.isFinite(heading)) {
-    originLocation.heading = Math.round(((heading % 360) + 360) % 360);
-    originLocation.heading_tolerance = 60;
-  }
-
+function buildRouteRequest(
+  locations: ValhallaRouteRequest["locations"],
+  mode: TravelMode,
+  alternates: number,
+): ValhallaRouteRequest {
   const request: ValhallaRouteRequest = {
-    locations: [
-      originLocation,
-      { lat: destination.lat, lon: destination.lng, type: "break" },
-    ],
+    locations,
     costing: mode,
     directions_options: { language: "es-ES", units: "kilometers" },
     alternates: Math.max(0, Math.min(3, alternates)),
@@ -77,6 +56,14 @@ export async function fetchRoutes({
     };
   }
 
+  return request;
+}
+
+async function postValhalla(
+  endpoint: string,
+  request: ValhallaRouteRequest,
+  signal?: AbortSignal,
+): Promise<ValhallaRouteResponse> {
   const controller = new AbortController();
   const abortFromCaller = () => controller.abort();
   signal?.addEventListener("abort", abortFromCaller);
@@ -136,12 +123,64 @@ export async function fetchRoutes({
     );
   }
 
-  let data: ValhallaRouteResponse;
   try {
-    data = (await response.json()) as ValhallaRouteResponse;
+    return (await response.json()) as ValhallaRouteResponse;
   } catch {
     throw new RoutingError("La respuesta del servidor de rutas no es válida.", "server");
   }
+}
+
+/** Punto intermedio desplazado lateralmente para forzar una ruta distinta. */
+function offsetViaPoint(origin: LatLng, destination: LatLng, sign: 1 | -1): LatLng {
+  const midLat = (origin.lat + destination.lat) / 2;
+  const metersPerDegLat = 110_540;
+  const metersPerDegLng = 111_320 * Math.cos((midLat * Math.PI) / 180);
+  const vx = (destination.lng - origin.lng) * metersPerDegLng;
+  const vy = (destination.lat - origin.lat) * metersPerDegLat;
+  const length = Math.hypot(vx, vy);
+  if (length === 0) return { lat: midLat, lng: (origin.lng + destination.lng) / 2 };
+  const offset = Math.min(3_000, Math.max(150, length * 0.22)) * sign;
+  const px = (-vy / length) * offset;
+  const py = (vx / length) * offset;
+  return {
+    lat: midLat + py / metersPerDegLat,
+    lng: (origin.lng + destination.lng) / 2 + px / metersPerDegLng,
+  };
+}
+
+export async function fetchRoutes({
+  origin,
+  destination,
+  mode,
+  destinationLabel = "Destino",
+  alternates = 2,
+  heading,
+  signal,
+}: FetchRoutesOptions): Promise<RoutePlan[]> {
+  const endpoint =
+    process.env.NEXT_PUBLIC_VALHALLA_URL?.trim() || DEFAULT_VALHALLA_URL;
+
+  const originLocation: ValhallaRouteRequest["locations"][number] = {
+    lat: origin.lat,
+    lon: origin.lng,
+    type: "break",
+  };
+
+  if (typeof heading === "number" && Number.isFinite(heading)) {
+    originLocation.heading = Math.round(((heading % 360) + 360) % 360);
+    originLocation.heading_tolerance = 60;
+  }
+
+  const request = buildRouteRequest(
+    [
+      originLocation,
+      { lat: destination.lat, lon: destination.lng, type: "break" },
+    ],
+    mode,
+    alternates,
+  );
+
+  const data = await postValhalla(endpoint, request, signal);
 
   if (!data?.trip?.legs?.length) {
     throw new RoutingError("No se encontró una ruta para ese destino.", "empty");
@@ -198,6 +237,65 @@ export async function fetchRoutes({
         Math.abs(existing.durationSeconds - plan.durationSeconds) < 12,
     );
     if (!isDuplicate) candidates.push(plan);
+  }
+
+  // En rutas urbanas cortas/medias Valhalla suele no devolver alternativas.
+  // Si faltan candidatas, se piden dos rutas forzadas por un punto intermedio
+  // desplazado a cada lado de la recta A-B (en paralelo; si fallan, se ignoran).
+  if (alternates > 0 && candidates.length < 3 && !signal?.aborted) {
+    const midLat = (origin.lat + destination.lat) / 2;
+    const dx =
+      (destination.lng - origin.lng) *
+      111_320 *
+      Math.cos((midLat * Math.PI) / 180);
+    const dy = (destination.lat - origin.lat) * 110_540;
+    const straight = Math.hypot(dx, dy);
+
+    if (straight > 600) {
+      const viaResults = await Promise.allSettled(
+        ([1, -1] as const).map((sign) => {
+          const via = offsetViaPoint(origin, destination, sign);
+          return postValhalla(
+            endpoint,
+            buildRouteRequest(
+              [
+                originLocation,
+                { lat: via.lat, lon: via.lng, type: "break" },
+                { lat: destination.lat, lon: destination.lng, type: "break" },
+              ],
+              mode,
+              0,
+            ),
+            signal,
+          );
+        }),
+      );
+
+      for (const result of viaResults) {
+        if (result.status !== "fulfilled") continue;
+        const trip = result.value.trip;
+        if (!trip?.legs?.length || trip.status !== 0) continue;
+
+        const plan = buildRoutePlan(trip, {
+          id: `${mode}-candidate-via-${createdAt}`,
+          mode,
+          origin,
+          destination,
+          destinationLabel,
+          label: "Alternativa",
+          isPrimary: false,
+        });
+        if (!plan) continue;
+
+        const isDuplicate = candidates.some(
+          (existing) =>
+            Math.abs(existing.distanceMeters - plan.distanceMeters) < 20 &&
+            Math.abs(existing.durationSeconds - plan.durationSeconds) < 12,
+        );
+        if (!isDuplicate) candidates.push(plan);
+        if (candidates.length >= 3) break;
+      }
+    }
   }
 
   if (candidates.length === 0) {
