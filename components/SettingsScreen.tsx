@@ -19,7 +19,6 @@ import {
 } from "@/components/icons";
 import {
   Button,
-  Switch,
 } from "@heroui/react";
 
 interface SettingsScreenProps {
@@ -205,18 +204,18 @@ export function SettingsScreen({
                   </p>
                 </section>
 
-                <label className="flex items-center justify-between gap-3 rounded-2xl border border-ink-line bg-ink-850 p-4">
+                <label className="flex items-center justify-between gap-3 rounded-2xl border border-ink-line bg-ink-850 p-4 cursor-pointer">
                   <div className="min-w-0">
                     <p className="font-medium text-white">Indicaciones por voz</p>
                     <p className="text-sm text-muted">
                       Anuncia las maniobras mientras navegas
                     </p>
                   </div>
-                  <Switch
-                    isSelected={settings.voice.enabled}
-                    onChange={(checked: boolean) => setVoice({ enabled: checked })}
-                    size="md"
-                    className="shrink-0"
+                  <input
+                    type="checkbox"
+                    checked={settings.voice.enabled}
+                    onChange={(e) => setVoice({ enabled: e.target.checked })}
+                    className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#25ff8f] cursor-pointer"
                     aria-label="Indicaciones por voz"
                   />
                 </label>
@@ -337,18 +336,18 @@ export function SettingsScreen({
                 </section>
 
                 <section className="space-y-4">
-                  <label className="flex items-center justify-between">
+                  <label className="flex items-center justify-between cursor-pointer">
                     <div>
                       <p className="font-medium text-white">Recálculo automático</p>
                       <p className="text-sm text-muted">
                         Recalcula la ruta si te sales del camino
                       </p>
                     </div>
-                    <Switch
-                      isSelected={settings.autoRecalc}
-                      onChange={(checked: boolean) => setBoolean("autoRecalc", checked)}
-                      size="md"
-                      className="shrink-0"
+                    <input
+                      type="checkbox"
+                      checked={settings.autoRecalc}
+                      onChange={(e) => setBoolean("autoRecalc", e.target.checked)}
+                      className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#25ff8f] cursor-pointer"
                       aria-label="Recálculo automático"
                     />
                   </label>
@@ -407,34 +406,34 @@ export function SettingsScreen({
                     </div>
                   </div>
 
-                  <label className="flex items-center justify-between">
+                  <label className="flex items-center justify-between cursor-pointer">
                     <div>
                       <p className="font-medium text-white">Píldora «Luego»</p>
                       <p className="text-sm text-muted">
                         Muestra la siguiente maniobra si está cerca
                       </p>
                     </div>
-                    <Switch
-                      isSelected={settings.showNextCue}
-                      onChange={(checked: boolean) => setBoolean("showNextCue", checked)}
-                      size="md"
-                      className="shrink-0"
+                    <input
+                      type="checkbox"
+                      checked={settings.showNextCue}
+                      onChange={(e) => setBoolean("showNextCue", e.target.checked)}
+                      className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#25ff8f] cursor-pointer"
                       aria-label="Píldora Luego"
                     />
                   </label>
 
-                  <label className="flex items-center justify-between">
+                  <label className="flex items-center justify-between cursor-pointer">
                     <div>
                       <p className="font-medium text-white">Zoom automático en maniobras</p>
                       <p className="text-sm text-muted">
                         Acerca el mapa al acercarse a un giro
                       </p>
                     </div>
-                    <Switch
-                      isSelected={settings.zoomOnManeuver}
-                      onChange={(checked: boolean) => setBoolean("zoomOnManeuver", checked)}
-                      size="md"
-                      className="shrink-0"
+                    <input
+                      type="checkbox"
+                      checked={settings.zoomOnManeuver}
+                      onChange={(e) => setBoolean("zoomOnManeuver", e.target.checked)}
+                      className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#25ff8f] cursor-pointer"
                       aria-label="Zoom automático en maniobras"
                     />
                   </label>
@@ -452,50 +451,50 @@ export function SettingsScreen({
                 </section>
 
                 <section className="space-y-4">
-<label className="flex items-center justify-between">
+<label className="flex items-center justify-between cursor-pointer">
                       <div>
                         <p className="font-medium text-white">Mantener pantalla encendida</p>
                         <p className="text-sm text-muted">
                           Usa Screen Wake Lock API durante la navegación
                         </p>
                       </div>
-                      <Switch
-                        isSelected={settings.keepScreenOn}
-                        onChange={(checked: boolean) => setBoolean("keepScreenOn", checked)}
-                        size="md"
-                        className="shrink-0"
+                      <input
+                        type="checkbox"
+                        checked={settings.keepScreenOn}
+                        onChange={(e) => setBoolean("keepScreenOn", e.target.checked)}
+                        className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#25ff8f] cursor-pointer"
                         aria-label="Mantener pantalla encendida"
                       />
                     </label>
 
-<label className="flex items-center justify-between">
+<label className="flex items-center justify-between cursor-pointer">
                       <div>
                         <p className="font-medium text-white">Reducir movimiento</p>
                         <p className="text-sm text-muted">
                           Desactiva animaciones (respeta prefers-reduced-motion)
                         </p>
                       </div>
-                      <Switch
-                        isSelected={settings.reduceMotion}
-                        onChange={(checked: boolean) => setBoolean("reduceMotion", checked)}
-                        size="md"
-                        className="shrink-0"
+                      <input
+                        type="checkbox"
+                        checked={settings.reduceMotion}
+                        onChange={(e) => setBoolean("reduceMotion", e.target.checked)}
+                        className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#25ff8f] cursor-pointer"
                         aria-label="Reducir movimiento"
                       />
                     </label>
 
-<label className="flex items-center justify-between">
+<label className="flex items-center justify-between cursor-pointer">
                       <div>
                         <p className="font-medium text-white">Alto contraste forzado</p>
                         <p className="text-sm text-muted">
                           Aumenta el contraste de la interfaz
                         </p>
                       </div>
-                      <Switch
-                        isSelected={settings.highContrast}
-                        onChange={(checked: boolean) => setBoolean("highContrast", checked)}
-                        size="md"
-                        className="shrink-0"
+                      <input
+                        type="checkbox"
+                        checked={settings.highContrast}
+                        onChange={(e) => setBoolean("highContrast", e.target.checked)}
+                        className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#25ff8f] cursor-pointer"
                         aria-label="Alto contraste forzado"
                       />
                     </label>
