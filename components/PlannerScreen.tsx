@@ -482,14 +482,14 @@ export function PlannerScreen({
         ) : null}
 
         {plans.length > 0 ? (
-          <Card className="mt-6 border-ink-line/50 bg-ink-850/50">
+          <Card className="mt-4 border-ink-line/50 bg-ink-850/50">
             <RouteCards
               plans={plans}
               selectedRouteId={selectedPlan?.id ?? null}
               onSelect={onSelectRoute}
             />
 
-            <div className="mt-4 p-4 border-t border-ink-line/50">
+            <div className="mt-3 border-t border-ink-line/50 px-3 py-3">
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">
