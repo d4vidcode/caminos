@@ -209,14 +209,9 @@ export async function fetchRoutes({
       a.durationSeconds - b.durationSeconds || a.distanceMeters - b.distanceMeters,
   );
 
-  const best = candidates[0];
+  // Sin filtrar por duración/distancia: el usuario debe ver siempre la
+  // principal (la más rápida) y las alternativas para elegir.
   const plans = candidates
-    .filter(
-      (plan, index) =>
-        index === 0 ||
-        (plan.durationSeconds <= best.durationSeconds * 1.6 &&
-          plan.distanceMeters <= best.distanceMeters * 1.75),
-    )
     .slice(0, 3)
     .map((plan, index) => ({
       ...plan,
