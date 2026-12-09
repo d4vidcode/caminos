@@ -152,7 +152,7 @@ export function SearchBox({
   };
 
   return (
-    <div className="relative">
+    <div className="relative isolate">
       <div className="mb-1.5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-muted">
         <PinIcon className="h-3.5 w-3.5" />
         {label}
@@ -201,51 +201,53 @@ export function SearchBox({
       </div>
 
       {open && showResults ? (
-        <ListBox
-          id={listboxId}
-          className="absolute left-0 right-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-ink-line bg-ink-850 shadow-panel max-h-[280px] overflow-auto"
-        >
-          {results.length > 0 ? (
-            results.map((place, index) => (
-              <ListBoxItem
-                key={`${place.lat}-${place.lng}-${index}`}
-                value={place.label}
-                className={`flex items-start gap-3 px-4 py-3 text-left transition-colors ${
-                  index === activeIndex ? "bg-white/[0.07]" : "hover:bg-white/[0.05]"
-                }`}
-                onPress={() => selectPlace(place)}
-              >
-                <PinIcon className="mt-0.5 h-5 w-5 shrink-0 text-neon" />
-                <span className="min-w-0">
-                  <span className="block text-[15px] font-semibold leading-snug text-white">
-                    {place.label}
-                  </span>
-                  {place.detail && place.detail !== place.label ? (
-                    <span className="mt-0.5 block truncate text-xs text-muted">
-                      {place.detail}
+        <div className="absolute left-0 right-0 top-full z-50 mt-2" style={{ isolation: 'isolate' }}>
+          <ListBox
+            id={listboxId}
+            className="rounded-2xl border border-ink-line bg-ink-850 shadow-panel max-h-[280px] overflow-auto"
+          >
+            {results.length > 0 ? (
+              results.map((place, index) => (
+                <ListBoxItem
+                  key={`${place.lat}-${place.lng}-${index}`}
+                  value={place.label}
+                  className={`flex items-start gap-3 px-4 py-3 text-left transition-colors ${
+                    index === activeIndex ? "bg-white/[0.07]" : "hover:bg-white/[0.05]"
+                  }`}
+                  onPress={() => selectPlace(place)}
+                >
+                  <PinIcon className="mt-0.5 h-5 w-5 shrink-0 text-neon" />
+                  <span className="min-w-0">
+                    <span className="block text-[15px] font-semibold leading-snug text-white">
+                      {place.label}
                     </span>
-                  ) : null}
-                </span>
-              </ListBoxItem>
-            ))
-          ) : (
-            <div className="px-4 py-4 text-sm text-muted">
-              {loading
-                ? "Buscando direcciones…"
-                : query.trim().length < 3
-                ? "Escribe al menos 3 letras para buscar."
-                : error
-                ? error
-                : searched
-                ? "Sin resultados. Prueba con una calle, ciudad o lugar."
-                : "Escribe una dirección, calle o lugar."}
-            </div>
-          )}
+                    {place.detail && place.detail !== place.label ? (
+                      <span className="mt-0.5 block truncate text-xs text-muted">
+                        {place.detail}
+                      </span>
+                    ) : null}
+                  </span>
+                </ListBoxItem>
+              ))
+            ) : (
+              <div className="px-4 py-4 text-sm text-muted">
+                {loading
+                  ? "Buscando direcciones…"
+                  : query.trim().length < 3
+                  ? "Escribe al menos 3 letras para buscar."
+                  : error
+                  ? error
+                  : searched
+                  ? "Sin resultados. Prueba con una calle, ciudad o lugar."
+                  : "Escribe una dirección, calle o lugar."}
+              </div>
+            )}
 
-          <div className="border-t border-ink-line/70 px-4 py-2 text-[10px] font-medium uppercase tracking-wider text-muted/70">
-            Búsqueda: OpenStreetMap Nominatim
-          </div>
-        </ListBox>
+            <div className="border-t border-ink-line/70 px-4 py-2 text-[10px] font-medium uppercase tracking-wider text-muted/70">
+              Búsqueda: OpenStreetMap Nominatim
+            </div>
+          </ListBox>
+        </div>
       ) : null}
     </div>
   );
