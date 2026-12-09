@@ -325,13 +325,10 @@ export function PlannerScreen({
           </Card>
         ) : null}
 
-        <Card className="mt-4 border-ink-line/50 bg-ink-850/50">
-          <div className="p-3">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <h2 className="text-sm font-extrabold text-white">Modo de transporte</h2>
-              <Chip variant="soft" size="sm" className="bg-white/5 text-muted border-white/10">
-                Antes de iniciar
-              </Chip>
+        <Card className="mt-3 border-ink-line/50 bg-ink-850/50">
+          <div className="p-2.5">
+            <div className="mb-1.5">
+              <h2 className="text-xs font-extrabold uppercase tracking-wide text-muted">Modo de transporte</h2>
             </div>
             <TransportPicker mode={mode} onChange={onModeChange} />
           </div>
