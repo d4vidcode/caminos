@@ -153,21 +153,24 @@ export async function fetchRoutes({
   }
 
   const createdAt = Date.now().toString(36);
-  const primary = buildRoutePlan(data.trip, {
-    id: `${mode}-primary-${createdAt}`,
+
+  // Valhalla no garantiza que el trip principal sea siempre la ruta más
+  // rápida: a veces una alternativa resulta más corta/rápida (rodeos del
+  // 2-3x frente a la recta). Se evalúan todos los candidatos y se promueve
+  // a principal la más rápida (desempate: la más corta).
+  const candidates: RoutePlan[] = [];
+
+  const primaryTrip = buildRoutePlan(data.trip, {
+    id: `${mode}-candidate-trip-${createdAt}`,
     mode,
     origin,
     destination,
     destinationLabel,
     label: "Ruta principal",
-    isPrimary: true,
+    isPrimary: false,
   });
+  if (primaryTrip) candidates.push(primaryTrip);
 
-  if (!primary) {
-    throw new RoutingError("La ruta recibida no tiene geometría utilizable.", "empty");
-  }
-
-  const plans: RoutePlan[] = [primary];
   const alternatesRaw = data.alternates ?? [];
 
   for (let i = 0; i < alternatesRaw.length; i += 1) {
@@ -176,24 +179,49 @@ export async function fetchRoutes({
     if (!trip?.legs?.length || trip.status !== 0) continue;
 
     const plan = buildRoutePlan(trip, {
-      id: `${mode}-alt-${i}-${createdAt}`,
+      id: `${mode}-candidate-alt-${i}-${createdAt}`,
       mode,
       origin,
       destination,
       destinationLabel,
-      label: `Alternativa ${i + 1}`,
+      label: "Alternativa",
       isPrimary: false,
     });
 
     if (!plan) continue;
 
-    const isDuplicate = plans.some(
+    const isDuplicate = candidates.some(
       (existing) =>
         Math.abs(existing.distanceMeters - plan.distanceMeters) < 20 &&
         Math.abs(existing.durationSeconds - plan.durationSeconds) < 12,
     );
-    if (!isDuplicate) plans.push(plan);
+    if (!isDuplicate) candidates.push(plan);
   }
+
+  if (candidates.length === 0) {
+    throw new RoutingError("La ruta recibida no tiene geometría utilizable.", "empty");
+  }
+
+  candidates.sort(
+    (a, b) =>
+      a.durationSeconds - b.durationSeconds || a.distanceMeters - b.distanceMeters,
+  );
+
+  const best = candidates[0];
+  const plans = candidates
+    .filter(
+      (plan, index) =>
+        index === 0 ||
+        (plan.durationSeconds <= best.durationSeconds * 1.6 &&
+          plan.distanceMeters <= best.distanceMeters * 1.75),
+    )
+    .slice(0, 3)
+    .map((plan, index) => ({
+      ...plan,
+      id: index === 0 ? `${mode}-principal-${createdAt}` : `${mode}-alt-${index}-${createdAt}`,
+      label: index === 0 ? "Ruta principal" : `Alternativa ${index}`,
+      isPrimary: index === 0,
+    }));
 
   return plans;
 }

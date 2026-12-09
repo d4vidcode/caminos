@@ -237,7 +237,7 @@ function NavigationAppInner() {
         destination: to,
         mode: searchMode,
         destinationLabel: to.label,
-        alternates: 2,
+        alternates: 3,
         signal: controller.signal,
       }).then((result) => {
         if (controller.signal.aborted) throw new Error("Aborted");
