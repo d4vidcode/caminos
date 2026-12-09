@@ -1,12 +1,14 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useId,
   useRef,
   useState,
   type KeyboardEvent,
 } from "react";
+import { createPortal } from "react-dom";
 
 import { useDebounce } from "@/hooks/useDebounce";
 import type { LatLng, Place } from "@/types/navigation";
@@ -121,7 +123,30 @@ export function SearchBox({
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const listboxId = useId();
+  const [dropdownRect, setDropdownRect] = useState<{
+    top: number;
+    left: number;
+    width: number;
+  } | null>(null);
+
+  const updateDropdownRect = useCallback(() => {
+    const rect = rootRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    setDropdownRect({ top: rect.bottom + 8, left: rect.left, width: rect.width });
+  }, []);
+
+  useEffect(() => {
+    if (!open || !showResults) return;
+    updateDropdownRect();
+    window.addEventListener("resize", updateDropdownRect);
+    window.addEventListener("scroll", updateDropdownRect, true);
+    return () => {
+      window.removeEventListener("resize", updateDropdownRect);
+      window.removeEventListener("scroll", updateDropdownRect, true);
+    };
+  }, [open, showResults, updateDropdownRect]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Escape") {
@@ -158,7 +183,7 @@ export function SearchBox({
   };
 
   return (
-    <div className="relative isolate">
+    <div ref={rootRef} className="relative">
       <div className="mb-1.5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-muted">
         <PinIcon className="h-3.5 w-3.5" />
         {label}
@@ -230,12 +255,21 @@ export function SearchBox({
         ) : null}
       </div>
 
-      {open && showResults ? (
-        <div className="absolute left-0 right-0 top-full z-50 mt-2" style={{ isolation: 'isolate' }}>
-          <ListBox
-            id={listboxId}
-            className="rounded-2xl border border-ink-line bg-ink-850 shadow-panel max-h-[280px] overflow-auto"
-          >
+      {open && showResults && dropdownRect
+        ? createPortal(
+            <div
+              className="fixed z-[9999] overflow-y-auto rounded-2xl"
+              style={{
+                top: dropdownRect.top,
+                left: dropdownRect.left,
+                width: dropdownRect.width,
+                maxHeight: `min(280px, calc(100dvh - ${dropdownRect.top}px - 16px))`,
+              }}
+            >
+              <ListBox
+                id={listboxId}
+                className="rounded-2xl border border-ink-line bg-ink-850 shadow-panel"
+              >
             {results.length > 0 ? (
               results.map((place, index) => (
                 <ListBoxItem
@@ -276,9 +310,11 @@ export function SearchBox({
             <div className="border-t border-ink-line/70 px-4 py-2 text-[10px] font-medium uppercase tracking-wider text-muted/70">
               Búsqueda: OpenStreetMap Nominatim
             </div>
-          </ListBox>
-        </div>
-      ) : null}
+              </ListBox>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }
