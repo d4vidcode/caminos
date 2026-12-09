@@ -368,21 +368,13 @@ export function PlannerScreen({
                 value={origin}
                 onSelect={onOriginSelect}
                 onClear={onClearOrigin}
-                near={userLocation}
-                variant="origin"
-              />
-              <Button
-                type="button"
-                onPress={() => {
+                onPickOnMap={() => {
                   setPendingSelection("origin");
                   setShowMapConfirm(true);
                 }}
-                variant="outline"
-                className="mt-2 w-full min-h-[48px] flex items-center justify-center gap-2 rounded-xl font-medium"
-              >
-                <PinIcon className="h-5 w-5 text-neon" />
-                Seleccionar en el mapa
-              </Button>
+                near={userLocation}
+                variant="origin"
+              />
               {origin?.source === "gps" ? (
                 <Card className="mt-1.5 border-neon/20 bg-neon/[0.04] p-2">
                   <div className="flex items-center justify-between gap-2">
@@ -408,20 +400,12 @@ export function PlannerScreen({
               value={destination}
               onSelect={onDestinationSelect}
               onClear={onClearDestination}
-              near={userLocation ?? (origin ? { lat: origin.lat, lng: origin.lng } : null)}
-            />
-            <Button
-              type="button"
-              onPress={() => {
+              onPickOnMap={() => {
                 setPendingSelection("destination");
                 setShowMapConfirm(true);
               }}
-              variant="outline"
-              className="mt-2 w-full min-h-[48px] flex items-center justify-center gap-2 rounded-xl font-medium"
-            >
-              <PinIcon className="h-5 w-5 text-neon" />
-              Seleccionar en el mapa
-            </Button>
+              near={userLocation ?? (origin ? { lat: origin.lat, lng: origin.lng } : null)}
+            />
           </div>
         </Card>
 

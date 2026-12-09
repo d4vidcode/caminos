@@ -20,6 +20,7 @@ interface SearchBoxProps {
   value: Place | null;
   onSelect: (place: Place) => void;
   onClear?: () => void;
+  onPickOnMap?: () => void;
   near?: LatLng | null;
   variant?: "origin" | "destination";
   disabled?: boolean;
@@ -31,6 +32,7 @@ export function SearchBox({
   value,
   onSelect,
   onClear,
+  onPickOnMap,
   near,
   variant = "destination",
   disabled = false,
@@ -186,6 +188,17 @@ export function SearchBox({
 
         {loading ? (
           <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-neon border-t-transparent" />
+        ) : null}
+
+        {onPickOnMap ? (
+          <button
+            type="button"
+            onClick={onPickOnMap}
+            aria-label={`Seleccionar ${label.toLowerCase()} en el mapa`}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-neon transition-colors hover:bg-neon/10 active:scale-95"
+          >
+            <PinIcon className="h-5 w-5" />
+          </button>
         ) : null}
 
         {query.length > 0 ? (
