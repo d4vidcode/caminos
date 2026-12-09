@@ -118,7 +118,6 @@ export function SettingsScreen({
       </header>
 
 <Tabs
-        defaultSelectedKey="map"
         selectedKey={activeTab}
         onSelectionChange={handleTabChange}
         className="flex shrink-0 border-b border-ink-line bg-ink-900/80 px-2 py-2 overflow-x-auto"
