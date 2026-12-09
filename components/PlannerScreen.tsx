@@ -248,17 +248,20 @@ export function PlannerScreen({
         </Chip>
       </section>
 
-      <section className="relative z-10 -mt-5 h-auto max-h-[62dvh] shrink-0 overflow-y-auto rounded-t-[28px] border-t border-ink-line bg-ink-900 px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-5 shadow-panel max-lg:landscape:mt-0 max-lg:landscape:h-full max-lg:landscape:max-h-full max-lg:landscape:w-[min(400px,46%)] max-lg:landscape:rounded-tr-none max-lg:landscape:rounded-bl-[28px] max-lg:landscape:border-l max-lg:landscape:border-t-0 lg:m-0 lg:h-full lg:max-h-full lg:overflow-y-auto lg:rounded-none lg:border-l lg:border-t-0 lg:px-7 lg:pb-10 lg:pt-7">
+      <section className="relative z-10 -mt-5 flex max-h-[62dvh] shrink-0 flex-col overflow-hidden rounded-t-[28px] border-t border-ink-line bg-ink-900 shadow-panel max-lg:landscape:mt-0 max-lg:landscape:h-full max-lg:landscape:max-h-full max-lg:landscape:w-[min(400px,46%)] max-lg:landscape:rounded-tr-none max-lg:landscape:rounded-bl-[28px] max-lg:landscape:border-l max-lg:landscape:border-t-0 lg:m-0 lg:h-full lg:max-h-full lg:rounded-none lg:border-l lg:border-t-0">
         {showSettings ? (
-          <SettingsScreen
-            variant="panel"
-            onClose={() => setShowSettings(false)}
-            online={online}
-            currentDistance={selectedPlan?.distanceMeters}
-            currentDuration={selectedPlan?.durationSeconds}
-          />
+          <div className="flex min-h-0 flex-1 flex-col">
+            <SettingsScreen
+              variant="panel"
+              onClose={() => setShowSettings(false)}
+              online={online}
+              currentDistance={selectedPlan?.distanceMeters}
+              currentDuration={selectedPlan?.durationSeconds}
+            />
+          </div>
         ) : (
           <>
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-4 lg:px-7 lg:pt-7 lg:pb-6">
         <header className="mb-3 flex justify-end">
           <Button
             variant="ghost"
@@ -488,33 +491,36 @@ export function PlannerScreen({
               selectedRouteId={selectedPlan?.id ?? null}
               onSelect={onSelectRoute}
             />
-
-            <div className="mt-3 border-t border-ink-line/50 px-3 py-3">
-              <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">
-                    Ruta seleccionada
-                  </p>
-                  <p className="mt-0.5 truncate text-sm font-bold text-white">
-                    {selectedPlan?.label ?? "Ruta principal"} ·{" "}
-                    {formatDurationCompact(selectedPlan?.durationSeconds)}
-                  </p>
-                </div>
-                <span className="shrink-0 text-sm font-extrabold text-neon">
-                  {formatDistance(selectedPlan?.distanceMeters)}
-                </span>
-              </div>
-              <SlideToConfirm
-                label="Desliza para iniciar navegación"
-                confirmingLabel="Iniciando"
-                doneLabel="Navegación iniciada"
-                onConfirm={onStartNavigation}
-                resetAfter={2000}
-                className="mt-3"
-              />
-            </div>
           </Card>
         ) : null}
+            </div>
+
+            {selectedPlan ? (
+              <div className="shrink-0 border-t border-ink-line bg-ink-900 px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] lg:px-7">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">
+                      Ruta seleccionada
+                    </p>
+                    <p className="mt-0.5 truncate text-sm font-bold text-white">
+                      {selectedPlan.label ?? "Ruta principal"} ·{" "}
+                      {formatDurationCompact(selectedPlan.durationSeconds)}
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-sm font-extrabold text-neon">
+                    {formatDistance(selectedPlan.distanceMeters)}
+                  </span>
+                </div>
+                <SlideToConfirm
+                  label="Desliza para iniciar navegación"
+                  confirmingLabel="Iniciando"
+                  doneLabel="Navegación iniciada"
+                  onConfirm={onStartNavigation}
+                  resetAfter={2000}
+                  className="mt-3 w-full"
+                />
+              </div>
+            ) : null}
           </>
         )}
       </section>
