@@ -230,13 +230,24 @@ export function PlannerScreen({
           aria-label="Usar mi ubicación actual"
           variant="ghost"
           size="sm"
-          className="h-12 w-12 rounded-full"
+          className="absolute bottom-3 right-3 z-20 h-12 w-12 shrink-0 rounded-full border border-white/15 bg-ink-950/85 text-white"
         >
           {gpsStatus === "locating" ? (
             <Spinner className="h-5 w-5" color="success" size="sm" />
           ) : (
             <CrosshairIcon className="h-6 w-6" />
           )}
+        </Button>
+
+        <Button
+          type="button"
+          onPress={() => setShowSettings(true)}
+          variant="ghost"
+          size="sm"
+          aria-label="Abrir configuración"
+          className="absolute right-3 top-3 z-20 h-11 w-11 shrink-0 rounded-full border border-white/15 bg-ink-950/85 text-white"
+        >
+          <GearIcon className="h-5 w-5" />
         </Button>
 
         <Chip
@@ -262,18 +273,6 @@ export function PlannerScreen({
         ) : (
           <>
             <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-4 lg:px-7 lg:pt-7 lg:pb-6">
-        <header className="mb-3 flex justify-end">
-          <Button
-            variant="ghost"
-            size="sm"
-            onPress={() => setShowSettings(true)}
-            aria-label="Abrir configuración"
-            className="h-10 w-10 rounded-xl border border-ink-line bg-ink-850 text-muted hover:bg-ink-800 hover:text-white"
-          >
-            <GearIcon className="h-5 w-5" />
-          </Button>
-        </header>
-
         {resume ? (
           <Card
             className="mt-4 border-neon/35 bg-neon/[0.06] shadow-neon/10"

@@ -187,7 +187,7 @@ export function NavigationScreen({
           variant="ghost"
           size="sm"
           aria-label="Abrir configuración"
-          className="h-11 w-11 shrink-0 rounded-full"
+          className="absolute left-3 top-14 z-20 h-11 w-11 shrink-0 rounded-full border border-white/15 bg-ink-950/85 text-white"
         >
           <GearIcon className="h-5 w-5" />
         </Button>
