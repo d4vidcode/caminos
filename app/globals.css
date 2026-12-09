@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "@heroui/styles";
 
+@custom-variant landscape (@media (orientation: landscape));
+
 @theme {
   /* Identidad de Caminos: fondo tinta, acento neón y texto atenuado. */
   --color-ink-950: #04060a;
