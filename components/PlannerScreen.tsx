@@ -259,49 +259,16 @@ export function PlannerScreen({
           />
         ) : (
           <>
-        <header className="flex items-start justify-between gap-3 mb-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-neon/40 bg-neon/10 text-neon">
-              <RouteIcon className="h-6 w-6" />
-            </div>
-            <div>
-              <p className="text-[9px] font-bold uppercase tracking-[0.26em] text-neon/80">
-                Navegación GPS
-              </p>
-              <h1 className="text-[30px] font-black leading-none tracking-tight text-white">
-                Caminos
-              </h1>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onPress={() => setShowSettings(true)}
-              aria-label="Abrir configuración"
-              className="h-10 w-10 rounded-xl border border-ink-line bg-ink-850 text-muted hover:bg-ink-800 hover:text-white"
-            >
-              <GearIcon className="h-5 w-5" />
-            </Button>
-            <Chip
-              variant="soft"
-              size="sm"
-              className={`shrink-0 ${!online ? "bg-alert/15 text-alert border-alert/30" : "bg-neon/15 text-neon border-neon/30"}`}
-            >
-              {!online ? (
-                <>
-                  <AlertIcon className="mr-1 h-3 w-3" />
-                  Sin conexión
-                </>
-              ) : (
-                <>
-                  <CheckIcon className="mr-1 h-3 w-3" />
-                  Listo
-                </>
-              )}
-            </Chip>
-          </div>
+        <header className="mb-3 flex justify-end">
+          <Button
+            variant="ghost"
+            size="sm"
+            onPress={() => setShowSettings(true)}
+            aria-label="Abrir configuración"
+            className="h-10 w-10 rounded-xl border border-ink-line bg-ink-850 text-muted hover:bg-ink-800 hover:text-white"
+          >
+            <GearIcon className="h-5 w-5" />
+          </Button>
         </header>
 
         {resume ? (
