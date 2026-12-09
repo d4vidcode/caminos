@@ -287,6 +287,13 @@ export async function fetchRoutes({
         });
         if (!plan) continue;
 
+        // Guarda solo para rutas generadas por vía: en trayectos largos el
+        // punto lateral puede caer en carreteras lentas (horas de más).
+        const bestSoFar = Math.min(
+          ...candidates.map((existing) => existing.durationSeconds),
+        );
+        if (plan.durationSeconds > bestSoFar * 3) continue;
+
         const isDuplicate = candidates.some(
           (existing) =>
             Math.abs(existing.distanceMeters - plan.distanceMeters) < 20 &&

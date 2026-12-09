@@ -1,5 +1,5 @@
 /* Caminos service worker: app shell y teselas del mapa en caché. */
-const VERSION = "caminos-v9";
+const VERSION = "caminos-v10";
 const STATIC_CACHE = `${VERSION}-static`;
 const TILE_CACHE = "caminos-tiles-v3";
 const MAX_TILES = 4000;
@@ -130,7 +130,7 @@ async function networkFirstNavigation(request) {
       (await cache.match(request)) ||
       (await cache.match("/")) ||
       new Response(
-        "<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><body style=\"background:#04060a;color:#fff;font-family:system-ui;padding:24px\"><h1>Caminos</h1><p>Sin conexión. Abre la app una vez con internet para guardar el mapa y la interfaz.</p></body></html>",
+        "<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><body style=\"background:#09090b;color:#fff;font-family:system-ui;padding:24px\"><h1>Caminos</h1><p>Sin conexión. Abre la app una vez con internet para guardar el mapa y la interfaz.</p></body></html>",
         { headers: { "Content-Type": "text/html; charset=utf-8" }, status: 200 },
       )
     );
