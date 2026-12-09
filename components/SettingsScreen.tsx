@@ -20,11 +20,6 @@ import {
 import {
   Button,
   Switch,
-  Slider,
-  Tabs,
-  TabList,
-  Tab,
-  TabPanel,
 } from "@heroui/react";
 
 interface SettingsScreenProps {
@@ -53,7 +48,6 @@ export function SettingsScreen({
   } = useSettings();
 
   const [activeTab, setActiveTab] = useState<"map" | "voice" | "navigation" | "display" | "about">("map");
-  const handleTabChange = (key: React.Key) => setActiveTab(key as "map" | "voice" | "navigation" | "display" | "about");
   const [testingVoice, setTestingVoice] = useState(false);
   const [resetConfirm, setResetConfirm] = useState(false);
 
@@ -117,15 +111,12 @@ export function SettingsScreen({
         </Button>
       </header>
 
-      <Tabs
-        selectedKey={activeTab}
-        onSelectionChange={handleTabChange}
-        className="flex flex-col flex-1 border-b border-ink-line bg-ink-900/80"
-      >
-        <TabList className="flex shrink-0 gap-1 px-2 py-2 overflow-x-auto border-b border-ink-line bg-ink-900/80">
+      <div className="flex shrink-0 gap-1 px-2 py-2 overflow-x-auto border-b border-ink-line bg-ink-900/80">
           {tabs.map(({ id, label, icon: Icon }) => (
-            <Tab
+            <button
               key={id}
+              type="button"
+              onClick={() => setActiveTab(id)}
               className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
                 activeTab === id
                   ? "bg-neon/15 text-neon border border-neon/30"
@@ -134,11 +125,13 @@ export function SettingsScreen({
             >
               <Icon className="h-4 w-4" />
               {label}
-            </Tab>
+            </button>
           ))}
-        </TabList>
+        </div>
 
-        <TabPanel key="map" className="min-h-0 flex-1 overflow-y-auto p-4 space-y-6 animate-fade-up">
+        <div className="flex-1 overflow-y-auto p-4">
+          {activeTab === "map" ? (
+            <div className="space-y-6 animate-fade-up">
                 <section className="space-y-3">
                   <h2 className="text-lg font-extrabold text-white">Estilo del mapa</h2>
                   <p className="text-sm text-muted">
@@ -200,9 +193,11 @@ export function SettingsScreen({
                     </div>
                   </div>
                 </section>
-              </TabPanel>
+              </div>
+          ) : null}
 
-        <TabPanel key="voice" className="min-h-0 flex-1 overflow-y-auto p-4 space-y-6 animate-fade-up">
+          {activeTab === "voice" ? (
+            <div className="space-y-6 animate-fade-up">
                 <section className="space-y-3">
                   <h2 className="text-lg font-extrabold text-white">Configuración de voz</h2>
                   <p className="text-sm text-muted">
@@ -329,9 +324,11 @@ export function SettingsScreen({
                     )}
                   </button>
                 </section>
-              </TabPanel>
+              </div>
+          ) : null}
 
-        <TabPanel key="navigation" className="min-h-0 flex-1 overflow-y-auto p-4 space-y-6 animate-fade-up">
+          {activeTab === "navigation" ? (
+            <div className="space-y-6 animate-fade-up">
                 <section className="space-y-3">
                   <h2 className="text-lg font-extrabold text-white">Comportamiento de navegación</h2>
                   <p className="text-sm text-muted">
@@ -442,9 +439,11 @@ export function SettingsScreen({
                     />
                   </label>
                 </section>
-              </TabPanel>
+              </div>
+          ) : null}
 
-        <TabPanel key="display" className="min-h-0 flex-1 overflow-y-auto p-4 space-y-6 animate-fade-up">
+          {activeTab === "display" ? (
+            <div className="space-y-6 animate-fade-up">
                 <section className="space-y-3">
                   <h2 className="text-lg font-extrabold text-white">Pantalla y apariencia</h2>
                   <p className="text-sm text-muted">
@@ -517,9 +516,11 @@ export function SettingsScreen({
                     </label>
                   </div>
                 </section>
-              </TabPanel>
+              </div>
+          ) : null}
 
-        <TabPanel key="about" className="min-h-0 flex-1 overflow-y-auto p-4 space-y-6 animate-fade-up">
+          {activeTab === "about" ? (
+            <div className="space-y-6 animate-fade-up">
                 <section className="space-y-3">
                   <h2 className="text-lg font-extrabold text-white">Acerca de Caminos</h2>
                   <p className="text-sm text-muted">
@@ -598,8 +599,9 @@ export function SettingsScreen({
                     {resetConfirm ? "¿Seguro? Toca de nuevo para restablecer" : "Restablecer ajustes"}
                   </button>
                 </section>
-              </TabPanel>
-      </Tabs>
+              </div>
+          ) : null}
+        </div>
     </div>
   );
 }
