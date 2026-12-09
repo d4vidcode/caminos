@@ -138,7 +138,7 @@ export function SettingsScreen({
           ))}
         </TabList>
 
-        <TabPanel key="map" className="flex-1 overflow-y-auto p-4 space-y-6 animate-fade-up">
+        <TabPanel key="map" className="min-h-0 flex-1 overflow-y-auto p-4 space-y-6 animate-fade-up">
                 <section className="space-y-3">
                   <h2 className="text-lg font-extrabold text-white">Estilo del mapa</h2>
                   <p className="text-sm text-muted">
@@ -202,7 +202,7 @@ export function SettingsScreen({
                 </section>
               </TabPanel>
 
-        <TabPanel key="voice" className="space-y-6 animate-fade-up">
+        <TabPanel key="voice" className="min-h-0 flex-1 overflow-y-auto p-4 space-y-6 animate-fade-up">
                 <section className="space-y-3">
                   <h2 className="text-lg font-extrabold text-white">Configuración de voz</h2>
                   <p className="text-sm text-muted">
@@ -331,7 +331,7 @@ export function SettingsScreen({
                 </section>
               </TabPanel>
 
-        <TabPanel key="navigation" className="space-y-6 animate-fade-up">
+        <TabPanel key="navigation" className="min-h-0 flex-1 overflow-y-auto p-4 space-y-6 animate-fade-up">
                 <section className="space-y-3">
                   <h2 className="text-lg font-extrabold text-white">Comportamiento de navegación</h2>
                   <p className="text-sm text-muted">
@@ -444,7 +444,7 @@ export function SettingsScreen({
                 </section>
               </TabPanel>
 
-        <TabPanel key="display" className="space-y-6 animate-fade-up">
+        <TabPanel key="display" className="min-h-0 flex-1 overflow-y-auto p-4 space-y-6 animate-fade-up">
                 <section className="space-y-3">
                   <h2 className="text-lg font-extrabold text-white">Pantalla y apariencia</h2>
                   <p className="text-sm text-muted">
@@ -519,7 +519,7 @@ export function SettingsScreen({
                 </section>
               </TabPanel>
 
-        <TabPanel key="about" className="space-y-6 animate-fade-up">
+        <TabPanel key="about" className="min-h-0 flex-1 overflow-y-auto p-4 space-y-6 animate-fade-up">
                 <section className="space-y-3">
                   <h2 className="text-lg font-extrabold text-white">Acerca de Caminos</h2>
                   <p className="text-sm text-muted">
