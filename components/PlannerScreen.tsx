@@ -169,11 +169,11 @@ export function PlannerScreen({
 
   return (
     <>
-      <main className="min-h-dvh bg-ink-950 text-white lg:grid lg:h-dvh lg:grid-cols-[minmax(0,1.35fr)_minmax(430px,1fr)] lg:overflow-hidden">
+      <main className="flex h-dvh flex-col overflow-hidden bg-ink-950 text-white lg:grid lg:h-dvh lg:grid-cols-[minmax(0,1.35fr)_minmax(430px,1fr)] lg:overflow-hidden">
       <section
         ref={mapSectionRef}
         aria-label="Mapa de planificación"
-        className="relative h-[38dvh] min-h-[250px] overflow-hidden lg:h-full lg:min-h-0"
+        className="relative min-h-0 flex-1 overflow-hidden lg:h-full"
       >
         <MapView
           mode="planning"
@@ -248,7 +248,7 @@ export function PlannerScreen({
         </Chip>
       </section>
 
-      <section className="relative z-10 -mt-5 rounded-t-[28px] border-t border-ink-line bg-ink-900 px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-5 shadow-panel lg:m-0 lg:h-full lg:overflow-y-auto lg:rounded-none lg:border-l lg:border-t-0 lg:px-7 lg:pb-10 lg:pt-7">
+      <section className="relative z-10 -mt-5 h-[60dvh] shrink-0 overflow-y-auto rounded-t-[28px] border-t border-ink-line bg-ink-900 px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-5 shadow-panel lg:m-0 lg:h-full lg:overflow-y-auto lg:rounded-none lg:border-l lg:border-t-0 lg:px-7 lg:pb-10 lg:pt-7">
         {showSettings ? (
           <SettingsScreen
             variant="panel"
