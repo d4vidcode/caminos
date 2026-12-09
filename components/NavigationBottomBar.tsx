@@ -50,7 +50,7 @@ export function NavigationBottomBar({
         aria-pressed={voiceEnabled}
         variant={voiceEnabled ? "primary" : "ghost"}
         size="sm"
-        className="w-12 shrink-0 flex-col items-center justify-center gap-1 rounded-xl transition-colors"
+        className="w-16 shrink-0 flex-col items-center justify-center gap-1 rounded-xl transition-colors"
       >
         {voiceEnabled ? (
           <VolumeIcon className="h-5 w-5" />

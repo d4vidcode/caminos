@@ -71,7 +71,7 @@ export function ArrivalOverlay({
               }}
               variant="primary"
               size="lg"
-              className="min-h-[60px] w-full rounded-2xl px-5 text-lg font-black shadow-neon"
+              className="min-h-[60px] w-full rounded-2xl font-black"
             >
               Finalizar
             </Button>
@@ -83,7 +83,7 @@ export function ArrivalOverlay({
               }}
               variant="outline"
               size="lg"
-              className="min-h-[48px] w-full rounded-2xl border border-ink-line text-sm font-bold"
+              className="min-h-[48px] w-full rounded-2xl font-bold"
             >
               Ver el mapa
             </Button>

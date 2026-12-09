@@ -180,7 +180,7 @@ export function NavigationScreen({
           variant="ghost"
           size="sm"
           aria-label="Abrir configuración"
-          className="h-11 w-11 shrink-0 rounded-full border border-white/15 bg-ink-950/85 text-white transition-colors hover:bg-ink-900"
+          className="h-11 w-11 shrink-0 rounded-full"
         >
           <GearIcon className="h-5 w-5" />
         </Button>
@@ -265,7 +265,7 @@ export function NavigationScreen({
                   }}
                   variant="primary"
                   size="lg"
-                  className="min-h-[60px] w-full rounded-2xl px-5 text-lg font-black"
+                  className="min-h-[60px] w-full rounded-2xl font-black"
                 >
                   <CrosshairIcon className="h-5 w-5 mr-2" />
                   Reintentar ubicación
@@ -278,7 +278,7 @@ export function NavigationScreen({
                   }}
                   variant="outline"
                   size="lg"
-                  className="min-h-[50px] w-full rounded-2xl border border-ink-line text-sm font-bold"
+                  className="min-h-[50px] w-full rounded-2xl font-bold"
                 >
                   Cancelar ruta
                 </Button>

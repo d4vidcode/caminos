@@ -244,7 +244,7 @@ export function PlannerScreen({
           aria-label="Usar mi ubicación actual"
           variant="ghost"
           size="sm"
-          className="h-12 w-12 rounded-full border border-white/20 bg-ink-950/90 text-neon shadow-panel transition-colors hover:bg-ink-800 disabled:opacity-70"
+          className="h-12 w-12 rounded-full"
         >
           {gpsStatus === "locating" ? (
             <Spinner className="h-5 w-5" color="success" size="sm" />
@@ -340,7 +340,7 @@ export function PlannerScreen({
                     type="button"
                     onPress={onResume}
                     variant="primary"
-                    className="min-h-[44px] flex-1 rounded-xl text-sm font-extrabold text-ink-950"
+                    className="min-h-[44px] flex-1 rounded-xl font-extrabold"
                   >
                     Reanudar
                   </Button>
@@ -348,7 +348,7 @@ export function PlannerScreen({
                     type="button"
                     onPress={onDiscardResume}
                     variant="outline"
-                    className="min-h-[44px] rounded-xl border-ink-line text-sm font-bold text-muted"
+                    className="min-h-[44px] rounded-xl font-bold"
                   >
                     Descartar
                   </Button>
@@ -389,7 +389,7 @@ export function PlannerScreen({
                   setShowMapConfirm(true);
                 }}
                 variant="outline"
-                className="mt-2 w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl border-ink-line bg-ink-850 text-white font-medium hover:border-neon/50 hover:bg-ink-800"
+                className="mt-2 w-full min-h-[48px] flex items-center justify-center gap-2 rounded-xl font-medium"
               >
                 <PinIcon className="h-5 w-5 text-neon" />
                 Seleccionar en el mapa
@@ -428,7 +428,7 @@ export function PlannerScreen({
                 setShowMapConfirm(true);
               }}
               variant="outline"
-              className="mt-2 w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl border-ink-line bg-ink-850 text-white font-medium hover:border-neon/50 hover:bg-ink-800"
+              className="mt-2 w-full min-h-[48px] flex items-center justify-center gap-2 rounded-xl font-medium"
             >
               <PinIcon className="h-5 w-5 text-neon" />
               Seleccionar en el mapa
@@ -475,7 +475,7 @@ export function PlannerScreen({
                     onPress={onUseMyLocation}
                     variant="ghost"
                     size="sm"
-                    className="font-bold text-white underline decoration-white/30 underline-offset-2 px-0"
+                    className="font-bold underline decoration-white/30 underline-offset-2 px-0"
                   >
                     Reintentar
                   </Button>
@@ -501,7 +501,7 @@ export function PlannerScreen({
           onPress={onSearchRoutes}
           isDisabled={!canSearch}
           variant="primary"
-          className="mt-5 flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-2xl text-[17px] font-extrabold text-ink-950 disabled:cursor-not-allowed disabled:opacity-35 shadow-neon/20 hover:shadow-neon/30"
+          className="mt-5 flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-2xl text-[17px] font-extrabold"
         >
           {loading ? (
             <>
@@ -533,7 +533,7 @@ export function PlannerScreen({
                 variant="ghost"
                 size="sm"
                 aria-label="Cerrar aviso"
-                className="shrink-0 text-xs font-bold text-muted"
+                className="shrink-0 text-xs font-bold"
               >
                 Cerrar
               </Button>
@@ -634,7 +634,7 @@ export function PlannerScreen({
                   type="button"
                   onPress={cancelMapSelection}
                   variant="outline"
-                  className="min-h-[48px] flex-1 rounded-xl border-ink-line text-sm font-bold text-muted hover:bg-ink-800"
+                  className="min-h-[48px] flex-1 rounded-xl font-bold"
                 >
                   Cancelar
                 </Button>
@@ -642,7 +642,7 @@ export function PlannerScreen({
                   type="button"
                   onPress={confirmMapSelection}
                   variant="primary"
-                  className="min-h-[48px] flex-1 rounded-xl text-sm font-extrabold text-ink-950 shadow-neon active:scale-[0.99]"
+                  className="min-h-[48px] flex-1 rounded-xl font-extrabold active:scale-[0.99]"
                 >
                   <CheckIcon className="mr-1.5 inline h-5 w-5" />
                   Confirmar

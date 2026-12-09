@@ -12,7 +12,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import type { LatLng, Place } from "@/types/navigation";
 import { searchAddress } from "@/services/nominatim";
 import { PinIcon, CloseIcon } from "@/components/icons";
-import { Input, ListBox, ListBoxItem } from "@heroui/react";
+import { ListBox, ListBoxItem } from "@heroui/react";
 
 interface SearchBoxProps {
   label: string;
@@ -159,7 +159,7 @@ export function SearchBox({
       </div>
 
       <div className={`flex min-h-[58px] items-center gap-3 rounded-2xl border border-ink-line bg-ink-850 px-4 transition-colors focus-within:border-neon/70 ${disabled ? "opacity-60" : ""}`}>
-        <Input
+        <input
           ref={inputRef}
           inputMode="search"
           autoComplete="off"

@@ -111,7 +111,7 @@ export function SettingsScreen({
           variant="ghost"
           size="sm"
           aria-label="Cerrar configuración"
-          className="h-10 w-10 shrink-0 rounded-xl border border-ink-line bg-ink-850 text-white hover:bg-ink-800"
+          className="h-10 w-10 shrink-0 rounded-xl"
         >
           <CloseIcon className="h-5 w-5" />
         </Button>
