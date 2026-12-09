@@ -138,8 +138,7 @@ export function SettingsScreen({
           ))}
         </TabList>
 
-        <div className="flex-1 overflow-y-auto p-4">
-          <TabPanel key="map" className="space-y-6 animate-fade-up">
+        <TabPanel key="map" className="flex-1 overflow-y-auto p-4 space-y-6 animate-fade-up">
                 <section className="space-y-3">
                   <h2 className="text-lg font-extrabold text-white">Estilo del mapa</h2>
                   <p className="text-sm text-muted">
@@ -600,7 +599,6 @@ export function SettingsScreen({
                   </button>
                 </section>
               </TabPanel>
-        </div>
       </Tabs>
     </div>
   );
