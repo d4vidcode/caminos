@@ -215,16 +215,18 @@ export function NavigationScreen({
           <CrosshairIcon className="h-5 w-5" />
         </Button>
 
-        <Button
-          type="button"
-          onPress={() => setShowSettings(true)}
-          variant="ghost"
-          size="sm"
-          aria-label="Abrir configuración"
-          className="absolute left-3 top-14 z-20 h-11 w-11 shrink-0 rounded-full border border-white/15 bg-ink-950/85 text-white"
-        >
-          <GearIcon className="h-5 w-5" />
-        </Button>
+        {!showSettings ? (
+          <Button
+            type="button"
+            onPress={() => setShowSettings(true)}
+            variant="ghost"
+            size="sm"
+            aria-label="Abrir configuración"
+            className="absolute left-3 top-14 z-20 h-11 w-11 shrink-0 rounded-full border border-white/15 bg-ink-950/85 text-white"
+          >
+            <GearIcon className="h-5 w-5" />
+          </Button>
+        ) : null}
 
         {wakeLockHeld ? (
           <div className="pointer-events-none absolute left-3 top-3 z-20 flex items-center gap-1.5 rounded-full border border-white/10 bg-ink-950/85 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-neon">

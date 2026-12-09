@@ -248,16 +248,18 @@ export function PlannerScreen({
           )}
         </Button>
 
-        <Button
-          type="button"
-          onPress={() => setShowSettings(true)}
-          variant="ghost"
-          size="sm"
-          aria-label="Abrir configuración"
-          className="absolute right-3 top-3 z-20 h-11 w-11 shrink-0 rounded-full border border-white/15 bg-ink-950/85 text-white"
-        >
-          <GearIcon className="h-5 w-5" />
-        </Button>
+        {!showSettings ? (
+          <Button
+            type="button"
+            onPress={() => setShowSettings(true)}
+            variant="ghost"
+            size="sm"
+            aria-label="Abrir configuración"
+            className="absolute right-3 top-3 z-20 h-11 w-11 shrink-0 rounded-full border border-white/15 bg-ink-950/85 text-white"
+          >
+            <GearIcon className="h-5 w-5" />
+          </Button>
+        ) : null}
 
         <Chip
           variant="soft"
