@@ -197,7 +197,7 @@ export function PlannerScreen({
           >
             <RouteIcon className="h-3.5 w-3.5" />
           </Chip>
-          Planificar ruta
+          Caminos
         </div>
 
         {pendingSelection ? (
