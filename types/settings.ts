@@ -137,10 +137,11 @@ export const MAP_STYLES: MapStyle[] = [
     id: "opentopo",
     name: "OpenTopoMap",
     description: "Topográfico con curvas de nivel, ideal para ir a pie.",
+    // El servidor oficial está en modo backup: ya no sirve z16-17 (tope fiable z15 en Europa).
     url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
     subdomains: "abc",
     attribution: "© OpenStreetMap contributors | © OpenTopoMap (CC-BY-SA)",
-    maxNativeZoom: 17,
+    maxNativeZoom: 15,
     maxZoom: 19,
     previewColor: "#e9e6da",
   },
@@ -151,7 +152,8 @@ export const MAP_STYLES: MapStyle[] = [
     url: "https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png",
     subdomains: "abc",
     attribution: "© OpenStreetMap contributors | © CyclOSM (CC-BY-SA)",
-    maxNativeZoom: 19,
+    // z19 se renderiza en vivo y falla a menudo en móvil; z18 es el último fiable.
+    maxNativeZoom: 18,
     maxZoom: 19,
     previewColor: "#f4f8fb",
   },

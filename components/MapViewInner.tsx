@@ -218,6 +218,22 @@ function PlanningCamera({
   return null;
 }
 
+function MapZoomLimits({ maxNativeZoom }: { maxNativeZoom: number }) {
+  const map = useMap();
+
+  useEffect(() => {
+    // Un nivel por encima del nativo: Leaflet reescala teselas reales en vez
+    // de pedir niveles que el servidor no sirve (404 = mapa en blanco).
+    const limit = maxNativeZoom + 1;
+    map.setMaxZoom(limit);
+    if (map.getZoom() > limit) {
+      map.setZoom(limit, { animate: false });
+    }
+  }, [map, maxNativeZoom]);
+
+  return null;
+}
+
 function NavigationCamera({
   center,
   zoom,
@@ -430,6 +446,8 @@ export default function MapViewInner({
         <MapContainer
           center={[center.lat, center.lng]}
           zoom={isNavigation ? zoom : 15}
+          minZoom={3}
+          maxZoom={style.maxNativeZoom + 1}
           zoomControl={false}
           attributionControl={false}
           preferCanvas
@@ -445,6 +463,7 @@ export default function MapViewInner({
           markerZoomAnimation={false}
           inertia={!isNavigation}
         >
+          <MapZoomLimits maxNativeZoom={style.maxNativeZoom} />
           <TileLayer
             key={style.id}
             url={style.url}
