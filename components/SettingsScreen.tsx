@@ -17,9 +17,6 @@ import {
   VolumeIcon,
   WalkIcon,
 } from "@/components/icons";
-import {
-  Button,
-} from "@heroui/react";
 
 interface SettingsScreenProps {
   onClose: () => void;
@@ -105,16 +102,14 @@ export function SettingsScreen({
         <h1 id="settings-title" className="text-xl font-black tracking-tight text-white">
           Configuración
         </h1>
-        <Button
+        <button
           type="button"
-          onPress={onClose}
-          variant="ghost"
-          size="sm"
+          onClick={onClose}
           aria-label="Cerrar configuración"
-          className="h-10 w-10 shrink-0 rounded-xl"
+          className="relative z-20 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-ink-line bg-ink-850 text-white transition-colors hover:bg-ink-800 active:scale-95"
         >
           <CloseIcon className="h-5 w-5" />
-        </Button>
+        </button>
       </header>
 
       <div className="flex shrink-0 gap-1 px-2 py-2 overflow-x-auto border-b border-ink-line bg-ink-900/80">
