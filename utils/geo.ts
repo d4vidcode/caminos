@@ -107,12 +107,15 @@ export interface NearestRoutePoint {
 }
 
 /**
- * Proyecta la posición GPS sobre la polilínea. Búsqueda completa: las rutas
- * típicas tienen cientos de puntos y esto corre una vez por segundo.
+ * Proyecta la posición GPS sobre la polilínea. Con `hintIndex` (segmento del
+ * fix anterior) escanea solo una ventana alrededor del avance; si el mejor
+ * candidato no está cerca y en el interior de la ventana, repite con
+ * búsqueda completa para no perder nunca el punto real más cercano.
  */
 export function nearestPointOnRoute(
   metrics: RouteMetrics,
   position: LatLng,
+  hintIndex?: number,
 ): NearestRoutePoint {
   const { points, cumulative } = metrics;
   if (points.length === 0) {
@@ -140,31 +143,55 @@ export function nearestPointOnRoute(
   let bestIndex = 0;
   let bestRatio = 0;
 
-  for (let i = 0; i < points.length - 1; i += 1) {
-    const a = points[i];
-    const b = points[i + 1];
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    const lengthSq = dx * dx + dy * dy;
+  const scan = (fromIndex: number, toIndex: number) => {
+    for (let i = fromIndex; i <= toIndex; i += 1) {
+      const a = points[i];
+      const b = points[i + 1];
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const lengthSq = dx * dx + dy * dy;
 
-    let ratio = 0;
-    if (lengthSq > 0) {
-      ratio = ((px - a.x) * dx + (py - a.y) * dy) / lengthSq;
-      if (ratio < 0) ratio = 0;
-      else if (ratio > 1) ratio = 1;
+      let ratio = 0;
+      if (lengthSq > 0) {
+        ratio = ((px - a.x) * dx + (py - a.y) * dy) / lengthSq;
+        if (ratio < 0) ratio = 0;
+        else if (ratio > 1) ratio = 1;
+      }
+
+      const closestX = a.x + dx * ratio;
+      const closestY = a.y + dy * ratio;
+      const distanceSq = (px - closestX) ** 2 + (py - closestY) ** 2;
+
+      if (distanceSq < bestDistanceSq) {
+        bestDistanceSq = distanceSq;
+        bestIndex = i;
+        bestRatio = ratio;
+        bestAlong =
+          cumulative[i] + Math.sqrt(lengthSq) * ratio;
+      }
     }
+  };
 
-    const closestX = a.x + dx * ratio;
-    const closestY = a.y + dy * ratio;
-    const distanceSq = (px - closestX) ** 2 + (py - closestY) ** 2;
+  const segmentCount = points.length - 1;
+  const useWindow =
+    hintIndex != null &&
+    Number.isFinite(hintIndex) &&
+    segmentCount > 240;
 
-    if (distanceSq < bestDistanceSq) {
-      bestDistanceSq = distanceSq;
-      bestIndex = i;
-      bestRatio = ratio;
-      bestAlong =
-        cumulative[i] + Math.sqrt(lengthSq) * ratio;
+  if (useWindow) {
+    const hint = Math.floor(hintIndex);
+    const windowStart = Math.max(0, hint - 48);
+    const windowEnd = Math.min(segmentCount - 1, hint + 48);
+    scan(windowStart, windowEnd);
+    const bestOnWindowEdge =
+      bestIndex === windowStart || bestIndex === windowEnd;
+    if (bestDistanceSq > 30 * 30 || bestOnWindowEdge) {
+      // Lejos de la ventana, en su borde o en un lazo de la ruta: escaneo total.
+      bestDistanceSq = Number.POSITIVE_INFINITY;
+      scan(0, segmentCount - 1);
     }
+  } else {
+    scan(0, segmentCount - 1);
   }
 
   const a = points[bestIndex];

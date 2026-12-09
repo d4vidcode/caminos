@@ -29,7 +29,11 @@ import {
 import { buildVoiceAnnouncement } from "@/utils/maneuvers";
 import { formatSpokenDistance } from "@/utils/format";
 
-const VOICE_THRESHOLDS = [300, 100, 25] as const;
+const VOICE_LEADS = [
+  { min: 300, seconds: 14 },
+  { min: 100, seconds: 7 },
+  { min: 25, seconds: 3.5 },
+] as const;
 const DEFAULT_OFF_ROUTE_METERS = 40;
 const DEFAULT_OFF_ROUTE_DURATION_MS = 4_000;
 const RECALC_COOLDOWN_MS = 20_000;
@@ -152,7 +156,8 @@ export function useNavigation({
 
   const watchIdRef = useRef<number | null>(null);
   const lastFixRef = useRef<LastFix | null>(null);
-  const headingRef = useRef<number>(buildInitialSnapshot(route, metrics).heading);
+  const headingRef = useRef<number>(routeBearingAt(metrics, 0));
+  const lastSegmentRef = useRef(0);
   const arrivedRef = useRef(false);
   const offRouteSinceRef = useRef<number | null>(null);
   const lastRecalcAtRef = useRef(0);
@@ -275,7 +280,12 @@ export function useNavigation({
       }
       const currentHeading = headingRef.current;
 
-      const snapped = nearestPointOnRoute(currentMetrics, fix.position);
+      const snapped = nearestPointOnRoute(
+        currentMetrics,
+        fix.position,
+        lastSegmentRef.current,
+      );
+      lastSegmentRef.current = snapped.segmentIndex;
       const along = Math.max(0, Math.min(currentMetrics.total, snapped.along));
       const remaining = Math.max(0, currentMetrics.total - along);
 
@@ -387,7 +397,11 @@ export function useNavigation({
           lastStepDistanceRef.current = distanceToNext;
           arrivalAnnouncedRef.current = false;
 
-          if (onRouteForVoice && distanceToNext > 8 && distanceToNext <= 35) {
+          if (
+            onRouteForVoice &&
+            distanceToNext > 8 &&
+            distanceToNext <= Math.max(35, speed * 4)
+          ) {
             announce(
               buildVoiceAnnouncement(
                 nextStep.voiceInstruction,
@@ -397,17 +411,22 @@ export function useNavigation({
             );
           }
         } else if (onRouteForVoice && distanceToNext < lastStepDistanceRef.current) {
-          const crossed = VOICE_THRESHOLDS.filter(
-            (threshold) =>
-              lastStepDistanceRef.current >= threshold &&
-              distanceToNext <= threshold &&
-              !announcedThresholdsRef.current.has(threshold),
+          const thresholds = VOICE_LEADS.map((lead) =>
+            Math.max(lead.min, speed * lead.seconds),
           );
+          const crossed = thresholds
+            .map((threshold, index) => ({ threshold, index }))
+            .filter(
+              ({ threshold, index }) =>
+                lastStepDistanceRef.current >= threshold &&
+                distanceToNext <= threshold &&
+                !announcedThresholdsRef.current.has(index),
+            );
 
           if (crossed.length > 0) {
-            const closest = Math.min(...crossed);
-            for (const threshold of crossed) {
-              announcedThresholdsRef.current.add(threshold);
+            const closest = Math.min(...crossed.map((entry) => entry.threshold));
+            for (const { index } of crossed) {
+              announcedThresholdsRef.current.add(index);
             }
             announce(
               buildVoiceAnnouncement(
@@ -484,16 +503,31 @@ export function useNavigation({
     arrivalAnnouncedRef.current = false;
     offRouteSinceRef.current = null;
 
-    const currentMetrics = buildRouteMetrics(route.shape);
-    const nextIndex = findUpcomingIndex(route.steps, 0);
+    // Tras un recálculo, retomar el avance desde el último fix en vez de
+    // volver a mostrar el inicio de la ruta durante ~1 s.
+    let along = 0;
+    lastSegmentRef.current = 0;
+    const lastFix = lastFixRef.current;
+    if (lastFix && metrics.points.length >= 2) {
+      const snapped = nearestPointOnRoute(metrics, lastFix.position);
+      along = Math.max(0, Math.min(metrics.total, snapped.along));
+      lastSegmentRef.current = snapped.segmentIndex;
+    }
+
+    const nextIndex = findUpcomingIndex(route.steps, along);
     const nextStep = route.steps[nextIndex] ?? null;
     const followingStep = route.steps[nextIndex + 1] ?? null;
+    const remaining = Math.max(0, metrics.total - along);
+    const ratio = metrics.total > 0 ? remaining / metrics.total : 0;
+    const remainingDuration = Math.max(0, route.durationSeconds * ratio);
 
     setSnapshot((previous) => ({
       ...previous,
       nextStep,
       followingStep,
-      distanceToNext: nextStep ? Math.max(0, nextStep.beginAlongMeters) : 0,
+      distanceToNext: nextStep
+        ? Math.max(0, nextStep.beginAlongMeters - along)
+        : 0,
       gapToFollowing:
         nextStep && followingStep
           ? Math.max(
@@ -501,15 +535,15 @@ export function useNavigation({
               followingStep.beginAlongMeters - nextStep.beginAlongMeters,
             )
           : 0,
-      progressAlong: 0,
-      progressIndex: 0,
-      remainingDistance: currentMetrics.total,
-      remainingDuration: route.durationSeconds,
-      eta: Date.now() + route.durationSeconds * 1000,
+      progressAlong: along,
+      progressIndex: lastSegmentRef.current,
+      remainingDistance: remaining,
+      remainingDuration,
+      eta: Date.now() + remainingDuration * 1000,
       offRoute: false,
       recalculating: false,
     }));
-  }, [route, cancelQueuedSpeech]);
+  }, [route, metrics, cancelQueuedSpeech]);
 
   useEffect(() => {
     if (!voiceEnabled) {

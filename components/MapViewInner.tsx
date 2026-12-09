@@ -216,6 +216,14 @@ function NavigationCamera({
   zoom: number;
 }) {
   const map = useMap();
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
+  const fromRef = useRef<LatLng | null>(null);
+  const targetRef = useRef<LatLng | null>(null);
+  const startRef = useRef(0);
+  const durationRef = useRef(0);
+  const lastCenterAtRef = useRef(0);
+  const rafRef = useRef(0);
 
   useEffect(() => {
     map.invalidateSize();
@@ -224,8 +232,61 @@ function NavigationCamera({
 
   useEffect(() => {
     if (!center) return;
-    map.setView([center.lat, center.lng], zoom, { animate: false });
-  }, [map, center?.lat, center?.lng, zoom, center]);
+
+    const now = performance.now();
+    const current = map.getCenter();
+    const leapMeters = Math.hypot(
+      (center.lat - current.lat) * 111_320,
+      (center.lng - current.lng) * 111_320,
+    );
+    fromRef.current = { lat: current.lat, lng: current.lng };
+    targetRef.current = center;
+    startRef.current = now;
+    durationRef.current =
+      leapMeters > 400
+        ? 1
+        : Math.min(
+            1_500,
+            Math.max(250, now - (lastCenterAtRef.current || now)),
+          );
+    lastCenterAtRef.current = now;
+
+    if (!rafRef.current) {
+      const step = () => {
+        rafRef.current = 0;
+        const from = fromRef.current;
+        const to = targetRef.current;
+        if (!from || !to) return;
+        const t = Math.min(
+          1,
+          (performance.now() - startRef.current) /
+            Math.max(1, durationRef.current),
+        );
+        map.setView(
+          [
+            from.lat + (to.lat - from.lat) * t,
+            from.lng + (to.lng - from.lng) * t,
+          ],
+          zoomRef.current,
+          { animate: false },
+        );
+        if (t < 1) {
+          rafRef.current = requestAnimationFrame(step);
+        }
+      };
+      rafRef.current = requestAnimationFrame(step);
+    }
+  }, [map, center]);
+
+  useEffect(
+    () => () => {
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
+    },
+    [],
+  );
 
   return null;
 }
