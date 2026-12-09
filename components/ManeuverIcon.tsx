@@ -6,13 +6,60 @@ import type { ManeuverKind } from "@/types/navigation";
 
 const ACCENT = "#25ff8f";
 const WHITE = "#f5f9fc";
+const EDGE = "#46586e";
 const MUTED = "#647384";
+const ISLAND = "#1c2b3d";
 
 interface ManeuverIconProps {
   kind: ManeuverKind;
   roundaboutExit?: number;
   size?: number;
   className?: string;
+}
+
+/** Road stroke: slate casing under a white core, so the glyph reads as a road at any size. */
+function Road({ d, width = 11 }: { d: string; width?: number }) {
+  return (
+    <>
+      <path
+        d={d}
+        fill="none"
+        stroke={EDGE}
+        strokeWidth={width + 6}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d={d}
+        fill="none"
+        stroke={WHITE}
+        strokeWidth={width}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  );
+}
+
+function PlainRoad({
+  d,
+  width = 7,
+  color = MUTED,
+}: {
+  d: string;
+  width?: number;
+  color?: string;
+}) {
+  return (
+    <path
+      d={d}
+      fill="none"
+      stroke={color}
+      strokeWidth={width}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  );
 }
 
 interface ArrowHeadProps {
@@ -23,6 +70,7 @@ interface ArrowHeadProps {
   scale?: number;
 }
 
+/** Dart-shaped head: tip toward +x before rotation, so angle 0 points right and -90 points up. */
 function ArrowHead({
   x,
   y,
@@ -32,7 +80,7 @@ function ArrowHead({
 }: ArrowHeadProps) {
   return (
     <path
-      d="M 0 -12 L 16 0 L 0 12 Z"
+      d="M 0 -15 L 19 0 L 0 15 L 6 0 Z"
       fill={color}
       transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}
     />
@@ -80,83 +128,68 @@ function Roundabout({
 }) {
   const cx = 60;
   const cy = 60;
-  const radius = 24;
+  const radius = 26;
   const selected = Math.min(Math.max(1, exit), slots);
   const selectedAngle = -((selected - 1) * 360) / slots;
   const entryAngle = 90;
   const arc = arcPath(cx, cy, radius, entryAngle, selectedAngle);
   const exitAngles = Array.from({ length: slots }, (_, index) => -(index * 360) / slots);
+  const [selectedHeadX, selectedHeadY] = polar(cx, cy, radius + 18, selectedAngle);
 
   return (
     <>
-      <circle
-        cx={cx}
-        cy={cy}
-        r={radius}
-        fill="none"
-        stroke={MUTED}
-        strokeWidth={7}
-      />
+      {/* Entry stem merging into the ring. */}
+      <Road d="M 60 114 V 88" />
 
-      <path
-        d={arc}
-        fill="none"
-        stroke={ACCENT}
-        strokeOpacity={0.2}
-        strokeWidth={17}
-        strokeLinecap="round"
-      />
-      <path
-        d={arc}
-        fill="none"
-        stroke={ACCENT}
-        strokeWidth={8}
-        strokeLinecap="round"
-      />
-
+      {/* Exit spokes under the ring casing. */}
       {exitAngles.map((angle, index) => {
         const isSelected = index === selected - 1;
-        const [x1, y1] = polar(cx, cy, radius + 2, angle);
-        const [x2, y2] = polar(cx, cy, radius + (isSelected ? 16 : 13), angle);
-
+        const [x1, y1] = polar(cx, cy, radius + 4, angle);
+        const [x2, y2] = polar(cx, cy, radius + (isSelected ? 15 : 18), angle);
         return (
           <g key={angle}>
+            {isSelected ? (
+              <line
+                x1={x1}
+                y1={y1}
+                x2={x2}
+                y2={y2}
+                stroke={EDGE}
+                strokeWidth={15}
+                strokeLinecap="round"
+              />
+            ) : null}
             <line
               x1={x1}
               y1={y1}
               x2={x2}
               y2={y2}
-              stroke={isSelected ? ACCENT : MUTED}
+              stroke={isSelected ? WHITE : MUTED}
               strokeWidth={isSelected ? 9 : 5}
               strokeLinecap="round"
             />
-            {isSelected ? (
-              <ArrowHead
-                x={polar(cx, cy, radius + 20, angle)[0]}
-                y={polar(cx, cy, radius + 20, angle)[1]}
-                angle={angle}
-                scale={0.8}
-              />
-            ) : null}
           </g>
         );
       })}
 
+      {/* Ring: casing, glow, white road, neon arc over the travelled part. */}
+      <circle cx={cx} cy={cy} r={radius} fill="none" stroke={EDGE} strokeWidth={17} />
       <path
-        d="M 51 105 L 60 96 L 69 105"
+        d={arc}
         fill="none"
-        stroke={WHITE}
-        strokeWidth={7}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M 60 104 V 94"
-        fill="none"
-        stroke={WHITE}
-        strokeWidth={7}
+        stroke={ACCENT}
+        strokeOpacity={0.18}
+        strokeWidth={19}
         strokeLinecap="round"
       />
+      <circle cx={cx} cy={cy} r={radius} fill="none" stroke={WHITE} strokeWidth={11} />
+      <path d={arc} fill="none" stroke={ACCENT} strokeWidth={11} strokeLinecap="round" />
+
+      {/* Central island. */}
+      <circle cx={cx} cy={cy} r={19} fill={ISLAND} />
+
+      <ArrowHead x={selectedHeadX} y={selectedHeadY} angle={selectedAngle} scale={0.7} />
+      <ArrowHead x={cx} y={97} angle={-90} scale={0.8} />
     </>
   );
 }
@@ -171,15 +204,13 @@ function StraightArrow({
   arrowColor?: string;
 }) {
   return (
-    <g transform={`rotate(${rotation} 60 82)`}>
-      <path
-        d="M 60 108 V 42"
-        fill="none"
-        stroke={color}
-        strokeWidth={10}
-        strokeLinecap="round"
-      />
-      <ArrowHead x={60} y={26} angle={-90} color={arrowColor} />
+    <g transform={`rotate(${rotation} 60 108)`}>
+      {color === WHITE ? (
+        <Road d="M 60 108 V 36" />
+      ) : (
+        <PlainRoad d="M 60 108 V 36" width={10} color={color} />
+      )}
+      <ArrowHead x={60} y={30} angle={-90} color={arrowColor} />
     </g>
   );
 }
@@ -187,19 +218,18 @@ function StraightArrow({
 function LeftTurn({ sharp = false }: { sharp?: boolean }) {
   return (
     <>
-      <path
+      <Road
         d={
           sharp
-            ? "M 82 108 V 72 Q 82 44 54 44 H 42"
-            : "M 80 108 V 70 Q 80 44 52 44 H 34"
+            ? "M 78 108 V 72 Q 78 46 56 48 L 40 58"
+            : "M 78 108 V 68 Q 78 42 52 42 H 34"
         }
-        fill="none"
-        stroke={WHITE}
-        strokeWidth={10}
-        strokeLinecap="round"
-        strokeLinejoin="round"
       />
-      <ArrowHead x={sharp ? 32 : 24} y={44} angle={180} />
+      {sharp ? (
+        <ArrowHead x={42} y={57} angle={148} />
+      ) : (
+        <ArrowHead x={30} y={42} angle={180} />
+      )}
     </>
   );
 }
@@ -207,19 +237,16 @@ function LeftTurn({ sharp = false }: { sharp?: boolean }) {
 function RightTurn({ sharp = false }: { sharp?: boolean }) {
   return (
     <>
-      <path
-        d={
-          sharp
-            ? "M 38 108 V 72 Q 38 44 66 44 H 78"
-            : "M 40 108 V 70 Q 40 44 68 44 H 86"
-        }
-        fill="none"
-        stroke={WHITE}
-        strokeWidth={10}
-        strokeLinecap="round"
-        strokeLinejoin="round"
+      <Road
+        d={sharp
+          ? "M 42 108 V 72 Q 42 46 64 48 L 80 58"
+          : "M 42 108 V 68 Q 42 42 68 42 H 86"}
       />
-      <ArrowHead x={sharp ? 88 : 96} y={44} angle={0} />
+      {sharp ? (
+        <ArrowHead x={78} y={57} angle={32} />
+      ) : (
+        <ArrowHead x={90} y={42} angle={0} />
+      )}
     </>
   );
 }
@@ -228,18 +255,14 @@ function Uturn({ direction }: { direction: "left" | "right" }) {
   const left = direction === "left";
   return (
     <>
-      <path
+      <Road
         d={
           left
-            ? "M 78 108 V 62 A 18 18 0 0 0 42 62 V 86"
-            : "M 42 108 V 62 A 18 18 0 0 1 78 62 V 86"
+            ? "M 78 108 V 62 A 18 18 0 0 0 42 62 V 96"
+            : "M 42 108 V 62 A 18 18 0 0 1 78 62 V 96"
         }
-        fill="none"
-        stroke={WHITE}
-        strokeWidth={10}
-        strokeLinecap="round"
       />
-      <ArrowHead x={left ? 42 : 78} y={99} angle={90} />
+      <ArrowHead x={left ? 42 : 78} y={100} angle={90} scale={0.9} />
     </>
   );
 }
@@ -248,40 +271,30 @@ function Fork({ direction }: { direction: "left" | "right" }) {
   const leftSelected = direction === "left";
   return (
     <>
-      <path
-        d="M 60 110 V 76"
-        fill="none"
-        stroke={WHITE}
-        strokeWidth={10}
-        strokeLinecap="round"
-      />
-      <path
-        d="M 60 76 C 52 60 42 46 36 28"
-        fill="none"
-        stroke={leftSelected ? WHITE : MUTED}
-        strokeWidth={leftSelected ? 10 : 7}
-        strokeLinecap="round"
-      />
-      <path
-        d="M 60 76 C 68 60 78 46 84 28"
-        fill="none"
-        stroke={leftSelected ? MUTED : WHITE}
-        strokeWidth={leftSelected ? 7 : 10}
-        strokeLinecap="round"
-      />
+      <Road d="M 60 110 V 76" />
+      {leftSelected ? (
+        <Road d="M 60 80 C 50 64 41 48 35 32" />
+      ) : (
+        <PlainRoad d="M 60 80 C 50 64 41 48 35 32" />
+      )}
+      {leftSelected ? (
+        <PlainRoad d="M 60 80 C 70 64 79 48 85 32" />
+      ) : (
+        <Road d="M 60 80 C 70 64 79 48 85 32" />
+      )}
       <ArrowHead
-        x={31}
-        y={16}
+        x={33}
+        y={28}
         angle={-117}
         color={leftSelected ? ACCENT : MUTED}
-        scale={0.8}
+        scale={0.9}
       />
       <ArrowHead
-        x={89}
-        y={16}
+        x={87}
+        y={28}
         angle={-63}
         color={leftSelected ? MUTED : ACCENT}
-        scale={0.8}
+        scale={0.9}
       />
     </>
   );
@@ -290,28 +303,10 @@ function Fork({ direction }: { direction: "left" | "right" }) {
 function Merge() {
   return (
     <>
-      <path
-        d="M 26 110 C 26 76 44 68 60 52"
-        fill="none"
-        stroke={MUTED}
-        strokeWidth={7}
-        strokeLinecap="round"
-      />
-      <path
-        d="M 94 110 C 94 76 76 68 60 52"
-        fill="none"
-        stroke={MUTED}
-        strokeWidth={7}
-        strokeLinecap="round"
-      />
-      <path
-        d="M 60 58 V 40"
-        fill="none"
-        stroke={WHITE}
-        strokeWidth={10}
-        strokeLinecap="round"
-      />
-      <ArrowHead x={60} y={24} angle={-90} />
+      <PlainRoad d="M 28 108 C 28 78 44 66 58 56" />
+      <PlainRoad d="M 92 108 C 92 78 76 66 62 56" />
+      <Road d="M 60 68 V 32" />
+      <ArrowHead x={60} y={28} angle={-90} />
     </>
   );
 }
@@ -321,13 +316,7 @@ function Ramp({ direction }: { direction: "left" | "right" | "straight" }) {
     return (
       <>
         <StraightArrow />
-        <path
-          d="M 66 74 C 74 60 78 46 78 32"
-          fill="none"
-          stroke={MUTED}
-          strokeWidth={5}
-          strokeLinecap="round"
-        />
+        <PlainRoad d="M 64 76 C 74 62 80 48 80 34" width={6} />
       </>
     );
   }
@@ -335,21 +324,16 @@ function Ramp({ direction }: { direction: "left" | "right" | "straight" }) {
   const left = direction === "left";
   return (
     <>
-      <path
+      <Road
         d={
           left
-            ? "M 70 108 V 76 Q 70 50 44 46 H 34"
-            : "M 50 108 V 76 Q 50 50 76 46 H 86"
+            ? "M 72 108 V 78 Q 72 52 46 48 H 36"
+            : "M 48 108 V 78 Q 48 52 74 48 H 84"
         }
-        fill="none"
-        stroke={WHITE}
-        strokeWidth={10}
-        strokeLinecap="round"
-        strokeLinejoin="round"
       />
-      <ArrowHead x={left ? 24 : 96} y={46} angle={left ? 180 : 0} />
+      <ArrowHead x={left ? 32 : 88} y={48} angle={left ? 180 : 0} />
       <path
-        d={left ? "M 84 108 V 88" : "M 36 108 V 88"}
+        d={left ? "M 86 108 V 90" : "M 34 108 V 90"}
         fill="none"
         stroke={MUTED}
         strokeWidth={5}
@@ -364,25 +348,13 @@ function Exit({ direction }: { direction: "left" | "right" }) {
   const left = direction === "left";
   return (
     <>
-      <path
-        d="M 60 108 V 22"
-        fill="none"
-        stroke={MUTED}
-        strokeWidth={7}
-        strokeLinecap="round"
-      />
-      <path
-        d={
-          left
-            ? "M 60 78 C 48 62 38 46 32 28"
-            : "M 60 78 C 72 62 82 46 88 28"
-        }
-        fill="none"
-        stroke={WHITE}
-        strokeWidth={10}
-        strokeLinecap="round"
-      />
-      <ArrowHead x={left ? 27 : 93} y={16} angle={left ? -117 : -63} />
+      <PlainRoad d="M 60 108 V 26" width={8} />
+      {left ? (
+        <Road d="M 60 82 C 48 66 38 50 33 32" />
+      ) : (
+        <Road d="M 60 82 C 72 66 82 50 87 32" />
+      )}
+      <ArrowHead x={left ? 31 : 89} y={28} angle={left ? -117 : -63} scale={0.9} />
     </>
   );
 }
@@ -426,7 +398,7 @@ function Depart() {
         d="M 60 16 L 92 104 L 60 86 L 28 104 Z"
         fill={ACCENT}
         stroke={WHITE}
-        strokeWidth={5}
+        strokeWidth={6}
         strokeLinejoin="round"
       />
       <circle cx="60" cy="66" r="7" fill="#04060a" />
@@ -437,22 +409,16 @@ function Depart() {
 function Arrive() {
   return (
     <>
+      <Road d="M 44 108 V 26" />
       <path
-        d="M 42 108 V 22"
-        fill="none"
-        stroke={WHITE}
-        strokeWidth={9}
-        strokeLinecap="round"
-      />
-      <path
-        d="M 42 24 H 94 L 81 45 L 94 66 H 42 Z"
+        d="M 44 26 H 96 L 82 47 L 96 68 H 44 Z"
         fill={ACCENT}
         stroke={ACCENT}
         strokeWidth={2}
         strokeLinejoin="round"
       />
       <path
-        d="M 53 45 L 61 53 L 76 36"
+        d="M 55 47 L 63 55 L 78 38"
         fill="none"
         stroke="#04060a"
         strokeWidth={6}
