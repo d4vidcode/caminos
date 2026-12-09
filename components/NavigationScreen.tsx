@@ -15,6 +15,7 @@ import { primeSpeech, speak, stopSpeech } from "@/services/speech";
 import { fetchRoutes, routingErrorMessage } from "@/services/valhalla";
 import type { LatLng, RoutePlan } from "@/types/navigation";
 import { formatAccuracy } from "@/utils/format";
+import { prefetchRouteTiles } from "@/utils/tilePrefetch";
 import { Button, Modal } from "@heroui/react";
 
 interface NavigationScreenProps {
@@ -89,6 +90,12 @@ export function NavigationScreen({
   });
 
   const routes = useMemo(() => [route], [route]);
+
+  // Precargar teselas del corredor (al entrar, tras recalcular o al cambiar
+  // de estilo) para que el mapa no se quede en blanco y funcione sin datos.
+  useEffect(() => {
+    void prefetchRouteTiles(route.shape, style);
+  }, [route.id, route.shape, style]);
 
   useEffect(() => {
     if (snapshot.status !== "arrived") setArrivalDismissed(false);

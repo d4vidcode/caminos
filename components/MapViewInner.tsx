@@ -445,6 +445,7 @@ export default function MapViewInner({
             detectRetina={false}
             updateWhenIdle={false}
             updateWhenZooming={false}
+            errorTileUrl="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
             keepBuffer={3}
             attribution={style.attribution}
           />

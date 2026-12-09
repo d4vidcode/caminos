@@ -1,8 +1,8 @@
 /* Caminos service worker: app shell y teselas del mapa en caché. */
-const VERSION = "caminos-v8";
+const VERSION = "caminos-v9";
 const STATIC_CACHE = `${VERSION}-static`;
 const TILE_CACHE = "caminos-tiles-v3";
-const MAX_TILES = 900;
+const MAX_TILES = 4000;
 const PRECACHE = [
   "/",
   "/manifest.json",
@@ -63,6 +63,8 @@ function isTileRequest(url) {
   return TILE_HOSTS.some((host) => url.hostname.endsWith(host));
 }
 
+let tilePutsSinceTrim = 0;
+
 async function cacheFirstTile(request) {
   const cache = await caches.open(TILE_CACHE);
   const cached = await cache.match(request);
@@ -71,8 +73,16 @@ async function cacheFirstTile(request) {
   try {
     const response = await fetch(request);
     if (response.ok || response.type === "opaque") {
-      await cache.put(request, response.clone());
-      void trimCache(TILE_CACHE, MAX_TILES);
+      try {
+        await cache.put(request, response.clone());
+      } catch {
+        // Una respuesta opaca rechazada por la caché no debe romper la tesela.
+      }
+      tilePutsSinceTrim += 1;
+      if (tilePutsSinceTrim >= 50) {
+        tilePutsSinceTrim = 0;
+        void trimCache(TILE_CACHE, MAX_TILES);
+      }
     }
     return response;
   } catch {

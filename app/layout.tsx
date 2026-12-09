@@ -47,12 +47,32 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
+const TILE_DNS_PREFETCH = [
+  "https://a.tile.openstreetmap.org",
+  "https://b.tile.openstreetmap.org",
+  "https://c.tile.openstreetmap.org",
+  "https://a.tile.opentopomap.org",
+  "https://b.tile.opentopomap.org",
+  "https://c.tile.opentopomap.org",
+  "https://a.tile-cyclosm.openstreetmap.fr",
+  "https://b.tile-cyclosm.openstreetmap.fr",
+  "https://c.tile-cyclosm.openstreetmap.fr",
+  "https://a.tile.openstreetmap.fr",
+  "https://b.tile.openstreetmap.fr",
+  "https://c.tile.openstreetmap.fr",
+];
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es" className="dark">
       <body className="bg-ink-950 text-white antialiased">
+        {/* Abrir conexión con los servidores de teselas antes de pintar el mapa. */}
+        <link rel="preconnect" href="https://server.arcgisonline.com" />
+        {TILE_DNS_PREFETCH.map((href) => (
+          <link key={href} rel="dns-prefetch" href={href} />
+        ))}
         {children}
         <ServiceWorkerRegister />
       </body>

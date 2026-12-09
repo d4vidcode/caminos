@@ -30,6 +30,9 @@ import {
   routeCacheKey,
   saveActiveRoute,
 } from "@/utils/storage";
+import { prefetchRouteTiles } from "@/utils/tilePrefetch";
+import { loadSettings } from "@/utils/settingsStorage";
+import { getMapStyle } from "@/types/settings";
 
 interface SearchOverrides {
   origin?: Place;
@@ -247,6 +250,16 @@ function NavigationAppInner() {
           setPlans(routes);
           setSelectedRouteId(routes[0].id);
           void cacheRouteOptions(key, routes);
+          // Poblar la caché de teselas del corredor para navegar sin conexión.
+          // NavigationAppInner está fuera del SettingsProvider: se lee el estilo guardado.
+          void loadSettings()
+            .then((saved) =>
+              prefetchRouteTiles(
+                routes[0].shape,
+                getMapStyle(saved?.mapStyle ?? "esri-dark"),
+              ),
+            )
+            .catch(() => undefined);
           setLoading(false);
           return [
             "Ruta calculada",
