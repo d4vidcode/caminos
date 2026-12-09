@@ -25,7 +25,7 @@ import {
   RouteIcon,
   XIcon,
 } from "@/components/icons";
-import { Button, Modal, ModalHeader, ModalBody, ModalFooter } from "@heroui/react";
+import { Button, Card, Modal, ModalHeader, ModalBody, ModalFooter, Spinner, Chip } from "@heroui/react";
 import SlideToConfirm from "@/components/kokonutui/slide-to-confirm";
 import {
   formatAccuracy,
@@ -201,48 +201,68 @@ export function PlannerScreen({
         />
 
         <div className="pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-2 rounded-full border border-white/15 bg-ink-950/85 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-white">
-          <RouteIcon className="h-3.5 w-3.5 text-neon" />
+          <Chip
+            color="success"
+            variant="soft"
+            size="sm"
+            className="shrink-0"
+          >
+            <RouteIcon className="h-3.5 w-3.5" />
+          </Chip>
           Planificar ruta
         </div>
 
         {pendingSelection ? (
-          <div className="absolute inset-x-3 top-14 z-20 flex items-center gap-2 rounded-xl border border-neon/40 bg-ink-950/95 px-3 py-2 text-xs font-semibold text-white shadow-panel">
-            <PinIcon className="h-4 w-4 shrink-0 text-neon" />
-            <span className="min-w-0 flex-1 leading-snug">
-              Toca el mapa para elegir{" "}
-              {pendingSelection === "origin" ? "el origen" : "el destino"}.
-            </span>
-            <button
-              type="button"
-              onClick={cancelMapSelection}
-              className="shrink-0 rounded-lg border border-ink-line px-2.5 py-1 text-[11px] font-bold text-muted"
-            >
-              Cancelar
-            </button>
-          </div>
+          <Card
+            className="absolute inset-x-3 top-14 z-20 border-neon/40 bg-ink-950/95 shadow-panel"
+          >
+            <div className="flex items-center gap-2 p-2">
+              <PinIcon className="h-4 w-4 shrink-0 text-neon" />
+              <span className="min-w-0 flex-1 leading-snug text-xs font-semibold text-white">
+                Toca el mapa para elegir{" "}
+                {pendingSelection === "origin" ? "el origen" : "el destino"}.
+              </span>
+              <Button
+                type="button"
+                onPress={cancelMapSelection}
+                variant="ghost"
+                size="sm"
+                className="rounded-lg border-ink-line text-[11px] font-bold text-muted"
+              >
+                Cancelar
+              </Button>
+            </div>
+          </Card>
         ) : null}
 
-        <button
+        <Button
           type="button"
-          onClick={onUseMyLocation}
-          disabled={gpsStatus === "locating"}
+          onPress={onUseMyLocation}
+          isDisabled={gpsStatus === "locating"}
           aria-label="Usar mi ubicación actual"
-          className="absolute bottom-3 right-3 z-10 flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-ink-950/90 text-neon shadow-panel transition-colors hover:bg-ink-800 disabled:opacity-70"
+          variant="ghost"
+          size="sm"
+          className="h-12 w-12 rounded-full border border-white/20 bg-ink-950/90 text-neon shadow-panel transition-colors hover:bg-ink-800 disabled:opacity-70"
         >
           {gpsStatus === "locating" ? (
-            <span className="h-5 w-5 animate-spin rounded-full border-2 border-neon border-t-transparent" />
+            <Spinner className="h-5 w-5" color="success" size="sm" />
           ) : (
             <CrosshairIcon className="h-6 w-6" />
           )}
-        </button>
+        </Button>
 
-        <div className="pointer-events-none absolute bottom-3 left-3 z-10 rounded bg-ink-950/70 px-2 py-1 text-[9px] font-medium text-white/55">
+        <Chip
+          color="default"
+          variant="soft"
+          size="sm"
+          className="pointer-events-none absolute bottom-3 left-3 z-10 bg-ink-950/70 text-white/55"
+        >
           {style.attribution}
-        </div>
+        </Chip>
       </section>
 
       <section className="relative z-10 -mt-5 rounded-t-[28px] border-t border-ink-line bg-ink-900 px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-5 shadow-panel lg:m-0 lg:h-full lg:overflow-y-auto lg:rounded-none lg:border-l lg:border-t-0 lg:px-7 lg:pb-10 lg:pt-7">
-        <header className="flex items-start justify-between gap-3">
+        <header className="flex items-start justify-between gap-3 mb-4">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-neon/40 bg-neon/10 text-neon">
               <RouteIcon className="h-6 w-6" />
@@ -267,27 +287,42 @@ export function PlannerScreen({
             >
               <GearIcon className="h-5 w-5" />
             </Button>
-            {!online ? (
-              <span className="rounded-full border border-alert/40 bg-alert/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-alert">
-                Sin conexión
-              </span>
-            ) : (
-              <span className="rounded-full border border-neon/30 bg-neon/5 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-neon">
-                Listo
-              </span>
-            )}
+            <Chip
+              color={!online ? "danger" : "success"}
+              variant="soft"
+              size="sm"
+              className="shrink-0"
+            >
+              {!online ? (
+                <>
+                  <AlertIcon className="mr-1 h-3 w-3" />
+                  Sin conexión
+                </>
+              ) : (
+                <>
+                  <CheckIcon className="mr-1 h-3 w-3" />
+                  Listo
+                </>
+              )}
+            </Chip>
           </div>
         </header>
 
-        <p className="mt-3 text-sm font-medium leading-relaxed text-muted">
-          Instrucciones gigantes, voz y mapa oscuro. Diseñado para leerlo en medio
-          segundo.
-        </p>
+        <Card className="border-ink-line/50 bg-ink-850/50 mb-4">
+          <p className="p-3 text-sm font-medium leading-relaxed text-muted">
+            Instrucciones gigantes, voz y mapa oscuro. Diseñado para leerlo en medio
+            segundo.
+          </p>
+        </Card>
 
         {resume ? (
-          <section className="mt-4 rounded-2xl border border-neon/35 bg-neon/[0.06] p-4">
-            <div className="flex items-start gap-3">
-              <NavigationIcon className="mt-0.5 h-5 w-5 shrink-0 text-neon" />
+          <Card
+            className="mt-4 border-neon/35 bg-neon/[0.06] shadow-neon/10"
+          >
+            <div className="flex items-start gap-3 p-4">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-neon/15 text-neon">
+                <NavigationIcon className="h-5 w-5" />
+              </div>
               <div className="min-w-0 flex-1">
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-neon">
                   Ruta en curso
@@ -320,34 +355,76 @@ export function PlannerScreen({
                 </div>
               </div>
             </div>
-          </section>
+          </Card>
         ) : null}
 
-        <div className="mt-4">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <h2 className="text-sm font-extrabold text-white">Modo de transporte</h2>
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted">
-              Antes de iniciar
-            </span>
+        <Card className="mt-4 border-ink-line/50 bg-ink-850/50">
+          <div className="p-3">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h2 className="text-sm font-extrabold text-white">Modo de transporte</h2>
+              <Chip color="default" variant="soft" size="sm">
+                Antes de iniciar
+              </Chip>
+            </div>
+            <TransportPicker mode={mode} onChange={onModeChange} />
           </div>
-          <TransportPicker mode={mode} onChange={onModeChange} />
-        </div>
+        </Card>
 
-        <div className="mt-5 space-y-4">
-          <div>
+        <Card className="mt-4 border-ink-line/50 bg-ink-850/50">
+          <div className="p-3 space-y-4">
+            <div>
+              <SearchBox
+                label="Origen"
+                placeholder="Calle, ciudad o lugar de salida"
+                value={origin}
+                onSelect={onOriginSelect}
+                onClear={onClearOrigin}
+                near={userLocation}
+                variant="origin"
+              />
+              <Button
+                type="button"
+                onPress={() => {
+                  setPendingSelection("origin");
+                  setShowMapConfirm(true);
+                }}
+                variant="outline"
+                className="mt-2 w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl border-ink-line bg-ink-850 text-white font-medium hover:border-neon/50 hover:bg-ink-800"
+              >
+                <PinIcon className="h-5 w-5 text-neon" />
+                Seleccionar en el mapa
+              </Button>
+              {origin?.source === "gps" ? (
+                <Card className="mt-1.5 border-neon/20 bg-neon/[0.04] p-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex min-w-0 items-center gap-1.5 text-[11px] font-medium text-muted">
+                      <CrosshairIcon className="h-3.5 w-3.5 shrink-0 text-neon" />
+                      <span className="truncate">
+                        {origin.detail ?? "Usando tu ubicación GPS"}
+                      </span>
+                    </span>
+                    {gpsStatus === "ready" ? (
+                      <Chip color="success" variant="soft" size="sm">
+                        {formatAccuracy(accuracy)}
+                      </Chip>
+                    ) : null}
+                  </div>
+                </Card>
+              ) : null}
+            </div>
+
             <SearchBox
-              label="Origen"
-              placeholder="Calle, ciudad o lugar de salida"
-              value={origin}
-              onSelect={onOriginSelect}
-              onClear={onClearOrigin}
-              near={userLocation}
-              variant="origin"
+              label="Destino"
+              placeholder="¿A dónde quieres ir?"
+              value={destination}
+              onSelect={onDestinationSelect}
+              onClear={onClearDestination}
+              near={userLocation ?? (origin ? { lat: origin.lat, lng: origin.lng } : null)}
             />
             <Button
               type="button"
               onPress={() => {
-                setPendingSelection("origin");
+                setPendingSelection("destination");
                 setShowMapConfirm(true);
               }}
               variant="outline"
@@ -356,89 +433,78 @@ export function PlannerScreen({
               <PinIcon className="h-5 w-5 text-neon" />
               Seleccionar en el mapa
             </Button>
-            {origin?.source === "gps" ? (
-              <div className="mt-1.5 flex items-center justify-between gap-2 px-1">
-                <span className="flex min-w-0 items-center gap-1.5 text-[11px] font-medium text-muted">
-                  <CrosshairIcon className="h-3.5 w-3.5 shrink-0 text-neon" />
-                  <span className="truncate">
-                    {origin.detail ?? "Usando tu ubicación GPS"}
-                  </span>
-                </span>
-                {gpsStatus === "ready" ? (
-                  <span className="shrink-0 text-[10px] font-semibold text-muted/80">
-                    {formatAccuracy(accuracy)}
-                  </span>
-                ) : null}
-              </div>
-            ) : null}
           </div>
+        </Card>
 
-          <SearchBox
-            label="Destino"
-            placeholder="¿A dónde quieres ir?"
-            value={destination}
-            onSelect={onDestinationSelect}
-            onClear={onClearDestination}
-            near={userLocation ?? (origin ? { lat: origin.lat, lng: origin.lng } : null)}
-          />
-          <Button
-            type="button"
-            onPress={() => {
-              setPendingSelection("destination");
-              setShowMapConfirm(true);
-            }}
-            variant="outline"
-            className="mt-2 w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl border-ink-line bg-ink-850 text-white font-medium hover:border-neon/50 hover:bg-ink-800"
-          >
-            <PinIcon className="h-5 w-5 text-neon" />
-            Seleccionar en el mapa
-          </Button>
-
+        <Card className="mt-4 border-ink-line/50 bg-ink-850/50 p-3">
           <div
             aria-live="polite"
-            className={`flex items-start gap-2 rounded-xl px-1 text-xs font-medium ${
+            className={`flex items-start gap-2 rounded-xl px-1 text-xs font-medium transition-colors ${
               gpsStatus === "error" ? "text-alert" : "text-muted"
             }`}
           >
             {gpsStatus === "locating" ? (
               <>
-                <span className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-neon border-t-transparent" />
+                <Spinner className="mt-0.5 h-3.5 w-3.5 shrink-0" color="success" size="sm" />
                 Obteniendo tu ubicación GPS…
               </>
             ) : gpsStatus === "ready" ? (
               <>
-                <CrosshairIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-neon" />
+                <Chip
+                  className="mt-0.5 shrink-0"
+                  color="success"
+                  variant="soft"
+                  size="sm"
+                >
+                  <CrosshairIcon className="h-3.5 w-3.5" />
+                </Chip>
                 Ubicación lista. También puedes escribir otro origen.
               </>
             ) : gpsStatus === "error" ? (
               <>
-                <AlertIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <Chip
+                  className="mt-0.5 shrink-0"
+                  color="danger"
+                  variant="soft"
+                  size="sm"
+                >
+                  <AlertIcon className="h-3.5 w-3.5" />
+                </Chip>
                 <span className="min-w-0 flex-1">
                   {gpsMessage ?? "No se pudo obtener tu ubicación."}{" "}
-                  <button
+                  <Button
                     type="button"
-                    onClick={onUseMyLocation}
-                    className="font-bold text-white underline decoration-white/30 underline-offset-2"
+                    onPress={onUseMyLocation}
+                    variant="ghost"
+                    size="sm"
+                    className="font-bold text-white underline decoration-white/30 underline-offset-2 px-0"
                   >
                     Reintentar
-                  </button>
+                  </Button>
                 </span>
               </>
             ) : (
               <>
-                <CrosshairIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <Chip
+                  className="mt-0.5 shrink-0"
+                  color="default"
+                  variant="soft"
+                  size="sm"
+                >
+                  <CrosshairIcon className="h-3.5 w-3.5" />
+                </Chip>
                 Activa la ubicación para usar tu posición actual como origen.
               </>
             )}
           </div>
-        </div>
+        </Card>
 
         <Button
           type="button"
           onPress={onSearchRoutes}
           isDisabled={!canSearch}
           variant="primary"
-          className="mt-5 flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-2xl text-[17px] font-extrabold text-ink-950 disabled:cursor-not-allowed disabled:opacity-35"
+          className="mt-5 flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-2xl text-[17px] font-extrabold text-ink-950 disabled:cursor-not-allowed disabled:opacity-35 shadow-neon/20 hover:shadow-neon/30"
         >
           {loading ? (
             <>
@@ -454,19 +520,16 @@ export function PlannerScreen({
         </Button>
 
         {!online ? (
-          <p className="mt-2 text-center text-[11px] font-medium text-muted">
+          <Chip color="warning" variant="soft" size="sm" className="mt-2 mx-auto">
             Sin conexión: se intentará usar la última ruta guardada.
-          </p>
+          </Chip>
         ) : null}
 
         {error ? (
-          <div className="mt-4">
-            <div
-              role="alert"
-              className="flex items-start gap-3 rounded-2xl border border-alert/35 bg-alert/[0.08] p-3.5 text-sm text-white"
-            >
+          <Card className="mt-4 border-alert/35 bg-alert/[0.08]">
+            <div className="flex items-start gap-3 p-3.5">
               <AlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-alert" />
-              <span className="min-w-0 flex-1 leading-snug">{error}</span>
+              <span className="min-w-0 flex-1 leading-snug text-sm text-white">{error}</span>
               <Button
                 type="button"
                 onPress={onDismissError}
@@ -478,18 +541,18 @@ export function PlannerScreen({
                 Cerrar
               </Button>
             </div>
-          </div>
+          </Card>
         ) : null}
 
         {plans.length > 0 ? (
-          <div className="mt-6">
+          <Card className="mt-6 border-ink-line/50 bg-ink-850/50">
             <RouteCards
               plans={plans}
               selectedRouteId={selectedPlan?.id ?? null}
               onSelect={onSelectRoute}
             />
 
-            <div className="mt-4 rounded-2xl border border-ink-line bg-ink-850 p-3.5">
+            <div className="mt-4 p-4 border-t border-ink-line/50">
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">
@@ -513,18 +576,20 @@ export function PlannerScreen({
                 className="mt-3"
               />
             </div>
-          </div>
+          </Card>
         ) : null}
 
-        <footer className="mt-7 border-t border-ink-line/70 pt-4 text-[10px] leading-relaxed text-muted/70">
-          <p>
-            Caminos funciona como app instalable. Añádela a tu pantalla de inicio
-            para abrirla a pantalla completa.
-          </p>
-          <p className="mt-1.5">
-            Mapas © OpenStreetMap · Teselas © Esri · Rutas Valhalla · Búsqueda
-            Nominatim
-          </p>
+        <footer className="mt-7 border-t border-ink-line/70 pt-4">
+          <Card className="bg-transparent border-none p-0 text-[10px] leading-relaxed text-muted/70">
+            <p>
+              Caminos funciona como app instalable. Añádela a tu pantalla de inicio
+              para abrirla a pantalla completa.
+            </p>
+            <p className="mt-1.5">
+              Mapas © OpenStreetMap · Teselas © Esri · Rutas Valhalla · Búsqueda
+              Nominatim
+            </p>
+          </Card>
         </footer>
       </section>
     </main>
@@ -547,24 +612,26 @@ export function PlannerScreen({
             </Button>
           </ModalHeader>
           <ModalBody className="pt-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-neon/15 text-neon">
-                <PinIcon className="h-6 w-6" />
+            <Card className="border-neon/20 bg-neon/[0.04] p-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-neon/15 text-neon">
+                  <PinIcon className="h-6 w-6" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold text-white">{mapSelectionAddress}</p>
+                  <p className="mt-0.5 font-mono text-xs text-muted">
+                    {mapSelection.lat.toFixed(5)}, {mapSelection.lng.toFixed(5)}
+                  </p>
+                </div>
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-white">{mapSelectionAddress}</p>
-                <p className="mt-0.5 font-mono text-xs text-muted">
-                  {mapSelection.lat.toFixed(5)}, {mapSelection.lng.toFixed(5)}
-                </p>
-              </div>
-            </div>
 
-            <p className="mt-3 text-xs text-muted">
-              Toca otro punto del mapa para cambiarlo antes de confirmar.
-            </p>
+              <p className="mt-3 text-xs text-muted">
+                Toca otro punto del mapa para cambiarlo antes de confirmar.
+              </p>
+            </Card>
           </ModalBody>
           <ModalFooter className="flex gap-2 pt-4">
-<Button
+            <Button
               type="button"
               onPress={cancelMapSelection}
               variant="outline"
@@ -572,7 +639,7 @@ export function PlannerScreen({
             >
               Cancelar
             </Button>
-<Button
+            <Button
               type="button"
               onPress={confirmMapSelection}
               variant="primary"
