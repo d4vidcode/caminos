@@ -59,6 +59,7 @@ interface PlannerScreenProps {
   onClearOrigin: () => void;
   onClearDestination: () => void;
   onUseMyLocation: () => void;
+  onUseMyLocationForField: (field: "origin" | "destination") => void;
   onSearchRoutes: () => void;
   onSelectRoute: (routeId: string) => void;
   onStartNavigation: () => void;
@@ -87,6 +88,7 @@ export function PlannerScreen({
   onClearOrigin,
   onClearDestination,
   onUseMyLocation,
+  onUseMyLocationForField,
   onSearchRoutes,
   onSelectRoute,
   onStartNavigation,
@@ -350,6 +352,8 @@ export function PlannerScreen({
                 }}
                 near={userLocation}
                 variant="origin"
+                onUseMyLocation={() => onUseMyLocationForField("origin")}
+                myLocationDisabled={gpsStatus === "locating"}
               />
               {origin?.source === "gps" ? (
                 <Card className="mt-1.5 border-neon/20 bg-neon/[0.04] p-2">
@@ -395,6 +399,8 @@ export function PlannerScreen({
                 setShowMapConfirm(true);
               }}
               near={userLocation ?? (origin ? { lat: origin.lat, lng: origin.lng } : null)}
+              onUseMyLocation={() => onUseMyLocationForField("destination")}
+              myLocationDisabled={gpsStatus === "locating"}
             />
           </div>
         </Card>

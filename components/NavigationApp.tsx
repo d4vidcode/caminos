@@ -87,10 +87,54 @@ function NavigationAppInner() {
     async (
       forceOrigin: boolean,
       requireHighAccuracy = false,
-      showToastForGps = false
+      showToastForGps = false,
+      targetField: "origin" | "destination" = "origin"
     ): Promise<Place | null> => {
       setGpsStatus("locating");
       setGpsMessage(null);
+
+      const applyFix = (fix: GeoFix): Place => {
+        const gpsPlace: Place = {
+          lat: fix.position.lat,
+          lng: fix.position.lng,
+          label: "Mi ubicación",
+          source: "gps",
+        };
+
+        setUserLocation(gpsPlace);
+        setAccuracy(fix.accuracy);
+        setGpsStatus("ready");
+
+        if (targetField === "destination") {
+          setDestination(gpsPlace);
+        } else {
+          setOrigin((previous) => {
+            if (!forceOrigin && previous && previous.source === "search") {
+              return previous;
+            }
+            return gpsPlace;
+          });
+        }
+
+        void reverseAddress(fix.position).then((detail) => {
+          if (!detail) return;
+          if (targetField === "destination") {
+            setDestination((previous) =>
+              previous && previous.source === "gps"
+                ? { ...previous, detail }
+                : previous,
+            );
+          } else {
+            setOrigin((previous) =>
+              previous && previous.source === "gps"
+                ? { ...previous, detail }
+                : previous,
+            );
+          }
+        });
+
+        return gpsPlace;
+      };
 
       if (showToastForGps) {
         const promise = getCurrentPosition({
@@ -99,34 +143,11 @@ function NavigationAppInner() {
           requireHighAccuracy,
         });
 
+        let capturedPlace: Place | null = null;
         showToast.promise(promise, {
           loading: "Obteniendo GPS",
           success: (fix: GeoFix) => {
-            const gpsPlace: Place = {
-              lat: fix.position.lat,
-              lng: fix.position.lng,
-              label: "Mi ubicación",
-              source: "gps",
-            };
-
-            setUserLocation(gpsPlace);
-            setAccuracy(fix.accuracy);
-            setGpsStatus("ready");
-            setOrigin((previous) => {
-              if (!forceOrigin && previous && previous.source === "search") {
-                return previous;
-              }
-              return gpsPlace;
-            });
-
-            void reverseAddress(fix.position).then((detail) => {
-              if (!detail) return;
-              setOrigin((previous) => {
-                if (!previous || previous.source !== "gps") return previous;
-                return { ...previous, detail };
-              });
-            });
-
+            capturedPlace = applyFix(fix);
             return [
               "Ubicación lista",
               `Precisión ${fix.accuracy?.toFixed(0) ?? "?"}m`,
@@ -141,7 +162,12 @@ function NavigationAppInner() {
             ];
           },
         });
-        return null;
+        try {
+          await promise;
+        } catch {
+          // El estado de error ya se actualizó en el toast.
+        }
+        return capturedPlace;
       }
 
       try {
@@ -150,32 +176,7 @@ function NavigationAppInner() {
           maximumAge: requireHighAccuracy ? 0 : 5_000,
           requireHighAccuracy,
         });
-        const gpsPlace: Place = {
-          lat: fix.position.lat,
-          lng: fix.position.lng,
-          label: "Mi ubicación",
-          source: "gps",
-        };
-
-        setUserLocation(gpsPlace);
-        setAccuracy(fix.accuracy);
-        setGpsStatus("ready");
-        setOrigin((previous) => {
-          if (!forceOrigin && previous && previous.source === "search") {
-            return previous;
-          }
-          return gpsPlace;
-        });
-
-        void reverseAddress(fix.position).then((detail) => {
-          if (!detail) return;
-          setOrigin((previous) => {
-            if (!previous || previous.source !== "gps") return previous;
-            return { ...previous, detail };
-          });
-        });
-
-        return gpsPlace;
+        return applyFix(fix);
       } catch (reason) {
         setGpsStatus("error");
         setGpsMessage(geolocationErrorMessage(reason));
@@ -307,6 +308,32 @@ function NavigationAppInner() {
     setError(null);
   };
 
+  const handleUseMyLocationForField = async (
+    field: "origin" | "destination",
+  ) => {
+    const place = await locate(field === "origin", true, true, field);
+    if (!place) return;
+
+    if (field === "destination") {
+      handleDestinationSelect(place);
+    } else {
+      handleOriginSelect(place);
+    }
+
+    if (plans.length > 0) {
+      const nextOrigin = field === "origin" ? place : origin;
+      const nextDestination = field === "destination" ? place : destination;
+      if (nextOrigin && nextDestination) {
+        setPlans([]);
+        setSelectedRouteId(null);
+        void searchRoutes({
+          origin: nextOrigin,
+          destination: nextDestination,
+        });
+      }
+    }
+  };
+
   const handleClearOrigin = () => {
     setOrigin(null);
     clearPlans();
@@ -409,6 +436,7 @@ function NavigationAppInner() {
           onClearOrigin={handleClearOrigin}
           onClearDestination={handleClearDestination}
           onUseMyLocation={() => void handleUseMyLocation()}
+          onUseMyLocationForField={handleUseMyLocationForField}
           onSearchRoutes={() => void searchRoutes()}
           onSelectRoute={setSelectedRouteId}
           onStartNavigation={handleStartNavigation}

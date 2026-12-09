@@ -11,7 +11,7 @@ import {
 import { useDebounce } from "@/hooks/useDebounce";
 import type { LatLng, Place } from "@/types/navigation";
 import { searchAddress } from "@/services/nominatim";
-import { PinIcon, CloseIcon } from "@/components/icons";
+import { PinIcon, CloseIcon, CrosshairIcon } from "@/components/icons";
 import { ListBox, ListBoxItem } from "@heroui/react";
 
 interface SearchBoxProps {
@@ -21,6 +21,8 @@ interface SearchBoxProps {
   onSelect: (place: Place) => void;
   onClear?: () => void;
   onPickOnMap?: () => void;
+  onUseMyLocation?: () => void;
+  myLocationDisabled?: boolean;
   near?: LatLng | null;
   variant?: "origin" | "destination";
   disabled?: boolean;
@@ -33,6 +35,8 @@ export function SearchBox({
   onSelect,
   onClear,
   onPickOnMap,
+  onUseMyLocation,
+  myLocationDisabled = false,
   near,
   variant = "destination",
   disabled = false,
@@ -188,6 +192,19 @@ export function SearchBox({
 
         {loading ? (
           <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-neon border-t-transparent" />
+        ) : null}
+
+        {onUseMyLocation ? (
+          <button
+            type="button"
+            onClick={onUseMyLocation}
+            disabled={myLocationDisabled}
+            aria-label={`Usar mi ubicación actual como ${label.toLowerCase()}`}
+            title="Usar mi ubicación actual"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-neon transition-colors hover:bg-neon/10 active:scale-95 disabled:opacity-40"
+          >
+            <CrosshairIcon className="h-5 w-5" />
+          </button>
         ) : null}
 
         {onPickOnMap ? (
