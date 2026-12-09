@@ -548,19 +548,6 @@ export function PlannerScreen({
             </div>
           </Card>
         ) : null}
-
-        <footer className="mt-7 border-t border-ink-line/70 pt-4">
-          <Card className="bg-transparent border-none p-0 text-[10px] leading-relaxed text-muted/70">
-            <p>
-              Caminos funciona como app instalable. Añádela a tu pantalla de inicio
-              para abrirla a pantalla completa.
-            </p>
-            <p className="mt-1.5">
-              Mapas © OpenStreetMap · Teselas © Esri · Rutas Valhalla · Búsqueda
-              Nominatim
-            </p>
-          </Card>
-        </footer>
           </>
         )}
       </section>
