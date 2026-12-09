@@ -218,13 +218,12 @@ export function SettingsScreen({
                       Anuncia las maniobras mientras navegas
                     </p>
                   </div>
-                  <input
-                    type="checkbox"
-                    checked={settings.voice.enabled}
-                    onChange={(e) => setVoice({ enabled: e.target.checked })}
-                    className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 text-neon focus:ring-neon focus:ring-2 appearance-none cursor-pointer"
-                    role="switch"
-                    aria-checked={settings.voice.enabled}
+                  <Switch
+                    isSelected={settings.voice.enabled}
+                    onChange={(checked: boolean) => setVoice({ enabled: checked })}
+                    size="md"
+                    className="shrink-0"
+                    aria-label="Indicaciones por voz"
                   />
                 </label>
 
@@ -349,13 +348,12 @@ export function SettingsScreen({
                         Recalcula la ruta si te sales del camino
                       </p>
                     </div>
-                    <input
-                      type="checkbox"
-                      checked={settings.autoRecalc}
-                      onChange={(e) => setBoolean("autoRecalc", e.target.checked)}
-                      className="h-5 w-5 rounded border-ink-line bg-ink-850 text-neon focus:ring-neon focus:ring-2 appearance-none cursor-pointer"
-                      role="switch"
-                      aria-checked={settings.autoRecalc}
+                    <Switch
+                      isSelected={settings.autoRecalc}
+                      onChange={(checked: boolean) => setBoolean("autoRecalc", checked)}
+                      size="md"
+                      className="shrink-0"
+                      aria-label="Recálculo automático"
                     />
                   </label>
 
@@ -420,13 +418,12 @@ export function SettingsScreen({
                         Muestra la siguiente maniobra si está cerca
                       </p>
                     </div>
-                    <input
-                      type="checkbox"
-                      checked={settings.showNextCue}
-                      onChange={(e) => setBoolean("showNextCue", e.target.checked)}
-                      className="h-5 w-5 rounded border-ink-line bg-ink-850 text-neon focus:ring-neon focus:ring-2 appearance-none cursor-pointer"
-                      role="switch"
-                      aria-checked={settings.showNextCue}
+                    <Switch
+                      isSelected={settings.showNextCue}
+                      onChange={(checked: boolean) => setBoolean("showNextCue", checked)}
+                      size="md"
+                      className="shrink-0"
+                      aria-label="Píldora Luego"
                     />
                   </label>
 
@@ -437,13 +434,12 @@ export function SettingsScreen({
                         Acerca el mapa al acercarse a un giro
                       </p>
                     </div>
-                    <input
-                      type="checkbox"
-                      checked={settings.zoomOnManeuver}
-                      onChange={(e) => setBoolean("zoomOnManeuver", e.target.checked)}
-                      className="h-5 w-5 rounded border-ink-line bg-ink-850 text-neon focus:ring-neon focus:ring-2 appearance-none cursor-pointer"
-                      role="switch"
-                      aria-checked={settings.zoomOnManeuver}
+                    <Switch
+                      isSelected={settings.zoomOnManeuver}
+                      onChange={(checked: boolean) => setBoolean("zoomOnManeuver", checked)}
+                      size="md"
+                      className="shrink-0"
+                      aria-label="Zoom automático en maniobras"
                     />
                   </label>
                 </section>
@@ -458,56 +454,53 @@ export function SettingsScreen({
                 </section>
 
                 <section className="space-y-4">
-                  <label className="flex items-center justify-between">
-                    <div>
-                      <p className="font-medium text-white">Mantener pantalla encendida</p>
-                      <p className="text-sm text-muted">
-                        Usa Screen Wake Lock API durante la navegación
-                      </p>
-                    </div>
-                    <input
-                      type="checkbox"
-                      checked={settings.keepScreenOn}
-                      onChange={(e) => setBoolean("keepScreenOn", e.target.checked)}
-                      className="h-5 w-5 rounded border-ink-line bg-ink-850 text-neon focus:ring-neon focus:ring-2 appearance-none cursor-pointer"
-                      role="switch"
-                      aria-checked={settings.keepScreenOn}
-                    />
-                  </label>
+<label className="flex items-center justify-between">
+                      <div>
+                        <p className="font-medium text-white">Mantener pantalla encendida</p>
+                        <p className="text-sm text-muted">
+                          Usa Screen Wake Lock API durante la navegación
+                        </p>
+                      </div>
+                      <Switch
+                        isSelected={settings.keepScreenOn}
+                        onChange={(checked: boolean) => setBoolean("keepScreenOn", checked)}
+                        size="md"
+                        className="shrink-0"
+                        aria-label="Mantener pantalla encendida"
+                      />
+                    </label>
 
-                  <label className="flex items-center justify-between">
-                    <div>
-                      <p className="font-medium text-white">Reducir movimiento</p>
-                      <p className="text-sm text-muted">
-                        Desactiva animaciones (respeta prefers-reduced-motion)
-                      </p>
-                    </div>
-                    <input
-                      type="checkbox"
-                      checked={settings.reduceMotion}
-                      onChange={(e) => setBoolean("reduceMotion", e.target.checked)}
-                      className="h-5 w-5 rounded border-ink-line bg-ink-850 text-neon focus:ring-neon focus:ring-2 appearance-none cursor-pointer"
-                      role="switch"
-                      aria-checked={settings.reduceMotion}
-                    />
-                  </label>
+<label className="flex items-center justify-between">
+                      <div>
+                        <p className="font-medium text-white">Reducir movimiento</p>
+                        <p className="text-sm text-muted">
+                          Desactiva animaciones (respeta prefers-reduced-motion)
+                        </p>
+                      </div>
+                      <Switch
+                        isSelected={settings.reduceMotion}
+                        onChange={(checked: boolean) => setBoolean("reduceMotion", checked)}
+                        size="md"
+                        className="shrink-0"
+                        aria-label="Reducir movimiento"
+                      />
+                    </label>
 
-                  <label className="flex items-center justify-between">
-                    <div>
-                      <p className="font-medium text-white">Alto contraste forzado</p>
-                      <p className="text-sm text-muted">
-                        Aumenta el contraste de la interfaz
-                      </p>
-                    </div>
-                    <input
-                      type="checkbox"
-                      checked={settings.highContrast}
-                      onChange={(e) => setBoolean("highContrast", e.target.checked)}
-                      className="h-5 w-5 rounded border-ink-line bg-ink-850 text-neon focus:ring-neon focus:ring-2 appearance-none cursor-pointer"
-                      role="switch"
-                      aria-checked={settings.highContrast}
-                    />
-                  </label>
+<label className="flex items-center justify-between">
+                      <div>
+                        <p className="font-medium text-white">Alto contraste forzado</p>
+                        <p className="text-sm text-muted">
+                          Aumenta el contraste de la interfaz
+                        </p>
+                      </div>
+                      <Switch
+                        isSelected={settings.highContrast}
+                        onChange={(checked: boolean) => setBoolean("highContrast", checked)}
+                        size="md"
+                        className="shrink-0"
+                        aria-label="Alto contraste forzado"
+                      />
+                    </label>
 
                   <div className="space-y-2 pt-2 border-t border-ink-line/50">
                     <label className="flex items-center justify-between font-medium text-white">

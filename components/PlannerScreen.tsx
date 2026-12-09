@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import { useOverlayState } from "@heroui/react";
 
 import type {
   CachedRoute,
@@ -105,6 +106,8 @@ export function PlannerScreen({
   const reverseTokenRef = useRef(0);
   const { style } = useMapStyle();
 
+  const mapConfirmState = useOverlayState({ isOpen: showMapConfirm, onOpenChange: setShowMapConfirm });
+
   const handleMapClick = useCallback((latlng: LatLng) => {
     setMapSelection(latlng);
     const coordinates = `${latlng.lat.toFixed(5)}, ${latlng.lng.toFixed(5)}`;
@@ -202,10 +205,9 @@ export function PlannerScreen({
 
         <div className="pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-2 rounded-full border border-white/15 bg-ink-950/85 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-white">
           <Chip
-            color="success"
             variant="soft"
             size="sm"
-            className="shrink-0"
+            className="shrink-0 bg-neon/15 text-neon border-neon/30"
           >
             <RouteIcon className="h-3.5 w-3.5" />
           </Chip>
@@ -252,7 +254,6 @@ export function PlannerScreen({
         </Button>
 
         <Chip
-          color="default"
           variant="soft"
           size="sm"
           className="pointer-events-none absolute bottom-3 left-3 z-10 bg-ink-950/70 text-white/55"
@@ -288,10 +289,9 @@ export function PlannerScreen({
               <GearIcon className="h-5 w-5" />
             </Button>
             <Chip
-              color={!online ? "danger" : "success"}
               variant="soft"
               size="sm"
-              className="shrink-0"
+              className={`shrink-0 ${!online ? "bg-alert/15 text-alert border-alert/30" : "bg-neon/15 text-neon border-neon/30"}`}
             >
               {!online ? (
                 <>
@@ -362,7 +362,7 @@ export function PlannerScreen({
           <div className="p-3">
             <div className="mb-2 flex items-center justify-between gap-2">
               <h2 className="text-sm font-extrabold text-white">Modo de transporte</h2>
-              <Chip color="default" variant="soft" size="sm">
+              <Chip variant="soft" size="sm" className="bg-white/5 text-muted border-white/10">
                 Antes de iniciar
               </Chip>
             </div>
@@ -404,7 +404,7 @@ export function PlannerScreen({
                       </span>
                     </span>
                     {gpsStatus === "ready" ? (
-                      <Chip color="success" variant="soft" size="sm">
+                      <Chip variant="soft" size="sm" className="bg-neon/15 text-neon border-neon/30">
                         {formatAccuracy(accuracy)}
                       </Chip>
                     ) : null}
@@ -451,8 +451,7 @@ export function PlannerScreen({
             ) : gpsStatus === "ready" ? (
               <>
                 <Chip
-                  className="mt-0.5 shrink-0"
-                  color="success"
+                  className="mt-0.5 shrink-0 bg-neon/15 text-neon border-neon/30"
                   variant="soft"
                   size="sm"
                 >
@@ -463,8 +462,7 @@ export function PlannerScreen({
             ) : gpsStatus === "error" ? (
               <>
                 <Chip
-                  className="mt-0.5 shrink-0"
-                  color="danger"
+                  className="mt-0.5 shrink-0 bg-alert/15 text-alert border-alert/30"
                   variant="soft"
                   size="sm"
                 >
@@ -486,8 +484,7 @@ export function PlannerScreen({
             ) : (
               <>
                 <Chip
-                  className="mt-0.5 shrink-0"
-                  color="default"
+                  className="mt-0.5 shrink-0 bg-white/5 text-muted border-white/10"
                   variant="soft"
                   size="sm"
                 >
@@ -520,7 +517,7 @@ export function PlannerScreen({
         </Button>
 
         {!online ? (
-          <Chip color="warning" variant="soft" size="sm" className="mt-2 mx-auto">
+          <Chip variant="soft" size="sm" className="mt-2 mx-auto bg-amber-500/15 text-amber-300 border-amber-500/30">
             Sin conexión: se intentará usar la última ruta guardada.
           </Chip>
         ) : null}
@@ -595,60 +592,64 @@ export function PlannerScreen({
     </main>
 
       {showMapConfirm && mapSelection && pendingSelection ? (
-        <Modal isOpen={showMapConfirm}>
-          <ModalHeader className="flex items-center justify-between pb-0">
-            <h2 id="map-select-title" className="text-lg font-extrabold text-white">
-              Confirma el {pendingSelection === "origin" ? "origen" : "destino"}
-            </h2>
-            <Button
-              type="button"
-              onPress={cancelMapSelection}
-              variant="ghost"
-              size="sm"
-              aria-label="Cancelar"
-              className="h-8 w-8 rounded-lg text-muted hover:text-white hover:bg-white/10"
-            >
-              <XIcon className="h-5 w-5" />
-            </Button>
-          </ModalHeader>
-          <ModalBody className="pt-4">
-            <Card className="border-neon/20 bg-neon/[0.04] p-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-neon/15 text-neon">
-                  <PinIcon className="h-6 w-6" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold text-white">{mapSelectionAddress}</p>
-                  <p className="mt-0.5 font-mono text-xs text-muted">
-                    {mapSelection.lat.toFixed(5)}, {mapSelection.lng.toFixed(5)}
-                  </p>
-                </div>
-              </div>
+        <Modal state={mapConfirmState}>
+          <Modal.Container size="lg" className="bg-transparent border-none shadow-none">
+            <Modal.Dialog className="bg-transparent border-none shadow-none">
+              <Modal.Header className="flex items-center justify-between pb-0">
+                <h2 id="map-select-title" className="text-lg font-extrabold text-white">
+                  Confirma el {pendingSelection === "origin" ? "origen" : "destino"}
+                </h2>
+                <Button
+                  type="button"
+                  onPress={cancelMapSelection}
+                  variant="ghost"
+                  size="sm"
+                  aria-label="Cancelar"
+                  className="h-8 w-8 rounded-lg text-muted hover:text-white hover:bg-white/10"
+                >
+                  <XIcon className="h-5 w-5" />
+                </Button>
+              </Modal.Header>
+              <Modal.Body className="pt-4">
+                <Card className="border-neon/20 bg-neon/[0.04] p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-neon/15 text-neon">
+                      <PinIcon className="h-6 w-6" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-bold text-white">{mapSelectionAddress}</p>
+                      <p className="mt-0.5 font-mono text-xs text-muted">
+                        {mapSelection.lat.toFixed(5)}, {mapSelection.lng.toFixed(5)}
+                      </p>
+                    </div>
+                  </div>
 
-              <p className="mt-3 text-xs text-muted">
-                Toca otro punto del mapa para cambiarlo antes de confirmar.
-              </p>
-            </Card>
-          </ModalBody>
-          <ModalFooter className="flex gap-2 pt-4">
-            <Button
-              type="button"
-              onPress={cancelMapSelection}
-              variant="outline"
-              className="min-h-[48px] flex-1 rounded-xl border-ink-line text-sm font-bold text-muted hover:bg-ink-800"
-            >
-              Cancelar
-            </Button>
-            <Button
-              type="button"
-              onPress={confirmMapSelection}
-              variant="primary"
-              className="min-h-[48px] flex-1 rounded-xl text-sm font-extrabold text-ink-950 shadow-neon active:scale-[0.99]"
-            >
-              <CheckIcon className="mr-1.5 inline h-5 w-5" />
-              Confirmar
-            </Button>
-          </ModalFooter>
+                  <p className="mt-3 text-xs text-muted">
+                    Toca otro punto del mapa para cambiarlo antes de confirmar.
+                  </p>
+                </Card>
+              </Modal.Body>
+              <Modal.Footer className="flex gap-2 pt-4">
+                <Button
+                  type="button"
+                  onPress={cancelMapSelection}
+                  variant="outline"
+                  className="min-h-[48px] flex-1 rounded-xl border-ink-line text-sm font-bold text-muted hover:bg-ink-800"
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="button"
+                  onPress={confirmMapSelection}
+                  variant="primary"
+                  className="min-h-[48px] flex-1 rounded-xl text-sm font-extrabold text-ink-950 shadow-neon active:scale-[0.99]"
+                >
+                  <CheckIcon className="mr-1.5 inline h-5 w-5" />
+                  Confirmar
+                </Button>
+              </Modal.Footer>
+            </Modal.Dialog>
+          </Modal.Container>
         </Modal>
       ) : null}
     </>
