@@ -43,10 +43,28 @@ export function RouteCards({
               }`}
             >
               <span
-                className={`h-7 w-1.5 shrink-0 rounded-full ${
-                  selected ? "bg-neon" : "bg-muted/50"
-                }`}
-              />
+                className="flex w-7 shrink-0 items-center justify-center"
+                aria-hidden="true"
+              >
+                <svg width="26" height="8" viewBox="0 0 26 8">
+                  <line
+                    x1="2"
+                    y1="4"
+                    x2="24"
+                    y2="4"
+                    stroke={selected ? "#25ff8f" : "#647384"}
+                    strokeWidth={4}
+                    strokeLinecap="round"
+                    strokeDasharray={
+                      plan.mode === "pedestrian"
+                        ? "0.1 8"
+                        : plan.mode === "motorcycle"
+                          ? "7 5"
+                          : undefined
+                    }
+                  />
+                </svg>
+              </span>
 
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1">

@@ -21,7 +21,7 @@ import {
   useMapEvents,
 } from "react-leaflet";
 
-import type { LatLng, Place, RoutePlan } from "@/types/navigation";
+import type { LatLng, Place, RoutePlan, TravelMode } from "@/types/navigation";
 import type { MapViewProps } from "@/types/map";
 import { useMapStyle } from "@/contexts/SettingsContext";
 import { reverseAddress } from "@/services/nominatim";
@@ -29,6 +29,12 @@ import { reverseAddress } from "@/services/nominatim";
 const DEFAULT_CENTER: LatLng = { lat: 40.4168, lng: -3.7038 };
 const ROUTE_ACCENT = "#25ff8f";
 const ROUTE_ALT = "#5c6978";
+/** Cada modo se dibuja con un patrón reconocible: coche continua, moto guiones, a pie punteada. */
+const MODE_DASH: Record<TravelMode, string | undefined> = {
+  auto: undefined,
+  motorcycle: "18 12",
+  pedestrian: "0.1 14",
+};
 
 function toTuple(point: LatLng): [number, number] {
   return [point.lat, point.lng];
@@ -81,6 +87,7 @@ const RoutePolyline = memo(function RoutePolyline({
     () => route.shape.map((point) => toTuple(point)),
     [route.shape],
   );
+  const dashArray = MODE_DASH[route.mode];
 
   if (!selected) {
     const interactive = Boolean(onSelect);
@@ -92,6 +99,7 @@ const RoutePolyline = memo(function RoutePolyline({
           color: ROUTE_ALT,
           weight: 6,
           opacity: 0.7,
+          dashArray,
           lineCap: "round",
           lineJoin: "round",
           interactive,
@@ -120,6 +128,7 @@ const RoutePolyline = memo(function RoutePolyline({
           color: "#04160d",
           weight: 14,
           opacity: 0.9,
+          dashArray,
           lineCap: "round",
           lineJoin: "round",
           interactive: false,
@@ -133,6 +142,7 @@ const RoutePolyline = memo(function RoutePolyline({
           color: ROUTE_ACCENT,
           weight: 8,
           opacity: 1,
+          dashArray,
           lineCap: "round",
           lineJoin: "round",
           interactive: false,
