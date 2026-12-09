@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import { useOverlayState } from "@heroui/react";
 
 import type {
   CachedRoute,
@@ -26,7 +25,7 @@ import {
   RouteIcon,
   XIcon,
 } from "@/components/icons";
-import { Button, Card, Modal, ModalHeader, ModalBody, ModalFooter, Spinner, Chip } from "@heroui/react";
+import { Button, Card, Spinner, Chip } from "@heroui/react";
 import SlideToConfirm from "@/components/kokonutui/slide-to-confirm";
 import {
   formatAccuracy,
@@ -105,8 +104,6 @@ export function PlannerScreen({
   const mapSectionRef = useRef<HTMLElement | null>(null);
   const reverseTokenRef = useRef(0);
   const { style } = useMapStyle();
-
-  const mapConfirmState = useOverlayState({ isOpen: showMapConfirm, onOpenChange: setShowMapConfirm });
 
   const handleMapClick = useCallback((latlng: LatLng) => {
     setMapSelection(latlng);
@@ -592,65 +589,60 @@ export function PlannerScreen({
     </main>
 
       {showMapConfirm && mapSelection && pendingSelection ? (
-        <Modal state={mapConfirmState}>
-          <Modal.Container size="lg" className="bg-transparent border-none shadow-none">
-            <Modal.Dialog className="bg-transparent border-none shadow-none">
-              <Modal.Header className="flex items-center justify-between pb-0">
-                <h2 id="map-select-title" className="text-lg font-extrabold text-white">
-                  Confirma el {pendingSelection === "origin" ? "origen" : "destino"}
-                </h2>
-                <Button
-                  type="button"
-                  onPress={cancelMapSelection}
-                  variant="ghost"
-                  size="sm"
-                  aria-label="Cancelar"
-                  className="h-8 w-8 rounded-lg text-muted hover:text-white hover:bg-white/10"
-                >
-                  <XIcon className="h-5 w-5" />
-                </Button>
-              </Modal.Header>
-              <Modal.Body className="pt-4">
-                <Card className="border-neon/20 bg-neon/[0.04] p-4">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-neon/15 text-neon">
-                      <PinIcon className="h-6 w-6" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold text-white">{mapSelectionAddress}</p>
-                      <p className="mt-0.5 font-mono text-xs text-muted">
-                        {mapSelection.lat.toFixed(5)}, {mapSelection.lng.toFixed(5)}
-                      </p>
-                    </div>
+        <div className="fixed inset-0 z-40 pointer-events-none">
+          <div className="absolute left-4 right-4 top-20 md:left-1/2 md:top-24 md:-translate-x-1/2 md:w-[90%] md:max-w-md pointer-events-auto">
+            <Card className="border-neon/40 bg-ink-950/95 shadow-panel">
+              <div className="p-4">
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <h2 className="text-lg font-extrabold text-white">
+                    Confirma el {pendingSelection === "origin" ? "origen" : "destino"}
+                  </h2>
+                  <Button
+                    type="button"
+                    onPress={cancelMapSelection}
+                    variant="ghost"
+                    size="sm"
+                    aria-label="Cancelar"
+                    className="h-8 w-8 rounded-lg text-muted hover:text-white hover:bg-white/10"
+                  >
+                    <XIcon className="h-5 w-5" />
+                  </Button>
+                </div>
+                <div className="flex items-center gap-3 p-3 rounded-xl bg-neon/10 border border-neon/20">
+                  <PinIcon className="h-6 w-6 shrink-0 text-neon" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold text-white">{mapSelectionAddress}</p>
+                    <p className="mt-0.5 font-mono text-xs text-muted">
+                      {mapSelection.lat.toFixed(5)}, {mapSelection.lng.toFixed(5)}
+                    </p>
                   </div>
-
-                  <p className="mt-3 text-xs text-muted">
-                    Toca otro punto del mapa para cambiarlo antes de confirmar.
-                  </p>
-                </Card>
-              </Modal.Body>
-              <Modal.Footer className="flex gap-2 pt-4">
-                <Button
-                  type="button"
-                  onPress={cancelMapSelection}
-                  variant="outline"
-                  className="min-h-[48px] flex-1 rounded-xl font-bold"
-                >
-                  Cancelar
-                </Button>
-                <Button
-                  type="button"
-                  onPress={confirmMapSelection}
-                  variant="primary"
-                  className="min-h-[48px] flex-1 rounded-xl font-extrabold active:scale-[0.99]"
-                >
-                  <CheckIcon className="mr-1.5 inline h-5 w-5" />
-                  Confirmar
-                </Button>
-              </Modal.Footer>
-            </Modal.Dialog>
-          </Modal.Container>
-        </Modal>
+                </div>
+                <p className="mt-3 text-xs text-muted text-center">
+                  Toca otro punto del mapa para cambiarlo antes de confirmar.
+                </p>
+                <div className="mt-4 flex gap-2">
+                  <Button
+                    type="button"
+                    onPress={cancelMapSelection}
+                    variant="outline"
+                    className="min-h-[48px] flex-1 rounded-xl font-bold"
+                  >
+                    Cancelar
+                  </Button>
+                  <Button
+                    type="button"
+                    onPress={confirmMapSelection}
+                    variant="primary"
+                    className="min-h-[48px] flex-1 rounded-xl font-extrabold active:scale-[0.99]"
+                  >
+                    <CheckIcon className="mr-1.5 inline h-5 w-5" />
+                    Confirmar
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          </div>
+        </div>
       ) : null}
     </>
   );
