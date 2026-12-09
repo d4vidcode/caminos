@@ -117,12 +117,12 @@ export function SettingsScreen({
         </Button>
       </header>
 
-<Tabs
+      <Tabs
         selectedKey={activeTab}
         onSelectionChange={handleTabChange}
-        className="flex shrink-0 border-b border-ink-line bg-ink-900/80 px-2 py-2 overflow-x-auto"
+        className="flex flex-col flex-1 border-b border-ink-line bg-ink-900/80"
       >
-        <TabList className="flex gap-1">
+        <TabList className="flex shrink-0 gap-1 px-2 py-2 overflow-x-auto border-b border-ink-line bg-ink-900/80">
           {tabs.map(({ id, label, icon: Icon }) => (
             <Tab
               key={id}
@@ -138,7 +138,8 @@ export function SettingsScreen({
           ))}
         </TabList>
 
-        <TabPanel key="map" className="space-y-6 animate-fade-up">
+        <div className="flex-1 overflow-y-auto p-4">
+          <TabPanel key="map" className="space-y-6 animate-fade-up">
                 <section className="space-y-3">
                   <h2 className="text-lg font-extrabold text-white">Estilo del mapa</h2>
                   <p className="text-sm text-muted">
@@ -599,6 +600,7 @@ export function SettingsScreen({
                   </button>
                 </section>
               </TabPanel>
+        </div>
       </Tabs>
     </div>
   );
