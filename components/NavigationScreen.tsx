@@ -169,8 +169,8 @@ export function NavigationScreen({
             >
               <path
                 d="M22 4 L36 38 L22 31.5 L8 38 Z"
-                fill="#25ff8f"
-                stroke="#04060a"
+                fill="#3ecf8e"
+                stroke="#09090b"
                 strokeWidth="3"
                 strokeLinejoin="round"
               />
@@ -188,9 +188,9 @@ export function NavigationScreen({
             style={{ transform: `rotate(${-heading}deg)` }}
           >
             <svg viewBox="0 0 32 32" className="h-8 w-8">
-              <path d="M16 3 L21 22 L16 19 L11 22 Z" fill="#ff4d5e" />
+              <path d="M16 3 L21 22 L16 19 L11 22 Z" fill="#f87171" />
               <path d="M16 29 L21 22 L16 25 L11 22 Z" fill="#9fb0c0" />
-              <circle cx="16" cy="16" r="2" fill="#04060a" />
+              <circle cx="16" cy="16" r="2" fill="#09090b" />
             </svg>
           </div>
         </div>

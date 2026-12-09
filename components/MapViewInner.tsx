@@ -27,7 +27,7 @@ import { useMapStyle } from "@/contexts/SettingsContext";
 import { reverseAddress } from "@/services/nominatim";
 
 const DEFAULT_CENTER: LatLng = { lat: 40.4168, lng: -3.7038 };
-const ROUTE_ACCENT = "#25ff8f";
+const ROUTE_ACCENT = "#3ecf8e";
 const ROUTE_ALT = "#5c6978";
 /** Cada modo se dibuja con un patrón reconocible: coche continua, moto guiones, a pie punteada. */
 const MODE_DASH: Record<TravelMode, string | undefined> = {
@@ -57,8 +57,8 @@ const originIcon = L.divIcon({
 const destinationIcon = L.divIcon({
   className: "caminos-div-icon",
   html: `<div class="caminos-pin-inner"><svg width="38" height="50" viewBox="0 0 38 50" aria-hidden="true">
-    <path d="M19 48C19 48 35 31 35 19A16 16 0 1 0 3 19C3 31 19 48 19 48Z" fill="#25ff8f" stroke="#04060a" stroke-width="3"/>
-    <circle cx="19" cy="19" r="6.5" fill="#04060a"/>
+    <path d="M19 48C19 48 35 31 35 19A16 16 0 1 0 3 19C3 31 19 48 19 48Z" fill="#3ecf8e" stroke="#09090b" stroke-width="3"/>
+    <circle cx="19" cy="19" r="6.5" fill="#09090b"/>
   </svg></div>`,
   iconSize: [38, 50],
   iconAnchor: [19, 47],
@@ -67,8 +67,8 @@ const destinationIcon = L.divIcon({
 const selectionIcon = L.divIcon({
   className: "caminos-div-icon",
   html: `<div class="caminos-pin-inner"><svg width="36" height="47" viewBox="0 0 38 50" aria-hidden="true">
-    <path d="M19 48C19 48 35 31 35 19A16 16 0 1 0 3 19C3 31 19 48 19 48Z" fill="#2f8cff" stroke="#eaf3ff" stroke-width="3"/>
-    <circle cx="19" cy="19" r="6.5" fill="#04060a"/>
+    <path d="M19 48C19 48 35 31 35 19A16 16 0 1 0 3 19C3 31 19 48 19 48Z" fill="#5b8def" stroke="#eaf3ff" stroke-width="3"/>
+    <circle cx="19" cy="19" r="6.5" fill="#09090b"/>
   </svg></div>`,
   iconSize: [36, 47],
   iconAnchor: [18, 44],
@@ -565,10 +565,10 @@ export default function MapViewInner({
                   center={toTuple(userLocation)}
                   radius={accuracy}
                   pathOptions={{
-                    color: "#2f8cff",
+                    color: "#5b8def",
                     weight: 1,
                     opacity: 0.6,
-                    fillColor: "#2f8cff",
+                    fillColor: "#5b8def",
                     fillOpacity: 0.1,
                     interactive: false,
                   }}

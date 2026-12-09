@@ -72,7 +72,7 @@ export function RouteCards({
                     y1="3"
                     x2="17"
                     y2="3"
-                    stroke={selected ? "#25ff8f" : "#647384"}
+                    stroke={selected ? "#3ecf8e" : "#71717a"}
                     strokeWidth={3.5}
                     strokeLinecap="round"
                     strokeDasharray={

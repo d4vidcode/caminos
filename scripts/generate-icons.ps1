@@ -9,7 +9,7 @@ function New-RouteBitmap([int]$size, [double]$contentScale) {
   $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
   $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
   $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
-  $g.Clear([System.Drawing.Color]::FromArgb(255, 4, 6, 10))
+  $g.Clear([System.Drawing.Color]::FromArgb(255, 9, 9, 11))
 
   $cx = $size / 2.0
   $cy = $size / 2.0
@@ -29,13 +29,13 @@ function New-RouteBitmap([int]$size, [double]$contentScale) {
   $cardPath.AddArc($rect.Right - $d, $rect.Bottom - $d, $d, $d, 0, 90)
   $cardPath.AddArc($rect.X, $rect.Bottom - $d, $d, $d, 90, 90)
   $cardPath.CloseFigure()
-  $cardBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 6, 12, 18))
+  $cardBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 16, 16, 20))
   $g.FillPath($cardBrush, $cardPath)
-  $cardPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 18, 32, 44), [float](3 * $unit))
+  $cardPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 38, 38, 46), [float](3 * $unit))
   $g.DrawPath($cardPen, $cardPath)
 
   # Ruta neón
-  $routePen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 37, 255, 143), [float](36 * $unit))
+  $routePen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 62, 207, 142), [float](36 * $unit))
   $routePen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
   $routePen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
   $routePen.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Round
@@ -56,14 +56,14 @@ function New-RouteBitmap([int]$size, [double]$contentScale) {
   $g.DrawPath($routePen, $path)
 
   # Nodo de origen
-  $originBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 245, 249, 252))
-  $originPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 4, 6, 10), [float](10 * $unit))
+  $originBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 250, 250, 250))
+  $originPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 9, 9, 11), [float](10 * $unit))
   $g.FillEllipse($originBrush, [float](80 * $unit), [float](356 * $unit), [float](76 * $unit), [float](76 * $unit))
   $g.DrawEllipse($originPen, [float](80 * $unit), [float](356 * $unit), [float](76 * $unit), [float](76 * $unit))
 
   # Punta de destino
-  $arrowBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 37, 255, 143))
-  $arrowPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 4, 6, 10), [float](6 * $unit))
+  $arrowBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 62, 207, 142))
+  $arrowPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 9, 9, 11), [float](6 * $unit))
   $state = $g.Save()
   $g.TranslateTransform([float](398 * $unit), [float](112 * $unit))
   $g.RotateTransform(-34)

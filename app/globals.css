@@ -4,27 +4,26 @@
 @custom-variant landscape (@media (orientation: landscape));
 
 @theme {
-  /* Identidad de Caminos: fondo tinta, acento neón y texto atenuado. */
-  --color-ink-950: #04060a;
-  --color-ink-900: #070b11;
-  --color-ink-850: #0a1017;
-  --color-ink-800: #0e1721;
-  --color-ink-700: #16222f;
-  --color-ink-line: #223041;
+  /* Sistema neutro tipo zinc: superficies oscuras limpias, un solo acento esmeralda refinado y bordes hairline. */
+  --color-ink-950: #09090b;
+  --color-ink-900: #0f0f12;
+  --color-ink-850: #15151a;
+  --color-ink-800: #1c1c22;
+  --color-ink-700: #26262e;
+  --color-ink-line: rgb(255 255 255 / 0.08);
 
-  --color-neon: #25ff8f;
-  --color-neon-soft: #8dffc4;
-  --color-neon-blue: #2f8cff;
+  --color-neon: #3ecf8e;
+  --color-neon-soft: #86e7bc;
+  --color-neon-blue: #5b8def;
 
-  --color-alert: #ff4d5e;
-  --color-muted: #9fb0c0;
+  --color-alert: #f87171;
+  --color-muted: #a1a1aa;
 
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
     Arial, sans-serif;
 
-  --shadow-neon: 0 0 0 1px rgba(37, 255, 143, 0.55),
-    0 0 26px rgba(37, 255, 143, 0.28);
-  --shadow-panel: 0 18px 45px -22px rgba(0, 0, 0, 0.9);
+  --shadow-neon: 0 0 0 1px rgba(62, 207, 142, 0.4);
+  --shadow-panel: 0 16px 40px -16px rgba(0, 0, 0, 0.6);
 
   --animate-fade-up: fade-up 0.28s ease-out both;
   --animate-pulse-soft: pulseSoft 1.6s ease-in-out infinite;
@@ -66,9 +65,11 @@ body {
 
 body {
   margin: 0;
-  background: #04060a;
+  background: #09090b;
   overscroll-behavior-y: none;
   text-rendering: optimizeSpeed;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.011em;
 }
 
 button,
@@ -81,7 +82,7 @@ button {
 }
 
 ::selection {
-  background: rgba(37, 255, 143, 0.28);
+  background: rgba(62, 207, 142, 0.28);
   color: #ffffff;
 }
 
@@ -91,7 +92,7 @@ input[type="search"]::-webkit-search-cancel-button {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #223041 transparent;
+  scrollbar-color: #26262e transparent;
 }
 
 ::-webkit-scrollbar {
@@ -100,7 +101,7 @@ input[type="search"]::-webkit-search-cancel-button {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #223041;
+  background: #26262e;
   border-radius: 999px;
 }
 
@@ -108,7 +109,7 @@ input[type="search"]::-webkit-search-cancel-button {
 .leaflet-container {
   width: 100%;
   height: 100%;
-  background: #050a0f;
+  background: #0b0b0e;
   font-family: inherit;
   outline: none;
 }
@@ -132,9 +133,9 @@ input[type="search"]::-webkit-search-cancel-button {
   height: 20px;
   margin: 3px;
   border-radius: 50%;
-  background: #2f8cff;
+  background: #5b8def;
   border: 3px solid #eaf3ff;
-  box-shadow: 0 0 0 6px rgba(47, 140, 255, 0.18);
+  box-shadow: 0 0 0 6px rgba(91, 141, 239, 0.18);
 }
 
 .caminos-pin-inner {
@@ -150,7 +151,7 @@ input[type="search"]::-webkit-search-cancel-button {
   margin: 5px;
   border-radius: 50%;
   background: #f5f9fc;
-  border: 3px solid #04060a;
+  border: 3px solid #09090b;
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55);
 }
 

@@ -217,7 +217,7 @@ export function SettingsScreen({
                     type="checkbox"
                     checked={settings.voice.enabled}
                     onChange={(e) => setVoice({ enabled: e.target.checked })}
-                    className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#25ff8f] cursor-pointer"
+                    className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#3ecf8e] cursor-pointer"
                     aria-label="Indicaciones por voz"
                   />
                 </label>
@@ -349,7 +349,7 @@ export function SettingsScreen({
                       type="checkbox"
                       checked={settings.autoRecalc}
                       onChange={(e) => setBoolean("autoRecalc", e.target.checked)}
-                      className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#25ff8f] cursor-pointer"
+                      className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#3ecf8e] cursor-pointer"
                       aria-label="Recálculo automático"
                     />
                   </label>
@@ -419,7 +419,7 @@ export function SettingsScreen({
                       type="checkbox"
                       checked={settings.showNextCue}
                       onChange={(e) => setBoolean("showNextCue", e.target.checked)}
-                      className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#25ff8f] cursor-pointer"
+                      className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#3ecf8e] cursor-pointer"
                       aria-label="Píldora Luego"
                     />
                   </label>
@@ -435,7 +435,7 @@ export function SettingsScreen({
                       type="checkbox"
                       checked={settings.zoomOnManeuver}
                       onChange={(e) => setBoolean("zoomOnManeuver", e.target.checked)}
-                      className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#25ff8f] cursor-pointer"
+                      className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#3ecf8e] cursor-pointer"
                       aria-label="Zoom automático en maniobras"
                     />
                   </label>
@@ -464,7 +464,7 @@ export function SettingsScreen({
                         type="checkbox"
                         checked={settings.keepScreenOn}
                         onChange={(e) => setBoolean("keepScreenOn", e.target.checked)}
-                        className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#25ff8f] cursor-pointer"
+                        className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#3ecf8e] cursor-pointer"
                         aria-label="Mantener pantalla encendida"
                       />
                     </label>
@@ -480,7 +480,7 @@ export function SettingsScreen({
                         type="checkbox"
                         checked={settings.reduceMotion}
                         onChange={(e) => setBoolean("reduceMotion", e.target.checked)}
-                        className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#25ff8f] cursor-pointer"
+                        className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#3ecf8e] cursor-pointer"
                         aria-label="Reducir movimiento"
                       />
                     </label>
@@ -496,7 +496,7 @@ export function SettingsScreen({
                         type="checkbox"
                         checked={settings.highContrast}
                         onChange={(e) => setBoolean("highContrast", e.target.checked)}
-                        className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#25ff8f] cursor-pointer"
+                        className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#3ecf8e] cursor-pointer"
                         aria-label="Alto contraste forzado"
                       />
                     </label>

@@ -4,11 +4,11 @@ import { memo } from "react";
 
 import type { ManeuverKind } from "@/types/navigation";
 
-const ACCENT = "#25ff8f";
-const WHITE = "#f5f9fc";
-const EDGE = "#46586e";
-const MUTED = "#647384";
-const ISLAND = "#1c2b3d";
+const ACCENT = "#3ecf8e";
+const WHITE = "#fafafa";
+const EDGE = "#3f3f46";
+const MUTED = "#71717a";
+const ISLAND = "#1c1c22";
 
 interface ManeuverIconProps {
   kind: ManeuverKind;
@@ -401,7 +401,7 @@ function Depart() {
         strokeWidth={6}
         strokeLinejoin="round"
       />
-      <circle cx="60" cy="66" r="7" fill="#04060a" />
+      <circle cx="60" cy="66" r="7" fill="#09090b" />
     </>
   );
 }
@@ -420,7 +420,7 @@ function Arrive() {
       <path
         d="M 55 47 L 63 55 L 78 38"
         fill="none"
-        stroke="#04060a"
+        stroke="#09090b"
         strokeWidth={6}
         strokeLinecap="round"
         strokeLinejoin="round"
