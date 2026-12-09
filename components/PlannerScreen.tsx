@@ -264,7 +264,7 @@ export function PlannerScreen({
         <Chip
           variant="soft"
           size="sm"
-          className="pointer-events-none absolute bottom-3 left-3 z-10 bg-ink-950/70 text-white/55"
+          className="pointer-events-none absolute bottom-16 left-3 z-10 bg-ink-950/70 px-2 py-0.5 text-[9px] leading-tight text-white/55"
         >
           {style.attribution}
         </Chip>
