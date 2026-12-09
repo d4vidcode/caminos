@@ -39,6 +39,18 @@ export function NavigationBottomBar({
             {formatDistance(snapshot.remainingDistance)}
             <span className="mx-1.5 text-white/25">·</span>
             {formatDurationCompact(snapshot.remainingDuration)}
+            {snapshot.traffic === "slow" || snapshot.traffic === "heavy" ? (
+              <>
+                <span className="mx-1.5 text-white/25">·</span>
+                <span
+                  className={
+                    snapshot.traffic === "heavy" ? "text-alert" : "text-amber-300"
+                  }
+                >
+                  {snapshot.traffic === "heavy" ? "Atasco" : "Tráfico lento"}
+                </span>
+              </>
+            ) : null}
           </div>
         </div>
 

@@ -112,6 +112,9 @@ export interface NavigationSnapshot {
   remainingDistance: number;
   remainingDuration: number;
   eta: number | null;
+  /** Tráfico detectado con el GPS propio frente a la velocidad esperada del tramo. */
+  traffic: "free" | "slow" | "heavy" | null;
+  trafficRatio: number | null;
   offRoute: boolean;
   recalculating: boolean;
   weakGps: boolean;

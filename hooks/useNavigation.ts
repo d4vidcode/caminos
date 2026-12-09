@@ -102,6 +102,8 @@ function buildInitialSnapshot(route: RoutePlan, metrics: RouteMetrics): Navigati
     remainingDistance: metrics.total,
     remainingDuration: route.durationSeconds,
     eta: Date.now() + route.durationSeconds * 1000,
+    traffic: null,
+    trafficRatio: null,
     offRoute: false,
     recalculating: false,
     weakGps: false,
@@ -164,6 +166,15 @@ export function useNavigation({
   const recalcInFlightRef = useRef(false);
   const zoomRef = useRef(16);
   const lastZoomChangeRef = useRef(0);
+  const trafficRatioRef = useRef<number | null>(null);
+  const slowSinceRef = useRef<number | null>(null);
+  const trafficLevelRef = useRef<NavigationSnapshot["traffic"]>(null);
+
+  useEffect(() => {
+    trafficRatioRef.current = null;
+    slowSinceRef.current = null;
+    trafficLevelRef.current = null;
+  }, [route.id]);
 
   const announceStepKeyRef = useRef<string | null>(null);
   const announcedThresholdsRef = useRef<Set<number>>(new Set());
@@ -335,6 +346,54 @@ export function useNavigation({
         offRouteSinceRef.current = null;
       }
 
+      // Detección local de tráfico: velocidad real (GPS) frente a la velocidad
+      // esperada del tramo según Valhalla (distancia/tiempo de la maniobra).
+      // EMA + sostenido 10s para no confundir un semáforo con un atasco.
+      let trafficLevel: NavigationSnapshot["traffic"] = trafficLevelRef.current;
+      if (
+        currentRoute.mode !== "pedestrian" &&
+        nextStep &&
+        nextStep.durationSeconds > 0 &&
+        nextStep.distanceMeters > 30 &&
+        snapped.distance < 40 &&
+        along > 25
+      ) {
+        const expectedSpeed = nextStep.distanceMeters / nextStep.durationSeconds;
+        if (expectedSpeed >= 3.5) {
+          const instant = Math.max(0, Math.min(1.5, speed / expectedSpeed));
+          const prevRatio = trafficRatioRef.current;
+          trafficRatioRef.current =
+            prevRatio == null ? instant : prevRatio + (instant - prevRatio) * 0.25;
+        }
+      }
+      const ratioEma = trafficRatioRef.current;
+      if (ratioEma != null) {
+        if (ratioEma < 0.55) {
+          if (slowSinceRef.current == null) slowSinceRef.current = now;
+        } else if (ratioEma >= 0.65) {
+          slowSinceRef.current = null;
+        }
+        if (slowSinceRef.current != null && now - slowSinceRef.current >= 10_000) {
+          trafficLevel = ratioEma < 0.3 ? "heavy" : "slow";
+        } else if (ratioEma >= 0.65) {
+          trafficLevel = "free";
+        } else {
+          trafficLevel = trafficLevelRef.current === "free" ? "free" : null;
+        }
+        if (trafficLevel !== trafficLevelRef.current) {
+          if (trafficLevel === "heavy") {
+            announce("Atasco en tu ruta.");
+          } else if (trafficLevel === "slow" && trafficLevelRef.current !== "heavy") {
+            announce("Tráfico lento en tu ruta.");
+          }
+          trafficLevelRef.current = trafficLevel;
+        }
+      }
+      const trafficFactor =
+        trafficLevel === "heavy" ? 1.6 : trafficLevel === "slow" ? 1.3 : 1;
+      const adjustedRemainingDuration = remainingDuration * trafficFactor;
+      const adjustedEta = now + adjustedRemainingDuration * 1000;
+
       const shouldRecalculate =
         autoRecalcRef.current &&
         offRouteNow &&
@@ -375,6 +434,8 @@ export function useNavigation({
           remainingDistance: 0,
           remainingDuration: 0,
           eta: now,
+          traffic: null,
+          trafficRatio: null,
           offRoute: false,
           recalculating: false,
           weakGps: (fix.accuracy ?? 0) > 60,
@@ -479,8 +540,10 @@ export function useNavigation({
         progressAlong: along,
         progressIndex: snapped.segmentIndex,
         remainingDistance: remaining,
-        remainingDuration,
-        eta,
+        remainingDuration: adjustedRemainingDuration,
+        eta: adjustedEta,
+        traffic: trafficLevel,
+        trafficRatio: trafficRatioRef.current,
         offRoute: offRouteNow,
         recalculating: recalcInFlightRef.current,
         weakGps: (fix.accuracy ?? 0) > 60,
