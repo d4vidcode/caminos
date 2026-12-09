@@ -248,7 +248,7 @@ export function PlannerScreen({
         </Chip>
       </section>
 
-      <section className="relative z-10 -mt-5 h-[60dvh] shrink-0 overflow-y-auto rounded-t-[28px] border-t border-ink-line bg-ink-900 px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-5 shadow-panel max-lg:landscape:mt-0 max-lg:landscape:h-full max-lg:landscape:w-[min(400px,46%)] max-lg:landscape:rounded-tr-none max-lg:landscape:rounded-bl-[28px] max-lg:landscape:border-l max-lg:landscape:border-t-0 lg:m-0 lg:h-full lg:overflow-y-auto lg:rounded-none lg:border-l lg:border-t-0 lg:px-7 lg:pb-10 lg:pt-7">
+      <section className="relative z-10 -mt-5 h-auto max-h-[62dvh] shrink-0 overflow-y-auto rounded-t-[28px] border-t border-ink-line bg-ink-900 px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-5 shadow-panel max-lg:landscape:mt-0 max-lg:landscape:h-full max-lg:landscape:max-h-full max-lg:landscape:w-[min(400px,46%)] max-lg:landscape:rounded-tr-none max-lg:landscape:rounded-bl-[28px] max-lg:landscape:border-l max-lg:landscape:border-t-0 lg:m-0 lg:h-full lg:max-h-full lg:overflow-y-auto lg:rounded-none lg:border-l lg:border-t-0 lg:px-7 lg:pb-10 lg:pt-7">
         {showSettings ? (
           <SettingsScreen
             variant="panel"
