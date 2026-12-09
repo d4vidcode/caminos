@@ -1,12 +1,11 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode, useEffect } from "react";
-import { usePromiseToast, Toaster, type PromiseToaster } from "@/components/kokonutui/promise-toast";
+import { Toast, toast, ToastProvider as HeroUIToastProvider } from "@heroui/react";
 
-const ToastContext = createContext<PromiseToaster | null>(null);
+const ToastContext = createContext<typeof toast | null>(null);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const toaster = usePromiseToast();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -14,10 +13,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <ToastContext.Provider value={toaster}>
+    <ToastContext.Provider value={toast}>
       {children}
       {mounted && (
-        <Toaster toaster={toaster} className="fixed bottom-4 right-4 z-[100] w-[360px] max-w-[calc(100vw-2rem)] pointer-events-none" />
+        <HeroUIToastProvider
+          className="fixed bottom-4 right-4 z-[100] w-[360px] max-w-[calc(100vw-2rem)] pointer-events-none"
+          placement="bottom end"
+          gap={8}
+          maxVisibleToasts={3}
+        />
       )}
     </ToastContext.Provider>
   );

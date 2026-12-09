@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useOverlayState } from "@heroui/react";
 
 import { ArrivalOverlay } from "@/components/ArrivalOverlay";
 import { MapView } from "@/components/MapView";
@@ -14,6 +15,7 @@ import { primeSpeech, speak, stopSpeech } from "@/services/speech";
 import { fetchRoutes, routingErrorMessage } from "@/services/valhalla";
 import type { LatLng, RoutePlan } from "@/types/navigation";
 import { formatAccuracy } from "@/utils/format";
+import { Button, Modal } from "@heroui/react";
 
 interface NavigationScreenProps {
   route: RoutePlan;
@@ -31,6 +33,8 @@ export function NavigationScreen({
   const [arrivalDismissed, setArrivalDismissed] = useState(false);
   const [recalcError, setRecalcError] = useState<string | null>(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [gpsErrorOpen, setGpsErrorOpen] = useState(false);
+  const gpsErrorState = useOverlayState({ isOpen: gpsErrorOpen, onOpenChange: setGpsErrorOpen });
   const recalcErrorTimer = useRef<number | null>(null);
   const { settings, setVoice } = useSettings();
   const { style } = useMapStyle();
@@ -170,14 +174,16 @@ export function NavigationScreen({
           </div>
         </div>
 
-        <button
+        <Button
           type="button"
-          onClick={() => setShowSettings(true)}
+          onPress={() => setShowSettings(true)}
+          variant="ghost"
+          size="sm"
           aria-label="Abrir configuración"
-          className="absolute right-3 top-16 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-ink-950/85 text-white transition-colors hover:bg-ink-900"
+          className="h-11 w-11 shrink-0 rounded-full border border-white/15 bg-ink-950/85 text-white transition-colors hover:bg-ink-900"
         >
           <GearIcon className="h-5 w-5" />
-        </button>
+        </Button>
 
         {wakeLockHeld ? (
           <div className="pointer-events-none absolute left-3 top-3 z-20 flex items-center gap-1.5 rounded-full border border-white/10 bg-ink-950/85 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-neon">
@@ -233,44 +239,53 @@ export function NavigationScreen({
       ) : null}
 
       {snapshot.status === "error" ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="gps-error-title"
-          className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_20%,rgba(255,77,94,0.12),transparent_45%),#03060a] px-6 pb-[max(24px,env(safe-area-inset-bottom))] pt-[max(24px,env(safe-area-inset-top))]"
-        >
-          <div className="flex h-20 w-20 items-center justify-center rounded-full border border-alert/40 bg-alert/10">
-            <AlertIcon className="h-10 w-10 text-alert" />
-          </div>
-          <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.24em] text-alert">
-            GPS no disponible
-          </p>
-          <h2
-            id="gps-error-title"
-            className="mt-2 text-center text-2xl font-black leading-tight text-white"
-          >
-            No podemos seguir tu posición
-          </h2>
-          <p className="mt-3 max-w-sm text-center text-sm font-medium leading-relaxed text-muted">
-            {snapshot.gpsError ??
-              "Activa el permiso de ubicación y vuelve a intentarlo."}
-          </p>
-          <button
-            type="button"
-            onClick={retryLocation}
-            className="mt-6 flex min-h-[60px] w-full max-w-sm items-center justify-center gap-2 rounded-2xl bg-neon px-5 text-lg font-black text-ink-950"
-          >
-            <CrosshairIcon className="h-5 w-5" />
-            Reintentar ubicación
-          </button>
-          <button
-            type="button"
-            onClick={onFinish}
-            className="mt-2 min-h-[50px] w-full max-w-sm rounded-2xl border border-ink-line text-sm font-bold text-muted"
-          >
-            Cancelar ruta
-          </button>
-        </div>
+        <Modal state={gpsErrorState}>
+          <Modal.Container size="lg" className="z-50 bg-transparent border-none shadow-none">
+            <Modal.Dialog className="bg-transparent border-none shadow-none">
+              <Modal.Header className="flex flex-col items-center text-center pb-0">
+                <div className="flex h-20 w-20 items-center justify-center rounded-full border border-alert/40 bg-alert/10">
+                  <AlertIcon className="h-10 w-10 text-alert" />
+                </div>
+                <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.24em] text-alert">
+                  GPS no disponible
+                </p>
+                <h2 id="gps-error-title" className="mt-2 text-center text-2xl font-black leading-tight text-white">
+                  No podemos seguir tu posición
+                </h2>
+                <p className="mt-3 max-w-sm text-center text-sm font-medium leading-relaxed text-muted">
+                  {snapshot.gpsError ?? "Activa el permiso de ubicación y vuelve a intentarlo."}
+                </p>
+              </Modal.Header>
+              <Modal.Footer className="flex flex-col gap-2 justify-center w-full max-w-sm">
+                <Button
+                  type="button"
+                  onPress={() => {
+                    retryLocation();
+                    gpsErrorState.close();
+                  }}
+                  variant="primary"
+                  size="lg"
+                  className="min-h-[60px] w-full rounded-2xl px-5 text-lg font-black"
+                >
+                  <CrosshairIcon className="h-5 w-5 mr-2" />
+                  Reintentar ubicación
+                </Button>
+                <Button
+                  type="button"
+                  onPress={() => {
+                    onFinish();
+                    gpsErrorState.close();
+                  }}
+                  variant="outline"
+                  size="lg"
+                  className="min-h-[50px] w-full rounded-2xl border border-ink-line text-sm font-bold"
+                >
+                  Cancelar ruta
+                </Button>
+              </Modal.Footer>
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal>
       ) : null}
 
       {showSettings ? (

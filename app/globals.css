@@ -1,6 +1,53 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "@heroui/styles";
+
+@theme {
+  /* Identidad de Caminos: fondo tinta, acento neón y texto atenuado. */
+  --color-ink-950: #04060a;
+  --color-ink-900: #070b11;
+  --color-ink-850: #0a1017;
+  --color-ink-800: #0e1721;
+  --color-ink-700: #16222f;
+  --color-ink-line: #223041;
+
+  --color-neon: #25ff8f;
+  --color-neon-soft: #8dffc4;
+  --color-neon-blue: #2f8cff;
+
+  --color-alert: #ff4d5e;
+  --color-muted: #9fb0c0;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+
+  --shadow-neon: 0 0 0 1px rgba(37, 255, 143, 0.55),
+    0 0 26px rgba(37, 255, 143, 0.28);
+  --shadow-panel: 0 18px 45px -22px rgba(0, 0, 0, 0.9);
+
+  --animate-fade-up: fade-up 0.28s ease-out both;
+  --animate-pulse-soft: pulseSoft 1.6s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes pulseSoft {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.55;
+    }
+  }
+}
 
 :root {
   color-scheme: dark;

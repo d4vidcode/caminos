@@ -65,7 +65,7 @@ export function NavigationBanner({
   return (
     <section
       aria-label="Próxima maniobra"
-      className="relative flex h-[35dvh] min-h-[214px] max-h-[360px] shrink-0 flex-col overflow-hidden border-b border-neon/20 bg-gradient-to-b from-[#071018] to-[#03060a] px-3.5 pb-2.5 pt-[max(9px,env(safe-area-inset-top))]"
+      className="relative flex h-[35dvh] min-h-[214px] max-h-[360px] shrink-0 flex-col overflow-hidden border-b border-neon/20 bg-linear-to-b from-[#071018] to-[#03060a] px-3.5 pb-2.5 pt-[max(9px,env(safe-area-inset-top))]"
     >
       <div className="flex items-center justify-between gap-2 text-[9px] font-bold uppercase tracking-[0.16em]">
         <span className="flex min-w-0 items-center gap-1.5 text-muted">

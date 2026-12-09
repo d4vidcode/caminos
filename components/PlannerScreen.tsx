@@ -25,6 +25,7 @@ import {
   RouteIcon,
   XIcon,
 } from "@/components/icons";
+import { Button, Modal, ModalHeader, ModalBody, ModalFooter } from "@heroui/react";
 import SlideToConfirm from "@/components/kokonutui/slide-to-confirm";
 import {
   formatAccuracy,
@@ -96,6 +97,7 @@ export function PlannerScreen({
     plans.find((plan) => plan.id === selectedRouteId) ?? plans[0] ?? null;
   const canSearch = Boolean(origin && destination) && !loading;
   const [showSettings, setShowSettings] = useState(false);
+  const [showMapConfirm, setShowMapConfirm] = useState(false);
   const [pendingSelection, setPendingSelection] = useState<"origin" | "destination" | null>(null);
   const [mapSelection, setMapSelection] = useState<LatLng | null>(null);
   const [mapSelectionAddress, setMapSelectionAddress] = useState<string>("");
@@ -140,6 +142,7 @@ export function PlannerScreen({
     setPendingSelection(null);
     setMapSelection(null);
     setMapSelectionAddress("");
+    setShowMapConfirm(false);
   }, []);
 
   useEffect(() => {
@@ -255,14 +258,15 @@ export function PlannerScreen({
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setShowSettings(true)}
+            <Button
+              variant="ghost"
+              size="sm"
+              onPress={() => setShowSettings(true)}
               aria-label="Abrir configuración"
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-ink-line bg-ink-850 text-muted transition-colors hover:bg-ink-800 hover:text-white"
+              className="h-10 w-10 rounded-xl border border-ink-line bg-ink-850 text-muted hover:bg-ink-800 hover:text-white"
             >
               <GearIcon className="h-5 w-5" />
-            </button>
+            </Button>
             {!online ? (
               <span className="rounded-full border border-alert/40 bg-alert/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-alert">
                 Sin conexión
@@ -297,20 +301,22 @@ export function PlannerScreen({
                   {formatDurationCompact(resume.plan.durationSeconds)}
                 </p>
                 <div className="mt-3 flex gap-2">
-                  <button
+                  <Button
                     type="button"
-                    onClick={onResume}
-                    className="min-h-[44px] flex-1 rounded-xl bg-neon px-4 text-sm font-extrabold text-ink-950"
+                    onPress={onResume}
+                    variant="primary"
+                    className="min-h-[44px] flex-1 rounded-xl text-sm font-extrabold text-ink-950"
                   >
                     Reanudar
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
-                    onClick={onDiscardResume}
-                    className="min-h-[44px] rounded-xl border border-ink-line px-4 text-sm font-bold text-muted"
+                    onPress={onDiscardResume}
+                    variant="outline"
+                    className="min-h-[44px] rounded-xl border-ink-line text-sm font-bold text-muted"
                   >
                     Descartar
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>
@@ -338,14 +344,18 @@ export function PlannerScreen({
               near={userLocation}
               variant="origin"
             />
-            <button
+            <Button
               type="button"
-              onClick={() => setPendingSelection("origin")}
-              className="mt-2 w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl border border-ink-line bg-ink-850 text-white font-medium transition-colors hover:border-neon/50 hover:bg-ink-800"
+              onPress={() => {
+                setPendingSelection("origin");
+                setShowMapConfirm(true);
+              }}
+              variant="outline"
+              className="mt-2 w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl border-ink-line bg-ink-850 text-white font-medium hover:border-neon/50 hover:bg-ink-800"
             >
               <PinIcon className="h-5 w-5 text-neon" />
               Seleccionar en el mapa
-            </button>
+            </Button>
             {origin?.source === "gps" ? (
               <div className="mt-1.5 flex items-center justify-between gap-2 px-1">
                 <span className="flex min-w-0 items-center gap-1.5 text-[11px] font-medium text-muted">
@@ -371,14 +381,18 @@ export function PlannerScreen({
             onClear={onClearDestination}
             near={userLocation ?? (origin ? { lat: origin.lat, lng: origin.lng } : null)}
           />
-          <button
+          <Button
             type="button"
-            onClick={() => setPendingSelection("destination")}
-            className="mt-2 w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl border border-ink-line bg-ink-850 text-white font-medium transition-colors hover:border-neon/50 hover:bg-ink-800"
+            onPress={() => {
+              setPendingSelection("destination");
+              setShowMapConfirm(true);
+            }}
+            variant="outline"
+            className="mt-2 w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl border-ink-line bg-ink-850 text-white font-medium hover:border-neon/50 hover:bg-ink-800"
           >
             <PinIcon className="h-5 w-5 text-neon" />
             Seleccionar en el mapa
-          </button>
+          </Button>
 
           <div
             aria-live="polite"
@@ -419,11 +433,12 @@ export function PlannerScreen({
           </div>
         </div>
 
-        <button
+        <Button
           type="button"
-          onClick={onSearchRoutes}
-          disabled={!canSearch}
-          className="mt-5 flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-2xl bg-neon px-5 text-[17px] font-extrabold text-ink-950 transition-opacity disabled:cursor-not-allowed disabled:opacity-35"
+          onPress={onSearchRoutes}
+          isDisabled={!canSearch}
+          variant="primary"
+          className="mt-5 flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-2xl text-[17px] font-extrabold text-ink-950 disabled:cursor-not-allowed disabled:opacity-35"
         >
           {loading ? (
             <>
@@ -436,7 +451,7 @@ export function PlannerScreen({
               {plans.length > 0 ? "Volver a calcular" : "Calcular ruta"}
             </>
           )}
-        </button>
+        </Button>
 
         {!online ? (
           <p className="mt-2 text-center text-[11px] font-medium text-muted">
@@ -445,20 +460,24 @@ export function PlannerScreen({
         ) : null}
 
         {error ? (
-          <div
-            role="alert"
-            className="mt-4 flex items-start gap-3 rounded-2xl border border-alert/35 bg-alert/[0.08] p-3.5 text-sm text-white"
-          >
-            <AlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-alert" />
-            <span className="min-w-0 flex-1 leading-snug">{error}</span>
-            <button
-              type="button"
-              onClick={onDismissError}
-              aria-label="Cerrar aviso"
-              className="shrink-0 text-xs font-bold text-muted"
+          <div className="mt-4">
+            <div
+              role="alert"
+              className="flex items-start gap-3 rounded-2xl border border-alert/35 bg-alert/[0.08] p-3.5 text-sm text-white"
             >
-              Cerrar
-            </button>
+              <AlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-alert" />
+              <span className="min-w-0 flex-1 leading-snug">{error}</span>
+              <Button
+                type="button"
+                onPress={onDismissError}
+                variant="ghost"
+                size="sm"
+                aria-label="Cerrar aviso"
+                className="shrink-0 text-xs font-bold text-muted"
+              >
+                Cerrar
+              </Button>
+            </div>
           </div>
         ) : null}
 
@@ -510,36 +529,30 @@ export function PlannerScreen({
       </section>
     </main>
 
-      {mapSelection && pendingSelection ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="map-select-title"
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_20%,rgba(37,255,143,0.12),transparent_45%),#03060a] px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-[max(24px,env(safe-area-inset-top))]"
-        >
-          <div className="w-full max-w-sm rounded-2xl border border-ink-line bg-ink-900/95 p-5 shadow-panel animate-fade-up">
-            <div className="flex items-center justify-between">
-              <h2 id="map-select-title" className="text-lg font-extrabold text-white">
-                Confirma el {pendingSelection === "origin" ? "origen" : "destino"}
-              </h2>
-              <button
-                type="button"
-                onClick={cancelMapSelection}
-                aria-label="Cancelar"
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:text-white hover:bg-white/10 transition-colors"
-              >
-                <XIcon className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="mt-4 flex items-center gap-3">
+      {showMapConfirm && mapSelection && pendingSelection ? (
+        <Modal isOpen={showMapConfirm}>
+          <ModalHeader className="flex items-center justify-between pb-0">
+            <h2 id="map-select-title" className="text-lg font-extrabold text-white">
+              Confirma el {pendingSelection === "origin" ? "origen" : "destino"}
+            </h2>
+            <Button
+              type="button"
+              onPress={cancelMapSelection}
+              variant="ghost"
+              size="sm"
+              aria-label="Cancelar"
+              className="h-8 w-8 rounded-lg text-muted hover:text-white hover:bg-white/10"
+            >
+              <XIcon className="h-5 w-5" />
+            </Button>
+          </ModalHeader>
+          <ModalBody className="pt-4">
+            <div className="flex items-center gap-3">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-neon/15 text-neon">
                 <PinIcon className="h-6 w-6" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-white">
-                  {mapSelectionAddress}
-                </p>
+                <p className="truncate text-sm font-bold text-white">{mapSelectionAddress}</p>
                 <p className="mt-0.5 font-mono text-xs text-muted">
                   {mapSelection.lat.toFixed(5)}, {mapSelection.lng.toFixed(5)}
                 </p>
@@ -549,26 +562,27 @@ export function PlannerScreen({
             <p className="mt-3 text-xs text-muted">
               Toca otro punto del mapa para cambiarlo antes de confirmar.
             </p>
-
-            <div className="mt-4 flex gap-2">
-              <button
-                type="button"
-                onClick={cancelMapSelection}
-                className="min-h-[48px] flex-1 rounded-xl border border-ink-line text-sm font-bold text-muted transition-colors hover:bg-ink-800"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={confirmMapSelection}
-                className="min-h-[48px] flex-1 rounded-xl bg-neon text-sm font-extrabold text-ink-950 shadow-neon transition-transform active:scale-[0.99]"
-              >
-                <CheckIcon className="mr-1.5 inline h-5 w-5" />
-                Confirmar
-              </button>
-            </div>
-          </div>
-        </div>
+          </ModalBody>
+          <ModalFooter className="flex gap-2 pt-4">
+<Button
+              type="button"
+              onPress={cancelMapSelection}
+              variant="outline"
+              className="min-h-[48px] flex-1 rounded-xl border-ink-line text-sm font-bold text-muted hover:bg-ink-800"
+            >
+              Cancelar
+            </Button>
+<Button
+              type="button"
+              onPress={confirmMapSelection}
+              variant="primary"
+              className="min-h-[48px] flex-1 rounded-xl text-sm font-extrabold text-ink-950 shadow-neon active:scale-[0.99]"
+            >
+              <CheckIcon className="mr-1.5 inline h-5 w-5" />
+              Confirmar
+            </Button>
+          </ModalFooter>
+        </Modal>
       ) : null}
     </>
   );

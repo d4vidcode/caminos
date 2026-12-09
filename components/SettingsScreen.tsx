@@ -17,6 +17,15 @@ import {
   VolumeIcon,
   WalkIcon,
 } from "@/components/icons";
+import {
+  Button,
+  Switch,
+  Slider,
+  Tabs,
+  TabList,
+  Tab,
+  TabPanel,
+} from "@heroui/react";
 
 interface SettingsScreenProps {
   onClose: () => void;
@@ -44,6 +53,7 @@ export function SettingsScreen({
   } = useSettings();
 
   const [activeTab, setActiveTab] = useState<"map" | "voice" | "navigation" | "display" | "about">("map");
+  const handleTabChange = (key: React.Key) => setActiveTab(key as "map" | "voice" | "navigation" | "display" | "about");
   const [testingVoice, setTestingVoice] = useState(false);
   const [resetConfirm, setResetConfirm] = useState(false);
 
@@ -95,47 +105,41 @@ export function SettingsScreen({
         <h1 id="settings-title" className="text-xl font-black tracking-tight text-white">
           Configuración
         </h1>
-        <button
+        <Button
           type="button"
-          onClick={onClose}
+          onPress={onClose}
+          variant="ghost"
+          size="sm"
           aria-label="Cerrar configuración"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-ink-line bg-ink-850 text-white transition-colors hover:bg-ink-800"
+          className="h-10 w-10 shrink-0 rounded-xl border border-ink-line bg-ink-850 text-white hover:bg-ink-800"
         >
           <CloseIcon className="h-5 w-5" />
-        </button>
+        </Button>
       </header>
 
-      <div className="flex shrink-0 border-b border-ink-line bg-ink-900/80 px-2 py-2 overflow-x-auto" role="tablist">
-        {tabs.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === id}
-            aria-controls={`panel-${id}`}
-            id={`tab-${id}`}
-            onClick={() => setActiveTab(id)}
-            className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
-              activeTab === id
-                ? "bg-neon/15 text-neon border border-neon/30"
-                : "text-muted hover:text-white hover:bg-white/[0.04]"
-            }`}
-          >
-            <Icon className="h-4 w-4" />
-            {label}
-          </button>
-        ))}
-      </div>
+<Tabs
+        defaultSelectedKey="map"
+        selectedKey={activeTab}
+        onSelectionChange={handleTabChange}
+        className="flex shrink-0 border-b border-ink-line bg-ink-900/80 px-2 py-2 overflow-x-auto"
+      >
+        <TabList className="flex gap-1">
+          {tabs.map(({ id, label, icon: Icon }) => (
+            <Tab
+              key={id}
+              className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
+                activeTab === id
+                  ? "bg-neon/15 text-neon border border-neon/30"
+                  : "text-muted hover:text-white hover:bg-white/[0.04]"
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              {label}
+            </Tab>
+          ))}
+        </TabList>
 
-      <main className="flex-1 overflow-y-auto px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-4">
-        {!ready ? (
-          <div className="flex items-center justify-center h-64 text-muted">
-            <span className="h-8 w-8 animate-spin rounded-full border-2 border-neon border-t-transparent" />
-          </div>
-        ) : (
-          <>
-            {activeTab === "map" && (
-              <div id="panel-map" role="tabpanel" aria-labelledby="tab-map" className="space-y-6 animate-fade-up">
+        <TabPanel key="map" className="space-y-6 animate-fade-up">
                 <section className="space-y-3">
                   <h2 className="text-lg font-extrabold text-white">Estilo del mapa</h2>
                   <p className="text-sm text-muted">
@@ -197,11 +201,9 @@ export function SettingsScreen({
                     </div>
                   </div>
                 </section>
-              </div>
-            )}
+              </TabPanel>
 
-            {activeTab === "voice" && (
-              <div id="panel-voice" role="tabpanel" aria-labelledby="tab-voice" className="space-y-6 animate-fade-up">
+        <TabPanel key="voice" className="space-y-6 animate-fade-up">
                 <section className="space-y-3">
                   <h2 className="text-lg font-extrabold text-white">Configuración de voz</h2>
                   <p className="text-sm text-muted">
@@ -329,11 +331,9 @@ export function SettingsScreen({
                     )}
                   </button>
                 </section>
-              </div>
-            )}
+              </TabPanel>
 
-            {activeTab === "navigation" && (
-              <div id="panel-navigation" role="tabpanel" aria-labelledby="tab-navigation" className="space-y-6 animate-fade-up">
+        <TabPanel key="navigation" className="space-y-6 animate-fade-up">
                 <section className="space-y-3">
                   <h2 className="text-lg font-extrabold text-white">Comportamiento de navegación</h2>
                   <p className="text-sm text-muted">
@@ -447,11 +447,9 @@ export function SettingsScreen({
                     />
                   </label>
                 </section>
-              </div>
-            )}
+              </TabPanel>
 
-            {activeTab === "display" && (
-              <div id="panel-display" role="tabpanel" aria-labelledby="tab-display" className="space-y-6 animate-fade-up">
+        <TabPanel key="display" className="space-y-6 animate-fade-up">
                 <section className="space-y-3">
                   <h2 className="text-lg font-extrabold text-white">Pantalla y apariencia</h2>
                   <p className="text-sm text-muted">
@@ -527,11 +525,9 @@ export function SettingsScreen({
                     </label>
                   </div>
                 </section>
-              </div>
-            )}
+              </TabPanel>
 
-            {activeTab === "about" && (
-              <div id="panel-about" role="tabpanel" aria-labelledby="tab-about" className="space-y-6 animate-fade-up">
+        <TabPanel key="about" className="space-y-6 animate-fade-up">
                 <section className="space-y-3">
                   <h2 className="text-lg font-extrabold text-white">Acerca de Caminos</h2>
                   <p className="text-sm text-muted">
@@ -610,11 +606,8 @@ export function SettingsScreen({
                     {resetConfirm ? "¿Seguro? Toca de nuevo para restablecer" : "Restablecer ajustes"}
                   </button>
                 </section>
-              </div>
-            )}
-          </>
-        )}
-      </main>
+              </TabPanel>
+      </Tabs>
     </div>
   );
 }

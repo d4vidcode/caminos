@@ -11,6 +11,7 @@ import { primeAudio } from "@/services/audio";
 import {
   getCurrentPosition,
   geolocationErrorMessage,
+  type GeoFix,
 } from "@/services/geolocation";
 import { reverseAddress } from "@/services/nominatim";
 import { primeSpeech, speak } from "@/services/speech";
@@ -54,7 +55,7 @@ function NavigationAppInner() {
   const [activeRoute, setActiveRoute] = useState<RoutePlan | null>(null);
   const [resume, setResume] = useState<CachedRoute | null>(null);
 
-  const { show: showToast } = useToast();
+  const showToast = useToast();
 
   const abortRef = useRef<AbortController | null>(null);
   const autoLocatedRef = useRef(false);
@@ -89,61 +90,54 @@ function NavigationAppInner() {
       setGpsMessage(null);
 
       if (showToastForGps) {
-        showToast(
-          async (report) => {
-            const fix = await getCurrentPosition({
-              timeout: 15_000,
-              maximumAge: requireHighAccuracy ? 0 : 5_000,
-              requireHighAccuracy,
+        const promise = getCurrentPosition({
+          timeout: 15_000,
+          maximumAge: requireHighAccuracy ? 0 : 5_000,
+          requireHighAccuracy,
+        });
+
+        showToast.promise(promise, {
+          loading: "Obteniendo GPS",
+          success: (fix: GeoFix) => {
+            const gpsPlace: Place = {
+              lat: fix.position.lat,
+              lng: fix.position.lng,
+              label: "Mi ubicación",
+              source: "gps",
+            };
+
+            setUserLocation(gpsPlace);
+            setAccuracy(fix.accuracy);
+            setGpsStatus("ready");
+            setOrigin((previous) => {
+              if (!forceOrigin && previous && previous.source === "search") {
+                return previous;
+              }
+              return gpsPlace;
             });
-            report(100);
-            return fix;
-          },
-          {
-            loading: "Obteniendo GPS",
-            waiting: requireHighAccuracy ? "Alta precisión" : "Ubicación rápida",
-            count: { total: 100, unit: "%", verb: "Localizando" },
-            success: (fix) => {
-              const gpsPlace: Place = {
-                lat: fix.position.lat,
-                lng: fix.position.lng,
-                label: "Mi ubicación",
-                source: "gps",
-              };
 
-              setUserLocation(gpsPlace);
-              setAccuracy(fix.accuracy);
-              setGpsStatus("ready");
+            void reverseAddress(fix.position).then((detail) => {
+              if (!detail) return;
               setOrigin((previous) => {
-                if (!forceOrigin && previous && previous.source === "search") {
-                  return previous;
-                }
-                return gpsPlace;
+                if (!previous || previous.source !== "gps") return previous;
+                return { ...previous, detail };
               });
+            });
 
-              void reverseAddress(fix.position).then((detail) => {
-                if (!detail) return;
-                setOrigin((previous) => {
-                  if (!previous || previous.source !== "gps") return previous;
-                  return { ...previous, detail };
-                });
-              });
-
-              return [
-                "Ubicación lista",
-                `Precisión ${fix.accuracy?.toFixed(0) ?? "?"}m`,
-              ];
-            },
-            error: (error: unknown) => {
-              setGpsStatus("error");
-              setGpsMessage(geolocationErrorMessage(error));
-              return [
-                "GPS no disponible",
-                error instanceof Error ? error.message : "Error desconocido",
-              ];
-            },
-          }
-        );
+            return [
+              "Ubicación lista",
+              `Precisión ${fix.accuracy?.toFixed(0) ?? "?"}m`,
+            ];
+          },
+          error: (error: unknown) => {
+            setGpsStatus("error");
+            setGpsMessage(geolocationErrorMessage(error));
+            return [
+              "GPS no disponible",
+              error instanceof Error ? error.message : "Error desconocido",
+            ];
+          },
+        });
         return null;
       }
 
@@ -234,46 +228,39 @@ function NavigationAppInner() {
         return;
       }
 
-      showToast(
-        async (report) => {
-          const result = await fetchRoutes({
-            origin: from,
-            destination: to,
-            mode: searchMode,
-            destinationLabel: to.label,
-            alternates: 2,
-            signal: controller.signal,
-          });
+      const promise = fetchRoutes({
+        origin: from,
+        destination: to,
+        mode: searchMode,
+        destinationLabel: to.label,
+        alternates: 2,
+        signal: controller.signal,
+      }).then((result) => {
+        if (controller.signal.aborted) throw new Error("Aborted");
+        if (!result.length) throw new Error("Sin rutas");
+        return result;
+      });
 
-          if (controller.signal.aborted) throw new Error("Aborted");
-          if (!result.length) throw new Error("Sin rutas");
-
-          report(100);
-          return result;
+      showToast.promise(promise, {
+        loading: "Calculando ruta",
+        success: (routes: RoutePlan[]) => {
+          setPlans(routes);
+          setSelectedRouteId(routes[0].id);
+          void cacheRouteOptions(key, routes);
+          setLoading(false);
+          return [
+            "Ruta calculada",
+            `${routes.length} alternativa${routes.length > 1 ? "s" : ""} encontrada${routes.length > 1 ? "s" : ""}`,
+          ];
         },
-        {
-          loading: "Calculando ruta",
-          waiting: `${from.label} → ${to.label}`,
-          count: { total: 100, unit: "%", verb: "Calculando" },
-          success: (routes: RoutePlan[]) => {
-            setPlans(routes);
-            setSelectedRouteId(routes[0].id);
-            void cacheRouteOptions(key, routes);
-            setLoading(false);
-            return [
-              "Ruta calculada",
-              `${routes.length} alternativa${routes.length > 1 ? "s" : ""} encontrada${routes.length > 1 ? "s" : ""}`,
-            ];
-          },
-          error: (error: unknown) => {
-            setLoading(false);
-            return [
-              "Error al calcular ruta",
-              error instanceof Error ? error.message : "Error desconocido",
-            ];
-          },
-        }
-      );
+        error: (error: unknown) => {
+          setLoading(false);
+          return [
+            "Error al calcular ruta",
+            error instanceof Error ? error.message : "Error desconocido",
+          ];
+        },
+      });
     },
     [destination, mode, origin, showToast],
   );

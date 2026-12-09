@@ -10,6 +10,7 @@ import {
   formatEta,
 } from "@/utils/format";
 import { MuteIcon, VolumeIcon } from "@/components/icons";
+import { Button } from "@heroui/react";
 
 interface NavigationBottomBarProps {
   snapshot: NavigationSnapshot;
@@ -42,17 +43,14 @@ export function NavigationBottomBar({
         </div>
       </div>
 
-      <button
+      <Button
         type="button"
-        onClick={onToggleVoice}
+        onPress={onToggleVoice}
         aria-label={voiceEnabled ? "Silenciar voz" : "Activar voz"}
         aria-pressed={voiceEnabled}
-        title={voiceEnabled ? "Silenciar voz" : "Activar voz"}
-        className={`flex w-12 shrink-0 flex-col items-center justify-center gap-1 rounded-xl border transition-colors ${
-          voiceEnabled
-            ? "border-neon/35 bg-neon/[0.08] text-neon"
-            : "border-ink-line bg-ink-850 text-muted"
-        }`}
+        variant={voiceEnabled ? "primary" : "ghost"}
+        size="sm"
+        className="w-12 shrink-0 flex-col items-center justify-center gap-1 rounded-xl transition-colors"
       >
         {voiceEnabled ? (
           <VolumeIcon className="h-5 w-5" />
@@ -62,7 +60,7 @@ export function NavigationBottomBar({
         <span className="text-[8px] font-bold uppercase tracking-wide">
           {voiceEnabled ? "Voz" : "Mudo"}
         </span>
-      </button>
+      </Button>
 
       <SlideToConfirm
         label="Desliza para cancelar ruta"
