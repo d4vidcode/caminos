@@ -23,6 +23,7 @@ import {
   NavigationIcon,
   PinIcon,
   RouteIcon,
+  SwapIcon,
   XIcon,
 } from "@/components/icons";
 import { Button, Card, Spinner, Chip } from "@heroui/react";
@@ -53,8 +54,8 @@ interface PlannerScreenProps {
   error: string | null;
   resume: CachedRoute | null;
   onModeChange: (mode: TravelMode) => void;
-  onOriginSelect: (place: Place) => void;
-  onDestinationSelect: (place: Place) => void;
+  onOriginSelect: (place: Place | null) => void;
+  onDestinationSelect: (place: Place | null) => void;
   onClearOrigin: () => void;
   onClearDestination: () => void;
   onUseMyLocation: () => void;
@@ -96,6 +97,12 @@ export function PlannerScreen({
   const selectedPlan =
     plans.find((plan) => plan.id === selectedRouteId) ?? plans[0] ?? null;
   const canSearch = Boolean(origin && destination) && !loading;
+
+  const handleSwap = () => {
+    if (!origin && !destination) return;
+    onOriginSelect(destination);
+    onDestinationSelect(origin);
+  };
   const [showSettings, setShowSettings] = useState(false);
   const [showMapConfirm, setShowMapConfirm] = useState(false);
   const [pendingSelection, setPendingSelection] = useState<"origin" | "destination" | null>(null);
@@ -329,8 +336,8 @@ export function PlannerScreen({
         </Card>
 
         <Card className="mt-4 border-ink-line/50 bg-ink-850/50">
-          <div className="p-3 space-y-4">
-            <div>
+          <div className="p-3">
+            <div className="mb-4">
               <SearchBox
                 label="Origen"
                 placeholder="Calle, ciudad o lugar de salida"
@@ -361,6 +368,20 @@ export function PlannerScreen({
                   </div>
                 </Card>
               ) : null}
+            </div>
+
+            <div className="relative z-20 -mt-6 mb-1 flex justify-end pr-1">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onPress={handleSwap}
+                isDisabled={!origin && !destination}
+                aria-label="Intercambiar origen y destino"
+                className="h-9 w-9 shrink-0 rounded-full border border-ink-line bg-ink-800 text-neon"
+              >
+                <SwapIcon className="h-[18px] w-[18px]" />
+              </Button>
             </div>
 
             <SearchBox

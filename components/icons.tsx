@@ -1,4 +1,5 @@
 import {
+  ArrowUpDown,
   Car,
   Check,
   ChevronRight,
@@ -38,6 +39,7 @@ export const AlertIcon = TriangleAlert;
 export const ChevronRightIcon = ChevronRight;
 export const PlusIcon = Plus;
 export const GearIcon = Settings;
+export const SwapIcon = ArrowUpDown;
 export const PaletteIcon = Palette;
 export const XIcon = X;
 

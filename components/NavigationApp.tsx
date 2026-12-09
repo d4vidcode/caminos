@@ -295,13 +295,13 @@ function NavigationAppInner() {
     setSelectedRouteId(null);
   };
 
-  const handleOriginSelect = (place: Place) => {
+  const handleOriginSelect = (place: Place | null) => {
     setOrigin(place);
     clearPlans();
     setError(null);
   };
 
-  const handleDestinationSelect = (place: Place) => {
+  const handleDestinationSelect = (place: Place | null) => {
     setDestination(place);
     clearPlans();
     setError(null);
