@@ -237,13 +237,21 @@ function MapZoomLimits({ maxNativeZoom }: { maxNativeZoom: number }) {
 function NavigationCamera({
   center,
   zoom,
+  follow,
+  recenterSignal,
 }: {
   center: LatLng | null;
   zoom: number;
+  follow: boolean;
+  recenterSignal?: number;
 }) {
   const map = useMap();
   const zoomRef = useRef(zoom);
   zoomRef.current = zoom;
+  const centerRef = useRef<LatLng | null>(null);
+  centerRef.current = center;
+  const followRef = useRef(follow);
+  followRef.current = follow;
   const fromRef = useRef<LatLng | null>(null);
   const targetRef = useRef<LatLng | null>(null);
   const startRef = useRef(0);
@@ -256,8 +264,40 @@ function NavigationCamera({
     return undefined;
   }, [map]);
 
+  const beginGlide = (from: LatLng, to: LatLng, duration: number) => {
+    fromRef.current = from;
+    targetRef.current = to;
+    startRef.current = performance.now();
+    durationRef.current = duration;
+    if (!rafRef.current) {
+      const step = () => {
+        rafRef.current = 0;
+        const currentFrom = fromRef.current;
+        const currentTo = targetRef.current;
+        if (!currentFrom || !currentTo || !followRef.current) return;
+        const progress = Math.min(
+          1,
+          (performance.now() - startRef.current) /
+            Math.max(1, durationRef.current),
+        );
+        map.setView(
+          [
+            currentFrom.lat + (currentTo.lat - currentFrom.lat) * progress,
+            currentFrom.lng + (currentTo.lng - currentFrom.lng) * progress,
+          ],
+          zoomRef.current,
+          { animate: false },
+        );
+        if (progress < 1) {
+          rafRef.current = requestAnimationFrame(step);
+        }
+      };
+      rafRef.current = requestAnimationFrame(step);
+    }
+  };
+
   useEffect(() => {
-    if (!center) return;
+    if (!center || !follow) return;
 
     const now = performance.now();
     const current = map.getCenter();
@@ -265,10 +305,7 @@ function NavigationCamera({
       (center.lat - current.lat) * 111_320,
       (center.lng - current.lng) * 111_320,
     );
-    fromRef.current = { lat: current.lat, lng: current.lng };
-    targetRef.current = center;
-    startRef.current = now;
-    durationRef.current =
+    const duration =
       leapMeters > 400
         ? 1
         : Math.min(
@@ -276,33 +313,23 @@ function NavigationCamera({
             Math.max(250, now - (lastCenterAtRef.current || now)),
           );
     lastCenterAtRef.current = now;
+    beginGlide({ lat: current.lat, lng: current.lng }, center, duration);
+  }, [map, center, follow]);
 
-    if (!rafRef.current) {
-      const step = () => {
-        rafRef.current = 0;
-        const from = fromRef.current;
-        const to = targetRef.current;
-        if (!from || !to) return;
-        const t = Math.min(
-          1,
-          (performance.now() - startRef.current) /
-            Math.max(1, durationRef.current),
-        );
-        map.setView(
-          [
-            from.lat + (to.lat - from.lat) * t,
-            from.lng + (to.lng - from.lng) * t,
-          ],
-          zoomRef.current,
-          { animate: false },
-        );
-        if (t < 1) {
-          rafRef.current = requestAnimationFrame(step);
-        }
-      };
-      rafRef.current = requestAnimationFrame(step);
+  useEffect(() => {
+    if (!recenterSignal || !follow) return;
+    const target = centerRef.current;
+    if (!target) return;
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
     }
-  }, [map, center]);
+    fromRef.current = target;
+    targetRef.current = target;
+    map.setView([target.lat, target.lng], zoomRef.current, {
+      animate: false,
+    });
+  }, [map, recenterSignal, follow]);
 
   useEffect(
     () => () => {
@@ -313,6 +340,41 @@ function NavigationCamera({
     },
     [],
   );
+
+  return null;
+}
+
+function NavigationGestures({
+  free,
+  onUserPan,
+}: {
+  free: boolean;
+  onUserPan?: () => void;
+}) {
+  const map = useMap();
+
+  useEffect(() => {
+    // El arrastre queda siempre activo en navegación para detectar el paneo
+    // manual. El zoom táctil/rueda solo en modo libre: con el mapa rotado,
+    // Leaflet calcularía mal el centro del pinch.
+    map.dragging?.enable();
+    if (free) {
+      map.touchZoom?.enable();
+      map.scrollWheelZoom?.enable();
+    } else {
+      map.touchZoom?.disable();
+      map.scrollWheelZoom?.disable();
+    }
+  }, [map, free]);
+
+  useEffect(() => {
+    if (!onUserPan) return undefined;
+    const handler = () => onUserPan();
+    map.on("dragstart", handler);
+    return () => {
+      map.off("dragstart", handler);
+    };
+  }, [map, onUserPan]);
 
   return null;
 }
@@ -371,6 +433,9 @@ export default function MapViewInner({
   pendingSelection,
   selectionPoint,
   onRouteSelect,
+  followUser = true,
+  recenterSignal,
+  onUserPan,
 }: MapViewProps) {
   const isNavigation = mode === "navigation";
   const selected =
@@ -422,9 +487,10 @@ export default function MapViewInner({
     return () => observer.disconnect();
   }, [isNavigation]);
 
-  const scale = isNavigation
-    ? rotationScale(normalizedHeading, size.width, size.height)
-    : 1;
+  const scale =
+    isNavigation && followUser
+      ? rotationScale(normalizedHeading, size.width, size.height)
+      : 1;
 
   return (
     <div ref={shellRef} className="relative h-full w-full overflow-hidden bg-ink-950">
@@ -433,13 +499,13 @@ export default function MapViewInner({
         style={
           {
             transform: isNavigation
-              ? `rotate(${-normalizedHeading}deg) scale(${scale})`
+              ? `rotate(${followUser ? -normalizedHeading : 0}deg) scale(${scale})`
               : undefined,
             transition: isNavigation ? "transform 260ms linear" : undefined,
-            "--map-counter-rotate": isNavigation
-              ? `${normalizedHeading}deg`
-              : "0deg",
-            "--map-counter-scale": isNavigation ? `${1 / scale}` : "1",
+            "--map-counter-rotate":
+              isNavigation && followUser ? `${normalizedHeading}deg` : "0deg",
+            "--map-counter-scale":
+              isNavigation && followUser ? `${1 / scale}` : "1",
           } as CSSProperties
         }
       >
@@ -545,7 +611,15 @@ export default function MapViewInner({
           ) : null}
 
           {isNavigation ? (
-            <NavigationCamera center={userLocation ?? selected?.origin ?? null} zoom={zoom} />
+            <>
+              <NavigationCamera
+                center={userLocation ?? selected?.origin ?? null}
+                zoom={zoom}
+                follow={followUser}
+                recenterSignal={recenterSignal}
+              />
+              <NavigationGestures free={!followUser} onUserPan={onUserPan} />
+            </>
           ) : (
             <>
               <PlanningCamera

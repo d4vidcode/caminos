@@ -16,4 +16,10 @@ export interface MapViewProps {
   selectionPoint?: LatLng | null;
   /** Permite tocar otra línea de ruta para seleccionarla. */
   onRouteSelect?: (routeId: string) => void;
+  /** En navegación: false = modo libre (el usuario paneó el mapa a mano). */
+  followUser?: boolean;
+  /** Al cambiar de valor, la cámara salta al instante a la posición del usuario. */
+  recenterSignal?: number;
+  /** Se invoca cuando el usuario arrastra el mapa durante la navegación. */
+  onUserPan?: () => void;
 }

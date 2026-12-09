@@ -34,12 +34,21 @@ export function NavigationScreen({
   const [arrivalDismissed, setArrivalDismissed] = useState(false);
   const [recalcError, setRecalcError] = useState<string | null>(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [freeView, setFreeView] = useState(false);
+  const [recenterSignal, setRecenterSignal] = useState(0);
   const [gpsErrorOpen, setGpsErrorOpen] = useState(false);
   const gpsErrorState = useOverlayState({ isOpen: gpsErrorOpen, onOpenChange: setGpsErrorOpen });
   const recalcErrorTimer = useRef<number | null>(null);
   const { settings, setVoice } = useSettings();
   const { style } = useMapStyle();
   const voiceEnabled = settings.voice.enabled;
+
+  const handleUserPan = useCallback(() => setFreeView(true), []);
+
+  const handleRecenter = useCallback(() => {
+    setFreeView(false);
+    setRecenterSignal((value) => value + 1);
+  }, []);
 
   const handleRecalculate = useCallback(
     async (position: LatLng, heading: number): Promise<RoutePlan | null> => {
@@ -144,8 +153,12 @@ export function NavigationScreen({
           userLocation={snapshot.position}
           heading={heading}
           zoom={snapshot.mapZoom}
+          followUser={!freeView}
+          recenterSignal={recenterSignal}
+          onUserPan={handleUserPan}
         />
 
+        {!freeView ? (
         <div className="pointer-events-none absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2">
           <div className="flex h-[62px] w-[62px] items-center justify-center rounded-full border border-white/15 bg-ink-950/55">
             <svg
@@ -164,6 +177,7 @@ export function NavigationScreen({
             </svg>
           </div>
         </div>
+        ) : null}
 
         <div
           aria-hidden="true"
@@ -180,6 +194,26 @@ export function NavigationScreen({
             </svg>
           </div>
         </div>
+
+        <Button
+          type="button"
+          onPress={handleRecenter}
+          isDisabled={!snapshot.position}
+          aria-label={
+            freeView
+              ? "Volver a centrar el mapa en tu posición"
+              : "Centrar mapa en tu posición"
+          }
+          variant="ghost"
+          size="sm"
+          className={`absolute right-3 top-16 z-20 h-11 w-11 shrink-0 rounded-full border ${
+            freeView
+              ? "border-neon bg-neon text-ink-950"
+              : "border-white/15 bg-ink-950/85 text-white"
+          }`}
+        >
+          <CrosshairIcon className="h-5 w-5" />
+        </Button>
 
         <Button
           type="button"
