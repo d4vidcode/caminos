@@ -517,7 +517,7 @@ export function PlannerScreen({
                   doneLabel="Navegación iniciada"
                   onConfirm={onStartNavigation}
                   resetAfter={2000}
-                  className="mt-3 w-full"
+                  className="mt-3 w-full max-w-none"
                 />
               </div>
             ) : null}

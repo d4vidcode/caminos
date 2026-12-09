@@ -1,7 +1,5 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-
 import type { NavigationSnapshot } from "@/types/navigation";
 import SlideToConfirm from "@/components/kokonutui/slide-to-confirm";
 import {
@@ -26,48 +24,52 @@ export function NavigationBottomBar({
   onCancel,
 }: NavigationBottomBarProps) {
   return (
-    <footer className="relative z-20 flex h-[10dvh] min-h-[70px] max-h-[96px] shrink-0 items-stretch gap-2 border-t border-ink-line bg-ink-900 px-2.5 pb-[max(5px,env(safe-area-inset-bottom))] pt-2">
-      <div className="flex min-w-0 flex-1 flex-col justify-center">
-        <div className="flex items-baseline gap-2">
-          <span className="text-[9px] font-bold uppercase tracking-[0.15em] text-muted">
-            Llegada
-          </span>
-          <span className="text-[clamp(1.15rem,5.6vw,1.55rem)] font-black leading-none tabular-nums text-white">
-            {formatEta(snapshot.eta)}
-          </span>
+    <footer className="relative z-20 shrink-0 border-t border-ink-line bg-ink-900 px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] landscape:px-4 landscape:pt-2 landscape:pb-[max(6px,env(safe-area-inset-bottom))]">
+      <div className="flex items-center gap-3">
+        <div className="flex min-w-0 flex-1 flex-col justify-center">
+          <div className="flex items-baseline gap-2">
+            <span className="text-[9px] font-bold uppercase tracking-[0.15em] text-muted">
+              Llegada
+            </span>
+            <span className="text-[clamp(1.15rem,5.6vw,1.55rem)] font-black leading-none tabular-nums text-white">
+              {formatEta(snapshot.eta)}
+            </span>
+          </div>
+          <div className="mt-1 truncate text-[11px] font-bold text-muted">
+            {formatDistance(snapshot.remainingDistance)}
+            <span className="mx-1.5 text-white/25">·</span>
+            {formatDurationCompact(snapshot.remainingDuration)}
+          </div>
         </div>
-        <div className="mt-1 truncate text-[11px] font-bold text-muted">
-          {formatDistance(snapshot.remainingDistance)}
-          <span className="mx-1.5 text-white/25">·</span>
-          {formatDurationCompact(snapshot.remainingDuration)}
-        </div>
+
+        <Button
+          type="button"
+          onPress={onToggleVoice}
+          aria-label={voiceEnabled ? "Silenciar voz" : "Activar voz"}
+          aria-pressed={voiceEnabled}
+          variant={voiceEnabled ? "primary" : "ghost"}
+          size="sm"
+          className="h-[52px] w-[52px] shrink-0 flex-col items-center justify-center gap-1 rounded-2xl landscape:h-11 landscape:w-11"
+        >
+          {voiceEnabled ? (
+            <VolumeIcon className="h-6 w-6 landscape:h-5 landscape:w-5" />
+          ) : (
+            <MuteIcon className="h-6 w-6 landscape:h-5 landscape:w-5" />
+          )}
+          <span className="text-[9px] font-bold uppercase tracking-wide">
+            {voiceEnabled ? "Voz" : "Mudo"}
+          </span>
+        </Button>
       </div>
 
-      <Button
-        type="button"
-        onPress={onToggleVoice}
-        aria-label={voiceEnabled ? "Silenciar voz" : "Activar voz"}
-        aria-pressed={voiceEnabled}
-        variant={voiceEnabled ? "primary" : "ghost"}
-        size="sm"
-        className="w-16 shrink-0 flex-col items-center justify-center gap-1 rounded-xl transition-colors"
-      >
-        {voiceEnabled ? (
-          <VolumeIcon className="h-5 w-5" />
-        ) : (
-          <MuteIcon className="h-5 w-5" />
-        )}
-        <span className="text-[8px] font-bold uppercase tracking-wide">
-          {voiceEnabled ? "Voz" : "Mudo"}
-        </span>
-      </Button>
-
       <SlideToConfirm
+        tone="alert"
         label="Desliza para cancelar ruta"
         confirmingLabel="Cancelando"
         doneLabel="Ruta cancelada"
         onConfirm={onCancel}
         resetAfter={2000}
+        className="mt-2.5 w-full max-w-none landscape:mt-1.5"
       />
     </footer>
   );
