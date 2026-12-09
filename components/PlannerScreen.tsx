@@ -304,13 +304,6 @@ export function PlannerScreen({
           </div>
         </header>
 
-        <Card className="border-ink-line/50 bg-ink-850/50 mb-4">
-          <p className="p-3 text-sm font-medium leading-relaxed text-muted">
-            Instrucciones gigantes, voz y mapa oscuro. Diseñado para leerlo en medio
-            segundo.
-          </p>
-        </Card>
-
         {resume ? (
           <Card
             className="mt-4 border-neon/35 bg-neon/[0.06] shadow-neon/10"
