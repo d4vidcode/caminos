@@ -1,5 +1,5 @@
 /* Caminos service worker: app shell y teselas del mapa en caché. */
-const VERSION = "caminos-v7";
+const VERSION = "caminos-v8";
 const STATIC_CACHE = `${VERSION}-static`;
 const TILE_CACHE = "caminos-tiles-v3";
 const MAX_TILES = 900;
@@ -17,10 +17,9 @@ const PRECACHE = [
 const TILE_HOSTS = [
   "arcgisonline.com",
   "tile.openstreetmap.org",
-];
-
-const TILE_PATHS = [
-  "/MapServer/tile/",
+  "tile.opentopomap.org",
+  "tile-cyclosm.openstreetmap.fr",
+  "tile.openstreetmap.fr",
 ];
 
 self.addEventListener("install", (event) => {
@@ -60,13 +59,8 @@ async function trimCache(cacheName, maxEntries) {
 }
 
 function isTileRequest(url) {
-  const tilePath = TILE_PATHS.some((path) => url.pathname.includes(path));
-  if (tilePath) {
-    return TILE_HOSTS.some((host) => url.hostname.endsWith(host));
-  }
-
-  // Los hosts de OSM solo sirven teselas, así que cualquier ruta vale.
-  return url.hostname.endsWith("tile.openstreetmap.org");
+  // Estos hosts solo sirven teselas del mapa, así que cualquier ruta vale.
+  return TILE_HOSTS.some((host) => url.hostname.endsWith(host));
 }
 
 async function cacheFirstTile(request) {

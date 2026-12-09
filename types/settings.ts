@@ -4,7 +4,11 @@ export type MapStyleId =
   | "esri-imagery"
   | "esri-topo"
   | "esri-street"
-  | "osm-standard";
+  | "osm-standard"
+  | "opentopo"
+  | "cyclosm"
+  | "osm-fr"
+  | "osm-hot";
 
 export interface MapStyle {
   id: MapStyleId;
@@ -128,6 +132,50 @@ export const MAP_STYLES: MapStyle[] = [
     maxNativeZoom: 19,
     maxZoom: 19,
     previewColor: "#f2efe9",
+  },
+  {
+    id: "opentopo",
+    name: "OpenTopoMap",
+    description: "Topográfico con curvas de nivel, ideal para ir a pie.",
+    url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+    subdomains: "abc",
+    attribution: "© OpenStreetMap contributors | © OpenTopoMap (CC-BY-SA)",
+    maxNativeZoom: 17,
+    maxZoom: 19,
+    previewColor: "#e9e6da",
+  },
+  {
+    id: "cyclosm",
+    name: "CyclOSM",
+    description: "Orientado a ciclismo y moto: rutas, pendientes y carriles.",
+    url: "https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png",
+    subdomains: "abc",
+    attribution: "© OpenStreetMap contributors | © CyclOSM (CC-BY-SA)",
+    maxNativeZoom: 19,
+    maxZoom: 19,
+    previewColor: "#f4f8fb",
+  },
+  {
+    id: "osm-fr",
+    name: "OSM Francia",
+    description: "El mapa estándar servido desde Francia, rápido en Europa.",
+    url: "https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png",
+    subdomains: "abc",
+    attribution: "© OpenStreetMap contributors",
+    maxNativeZoom: 19,
+    maxZoom: 19,
+    previewColor: "#f2efe9",
+  },
+  {
+    id: "osm-hot",
+    name: "Humanitario (HOT)",
+    description: "Resalta infraestructura crítica y zonas de interés humanitario.",
+    url: "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
+    subdomains: "abc",
+    attribution: "© OpenStreetMap contributors | © Humanitarian OSM Team",
+    maxNativeZoom: 19,
+    maxZoom: 19,
+    previewColor: "#fdf8f2",
   },
 ];
 
