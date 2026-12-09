@@ -30,14 +30,14 @@ export function TransportPicker({ mode, onChange }: TransportPickerProps) {
     <RadioGroup
       name="transport"
       value={mode}
-      onChange={(value) => onChange(value as TravelMode)}
+      onChange={(value: string) => onChange(value as TravelMode)}
       className="grid grid-cols-3 gap-2.5"
     >
       {MODES.map(({ id, label, detail, Icon }) => (
         <Radio
           key={id}
           value={id}
-          className={`flex min-h-[86px] flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-3 transition-colors active:scale-[0.98] ${
+          className={`flex min-h-[86px] flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-3 transition-colors active:scale-[0.98] cursor-pointer ${
             mode === id
               ? "border-neon bg-neon text-ink-950 shadow-neon"
               : "border-ink-line bg-ink-850 text-white hover:border-white/25"
