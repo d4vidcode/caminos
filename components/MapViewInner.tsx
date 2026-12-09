@@ -28,7 +28,8 @@ import { reverseAddress } from "@/services/nominatim";
 
 const DEFAULT_CENTER: LatLng = { lat: 40.4168, lng: -3.7038 };
 const ROUTE_ACCENT = "#3ecf8e";
-const ROUTE_ALT = "#5c6978";
+const ROUTE_ALT = "#aeb9c9";
+const ROUTE_ALT_CASING = "#0b0e13";
 /** Cada modo se dibuja con un patrón reconocible: coche continua, moto guiones, a pie punteada. */
 const MODE_DASH: Record<TravelMode, string | undefined> = {
   auto: undefined,
@@ -93,30 +94,46 @@ const RoutePolyline = memo(function RoutePolyline({
     const interactive = Boolean(onSelect);
 
     return (
-      <Polyline
-        positions={positions}
-        pathOptions={{
-          color: ROUTE_ALT,
-          weight: 6,
-          opacity: 0.7,
-          dashArray,
-          lineCap: "round",
-          lineJoin: "round",
-          interactive,
-        }}
-        smoothFactor={1.4}
-        interactive={interactive}
-        eventHandlers={
-          interactive
-            ? {
-                click: (event: L.LeafletMouseEvent) => {
-                  L.DomEvent.stopPropagation(event.originalEvent);
-                  onSelect?.();
-                },
-              }
-            : undefined
-        }
-      />
+      <>
+        <Polyline
+          positions={positions}
+          pathOptions={{
+            color: ROUTE_ALT_CASING,
+            weight: 10,
+            opacity: 0.55,
+            dashArray,
+            lineCap: "round",
+            lineJoin: "round",
+            interactive: false,
+          }}
+          smoothFactor={1.4}
+          interactive={false}
+        />
+        <Polyline
+          positions={positions}
+          pathOptions={{
+            color: ROUTE_ALT,
+            weight: 6,
+            opacity: 1,
+            dashArray,
+            lineCap: "round",
+            lineJoin: "round",
+            interactive,
+          }}
+          smoothFactor={1.4}
+          interactive={interactive}
+          eventHandlers={
+            interactive
+              ? {
+                  click: (event: L.LeafletMouseEvent) => {
+                    L.DomEvent.stopPropagation(event.originalEvent);
+                    onSelect?.();
+                  },
+                }
+              : undefined
+          }
+        />
+      </>
     );
   }
 
@@ -188,7 +205,10 @@ function PlanningCamera({
 
   useEffect(() => {
     if (selected) {
-      const bounds = L.latLngBounds(selected.shape.map(toTuple));
+      const bounds = L.latLngBounds([]);
+      for (const route of routes) {
+        for (const point of route.shape) bounds.extend(toTuple(point));
+      }
       if (bounds.isValid()) {
         map.fitBounds(bounds, {
           padding: [34, 34],
