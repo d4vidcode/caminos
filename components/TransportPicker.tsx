@@ -1,5 +1,7 @@
 "use client";
 
+import type { ComponentType } from "react";
+
 import type { TravelMode } from "@/types/navigation";
 import { CarIcon, MotorcycleIcon, WalkIcon } from "@/components/icons";
 
@@ -7,7 +9,7 @@ const MODES: Array<{
   id: TravelMode;
   label: string;
   detail: string;
-  Icon: typeof CarIcon;
+  Icon: ComponentType<{ className?: string }>;
 }> = [
   { id: "auto", label: "Auto", detail: "Ruta rápida", Icon: CarIcon },
   {
