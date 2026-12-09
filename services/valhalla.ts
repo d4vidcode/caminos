@@ -67,9 +67,11 @@ export async function fetchRoutes({
   };
 
   if (mode === "motorcycle") {
+    // La moto puede ir por calles y autopistas (donde no esté prohibida);
+    // solo se evitan los caminos de tierra (trails). Penalizar autopistas
+    // forzaba rutas callejeras lentas y con rodeos.
     request.costing_options = {
       motorcycle: {
-        use_highways: 0.3,
         use_trails: 0.0,
       },
     };
