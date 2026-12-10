@@ -14,7 +14,6 @@ import { useDebounce } from "@/hooks/useDebounce";
 import type { LatLng, Place } from "@/types/navigation";
 import { searchAddress } from "@/services/nominatim";
 import { PinIcon, CloseIcon, CrosshairIcon } from "@/components/icons";
-import { ListBox, ListBoxItem } from "@heroui/react";
 
 interface SearchBoxProps {
   label: string;
@@ -266,51 +265,59 @@ export function SearchBox({
                 maxHeight: `min(280px, calc(100dvh - ${dropdownRect.top}px - 16px))`,
               }}
             >
-              <ListBox
+              <ul
                 id={listboxId}
+                role="listbox"
+                aria-label={label}
                 className="rounded-2xl border border-ink-line bg-ink-850 shadow-panel"
               >
-            {results.length > 0 ? (
-              results.map((place, index) => (
-                <ListBoxItem
-                  key={`${place.lat}-${place.lng}-${index}`}
-                  value={place.label}
-                  className={`flex items-start gap-3 px-4 py-3 text-left transition-colors ${
-                    index === activeIndex ? "bg-white/[0.07]" : "hover:bg-white/[0.05]"
-                  }`}
-                  onPress={() => selectPlace(place)}
-                >
-                  <PinIcon className="mt-0.5 h-5 w-5 shrink-0 text-neon" />
-                  <span className="min-w-0">
-                    <span className="block text-[15px] font-semibold leading-snug text-white">
-                      {place.label}
-                    </span>
-                    {place.detail && place.detail !== place.label ? (
-                      <span className="mt-0.5 block truncate text-xs text-muted">
-                        {place.detail}
-                      </span>
-                    ) : null}
-                  </span>
-                </ListBoxItem>
-              ))
-            ) : (
-              <div className="px-4 py-4 text-sm text-muted">
-                {loading
-                  ? "Buscando direcciones…"
-                  : query.trim().length < 3
-                  ? "Escribe al menos 3 letras para buscar."
-                  : error
-                  ? error
-                  : searched
-                  ? "Sin resultados. Prueba con una calle, ciudad o lugar."
-                  : "Escribe una dirección, calle o lugar."}
-              </div>
-            )}
+                {results.length > 0 ? (
+                  results.map((place, index) => (
+                    <li
+                      key={`${place.lat}-${place.lng}-${index}`}
+                      role="option"
+                      aria-selected={index === activeIndex}
+                    >
+                      <button
+                        type="button"
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => selectPlace(place)}
+                        className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-colors ${
+                          index === activeIndex ? "bg-white/[0.07]" : "hover:bg-white/[0.05]"
+                        }`}
+                      >
+                        <PinIcon className="mt-0.5 h-5 w-5 shrink-0 text-neon" />
+                        <span className="min-w-0">
+                          <span className="block text-[15px] font-semibold leading-snug text-white">
+                            {place.label}
+                          </span>
+                          {place.detail && place.detail !== place.label ? (
+                            <span className="mt-0.5 block truncate text-xs text-muted">
+                              {place.detail}
+                            </span>
+                          ) : null}
+                        </span>
+                      </button>
+                    </li>
+                  ))
+                ) : (
+                  <li className="px-4 py-4 text-sm text-muted">
+                    {loading
+                      ? "Buscando direcciones…"
+                      : query.trim().length < 3
+                      ? "Escribe al menos 3 letras para buscar."
+                      : error
+                      ? error
+                      : searched
+                      ? "Sin resultados. Prueba con una calle, ciudad o lugar."
+                      : "Escribe una dirección, calle o lugar."}
+                  </li>
+                )}
 
-            <div className="border-t border-ink-line/70 px-4 py-2 text-[10px] font-medium uppercase tracking-wider text-muted/70">
-              Búsqueda: OpenStreetMap Nominatim
-            </div>
-              </ListBox>
+                <li className="border-t border-ink-line/70 px-4 py-2 text-[10px] font-medium uppercase tracking-wider text-muted/70">
+                  Búsqueda: OpenStreetMap Nominatim
+                </li>
+              </ul>
             </div>,
             document.body,
           )
