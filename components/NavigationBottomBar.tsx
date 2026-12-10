@@ -54,6 +54,15 @@ export function NavigationBottomBar({
           </div>
         </div>
 
+        <div className="flex w-[64px] shrink-0 flex-col items-center justify-center rounded-2xl border border-ink-line bg-ink-850 px-1 py-1 landscape:w-[58px]">
+          <span className="text-[20px] font-black leading-none tabular-nums text-white landscape:text-[17px]">
+            {Math.round(snapshot.speed * 3.6)}
+          </span>
+          <span className="mt-0.5 text-[8px] font-bold uppercase tracking-wider text-muted">
+            km/h
+          </span>
+        </div>
+
         <Button
           type="button"
           onPress={onToggleVoice}
