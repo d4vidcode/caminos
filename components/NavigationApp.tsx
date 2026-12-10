@@ -137,10 +137,22 @@ function NavigationAppInner() {
       };
 
       if (showToastForGps) {
-        const promise = getCurrentPosition({
-          timeout: 15_000,
-          maximumAge: requireHighAccuracy ? 0 : 5_000,
-          requireHighAccuracy,
+        const promise = (async (): Promise<GeoFix> => {
+          try {
+            return await getCurrentPosition({
+              timeout: 8_000,
+              maximumAge: 0,
+              requireHighAccuracy: true,
+            });
+          } catch {
+            // Fallback: en interiores la alta precisión suele fallar o dar
+            // >100 m; una posición aproximada sí permite setear el campo.
+            return getCurrentPosition({
+              timeout: 12_000,
+              maximumAge: 30_000,
+              requireHighAccuracy: false,
+            });
+          }
         });
 
         let capturedPlace: Place | null = null;
