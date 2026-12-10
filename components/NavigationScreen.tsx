@@ -152,6 +152,8 @@ export function NavigationScreen({
           routes={routes}
           selectedRouteId={route.id}
           userLocation={snapshot.position}
+          accuracy={snapshot.accuracy}
+          traveledPath={snapshot.traveledPoints}
           heading={heading}
           zoom={snapshot.mapZoom}
           followUser={!freeView}

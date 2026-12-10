@@ -115,6 +115,8 @@ export interface NavigationSnapshot {
   /** Tráfico detectado con el GPS propio frente a la velocidad esperada del tramo. */
   traffic: "free" | "slow" | "heavy" | null;
   trafficRatio: number | null;
+  /** Puntos GPS ya recorridos en esta navegación. */
+  traveledPoints: LatLng[];
   offRoute: boolean;
   recalculating: boolean;
   weakGps: boolean;

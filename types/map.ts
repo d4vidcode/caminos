@@ -22,4 +22,6 @@ export interface MapViewProps {
   recenterSignal?: number;
   /** Se invoca cuando el usuario arrastra el mapa durante la navegación. */
   onUserPan?: () => void;
+  /** Ruta ya recorrida durante la navegación (breadcrumb GPS). */
+  traveledPath?: LatLng[];
 }

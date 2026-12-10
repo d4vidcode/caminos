@@ -456,6 +456,7 @@ export default function MapViewInner({
   followUser = true,
   recenterSignal,
   onUserPan,
+  traveledPath,
 }: MapViewProps) {
   const isNavigation = mode === "navigation";
   const selected =
@@ -484,6 +485,11 @@ export default function MapViewInner({
       selected,
     ];
   }, [routes, selected]);
+
+  const traveledPositions = useMemo(
+    () => (traveledPath ?? []).map(toTuple),
+    [traveledPath],
+  );
 
   const shellRef = useRef<HTMLDivElement | null>(null);
   const [size, setSize] = useState({ width: 1, height: 1 });
@@ -578,7 +584,38 @@ export default function MapViewInner({
             />
           ))}
 
-          {!isNavigation && userLocation ? (
+          {isNavigation && traveledPositions.length > 1 ? (
+            <>
+              <Polyline
+                positions={traveledPositions}
+                pathOptions={{
+                  color: "#0b0e13",
+                  weight: 9,
+                  opacity: 0.45,
+                  lineCap: "round",
+                  lineJoin: "round",
+                  interactive: false,
+                }}
+                smoothFactor={1.2}
+                interactive={false}
+              />
+              <Polyline
+                positions={traveledPositions}
+                pathOptions={{
+                  color: "#d7dee8",
+                  weight: 5,
+                  opacity: 0.95,
+                  lineCap: "round",
+                  lineJoin: "round",
+                  interactive: false,
+                }}
+                smoothFactor={1.2}
+                interactive={false}
+              />
+            </>
+          ) : null}
+
+          {userLocation ? (
             <>
               {accuracy != null && accuracy > 0 && accuracy < 500 ? (
                 <Circle

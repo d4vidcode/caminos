@@ -104,6 +104,7 @@ function buildInitialSnapshot(route: RoutePlan, metrics: RouteMetrics): Navigati
     eta: Date.now() + route.durationSeconds * 1000,
     traffic: null,
     trafficRatio: null,
+    traveledPoints: [],
     offRoute: false,
     recalculating: false,
     weakGps: false,
@@ -169,6 +170,7 @@ export function useNavigation({
   const trafficRatioRef = useRef<number | null>(null);
   const slowSinceRef = useRef<number | null>(null);
   const trafficLevelRef = useRef<NavigationSnapshot["traffic"]>(null);
+  const traveledRef = useRef<LatLng[]>([]);
 
   useEffect(() => {
     trafficRatioRef.current = null;
@@ -299,6 +301,17 @@ export function useNavigation({
       lastSegmentRef.current = snapped.segmentIndex;
       const along = Math.max(0, Math.min(currentMetrics.total, snapped.along));
       const remaining = Math.max(0, currentMetrics.total - along);
+
+      // Breadcrumb: guardar la posición real cuando avanza >= 5 m para
+      // pintar la ruta ya recorrida sobre el mapa.
+      const traveledSoFar = traveledRef.current;
+      const lastTraveled = traveledSoFar[traveledSoFar.length - 1];
+      if (!lastTraveled || haversine(lastTraveled, fix.position) >= 5) {
+        traveledSoFar.push({ lat: fix.position.lat, lng: fix.position.lng });
+        if (traveledSoFar.length > 2000) {
+          traveledRef.current = traveledSoFar.filter((_, i) => i % 2 === 0);
+        }
+      }
 
       const nextIndex = findUpcomingIndex(currentRoute.steps, along);
       const nextStep = currentRoute.steps[nextIndex] ?? null;
@@ -436,6 +449,7 @@ export function useNavigation({
           eta: now,
           traffic: null,
           trafficRatio: null,
+          traveledPoints: traveledRef.current.slice(),
           offRoute: false,
           recalculating: false,
           weakGps: (fix.accuracy ?? 0) > 60,
@@ -544,6 +558,7 @@ export function useNavigation({
         eta: adjustedEta,
         traffic: trafficLevel,
         trafficRatio: trafficRatioRef.current,
+        traveledPoints: traveledRef.current.slice(),
         offRoute: offRouteNow,
         recalculating: recalcInFlightRef.current,
         weakGps: (fix.accuracy ?? 0) > 60,
