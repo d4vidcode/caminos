@@ -373,7 +373,7 @@ export function PlannerScreen({
               ) : null}
             </div>
 
-            <div className="relative z-20 -mt-6 mb-1 flex justify-end pr-1">
+            <div className="relative z-20 -mt-2 flex h-0 justify-end pr-1">
               <Button
                 type="button"
                 variant="ghost"
