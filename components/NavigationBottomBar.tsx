@@ -24,8 +24,8 @@ export function NavigationBottomBar({
   onCancel,
 }: NavigationBottomBarProps) {
   return (
-    <footer className="relative z-20 shrink-0 border-t border-ink-line bg-ink-900 px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] landscape:px-4 landscape:pt-2 landscape:pb-[max(6px,env(safe-area-inset-bottom))]">
-      <div className="flex items-center gap-3">
+    <footer className="relative z-20 flex shrink-0 flex-col border-t border-ink-line bg-ink-900 px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] landscape:flex-row landscape:items-center landscape:gap-3 landscape:px-4 landscape:pt-2 landscape:pb-[max(6px,env(safe-area-inset-bottom))]">
+      <div className="flex items-center gap-3 landscape:min-w-0 landscape:flex-1">
         <div className="flex min-w-0 flex-1 flex-col justify-center">
           <div className="flex items-baseline gap-2">
             <span className="text-[9px] font-bold uppercase tracking-[0.15em] text-muted">
@@ -81,7 +81,7 @@ export function NavigationBottomBar({
         doneLabel="Ruta cancelada"
         onConfirm={onCancel}
         resetAfter={2000}
-        className="mt-2.5 w-full max-w-none landscape:mt-1.5"
+        className="mt-2.5 w-full max-w-none landscape:mt-0 landscape:w-[230px] landscape:shrink-0"
       />
     </footer>
   );

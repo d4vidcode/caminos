@@ -134,7 +134,7 @@ export function NavigationScreen({
   const arrivalVisible = snapshot.status === "arrived" && !arrivalDismissed;
 
   return (
-    <main className="relative flex h-dvh w-full select-none flex-col overflow-hidden bg-ink-950 text-white">
+    <main className="relative flex h-dvh w-full select-none flex-col overflow-hidden bg-ink-950 text-white landscape:flex-row">
       <NavigationBanner
         snapshot={snapshot}
         route={route}
@@ -142,6 +142,7 @@ export function NavigationScreen({
         showNextCue={settings.showNextCue}
       />
 
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <section
         aria-label="Mapa de navegación"
         className="relative min-h-0 flex-1 overflow-hidden bg-ink-950"
@@ -272,6 +273,7 @@ export function NavigationScreen({
         onToggleVoice={toggleVoice}
         onCancel={onFinish}
       />
+      </div>
 
       {arrivalVisible ? (
         <ArrivalOverlay

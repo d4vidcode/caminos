@@ -65,7 +65,7 @@ export function NavigationBanner({
   return (
     <section
       aria-label="Próxima maniobra"
-      className="relative flex h-[35dvh] min-h-[214px] max-h-[360px] shrink-0 flex-col overflow-hidden border-b border-neon/20 bg-linear-to-b from-[#071018] to-[#03060a] px-3.5 pb-2.5 pt-[max(9px,env(safe-area-inset-top))]"
+      className="relative flex h-[35dvh] min-h-[214px] max-h-[360px] shrink-0 flex-col overflow-hidden border-b border-neon/20 bg-linear-to-b from-[#071018] to-[#03060a] px-3.5 pb-2.5 pt-[max(9px,env(safe-area-inset-top))] landscape:h-full landscape:max-h-none landscape:min-h-0 landscape:w-[min(350px,42%)] landscape:shrink-0 landscape:border-b-0 landscape:border-r landscape:pl-[max(14px,env(safe-area-inset-left))]"
     >
       <div className="flex items-center justify-between gap-2 text-[9px] font-bold uppercase tracking-[0.16em]">
         <span className="flex min-w-0 items-center gap-1.5 text-muted">
@@ -107,28 +107,28 @@ export function NavigationBanner({
             kind={step.kind}
             roundaboutExit={step.roundaboutExit}
             size={128}
-            className="h-[clamp(76px,20vw,126px)] w-[clamp(76px,20vw,126px)] shrink-0"
+            className="h-[clamp(76px,20vw,126px)] w-[clamp(76px,20vw,126px)] shrink-0 landscape:h-20 landscape:w-20"
           />
         ) : (
-          <div className="flex h-[clamp(76px,20vw,126px)] w-[clamp(76px,20vw,126px)] shrink-0 items-center justify-center rounded-full border border-white/10">
+          <div className="flex h-[clamp(76px,20vw,126px)] w-[clamp(76px,20vw,126px)] shrink-0 items-center justify-center rounded-full border border-white/10 landscape:h-20 landscape:w-20">
             <span className="h-10 w-10 animate-spin rounded-full border-2 border-neon border-t-transparent" />
           </div>
         )}
 
         <div className="min-w-0 flex-1">
-          <div className="text-[clamp(2.45rem,10.5vw,4.25rem)] font-black leading-[0.9] tracking-[-0.04em] text-white tabular-nums">
+          <div className="text-[clamp(2.45rem,10.5vw,4.25rem)] font-black leading-[0.9] tracking-[-0.04em] text-white tabular-nums landscape:text-[2.9rem]">
             {distanceLabel}
           </div>
 
           <div
             aria-live="polite"
-            className="mt-1 line-clamp-2 text-[clamp(1rem,4.4vw,1.5rem)] font-extrabold leading-[1.08] text-white"
+            className="mt-1 line-clamp-2 text-[clamp(1rem,4.4vw,1.5rem)] font-extrabold leading-[1.08] text-white landscape:text-[1.05rem]"
           >
             {actionLabel}
           </div>
 
           {secondaryLabel ? (
-            <div className="mt-0.5 line-clamp-1 text-[clamp(0.78rem,3.3vw,0.98rem)] font-semibold text-muted">
+            <div className="mt-0.5 line-clamp-1 text-[clamp(0.78rem,3.3vw,0.98rem)] font-semibold text-muted landscape:text-[0.8rem]">
               {secondaryLabel}
             </div>
           ) : null}
