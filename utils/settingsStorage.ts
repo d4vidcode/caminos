@@ -57,11 +57,13 @@ export async function loadSettings(): Promise<Partial<AppSettings> | null> {
 
     const valid: Partial<AppSettings> = {};
 
-    if (
-      typeof parsed.mapStyle === "string" &&
-      MAP_STYLE_IDS.has(parsed.mapStyle)
-    ) {
-      valid.mapStyle = parsed.mapStyle as MapStyleId;
+    if (typeof parsed.mapStyle === "string") {
+      // "tresd" era el id del mapa 3D anterior; migra a Leonida.
+      const mapStyle =
+        parsed.mapStyle === "tresd" ? "gta6-leonida" : parsed.mapStyle;
+      if (MAP_STYLE_IDS.has(mapStyle)) {
+        valid.mapStyle = mapStyle as MapStyleId;
+      }
     }
 
     if (isRecord(parsed.voice)) {

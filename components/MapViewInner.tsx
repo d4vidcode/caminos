@@ -5,6 +5,7 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import {
   memo,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -61,7 +62,7 @@ const CAR_GLYPH = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" s
 const MOTO_GLYPH = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(-90 12 12)"><circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M5.5 17 9 11.5h2.5l4 5.5M11.5 11.5 15.5 11 18.5 17M15.5 11l1.1-2.4h1.7M8.2 10.8h3.3"/><circle cx="13" cy="4.8" r="1.7" fill="#ffffff" stroke="none"/><path d="M12.5 6.6 11.2 10.6M12.5 6.8l2.8 3.7M11.2 10.6l2.1 3 1-3.2"/></g></svg>`;
 const WALK_GLYPH = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(-90 12 12)"><circle cx="12.9" cy="4.9" r="1.8" fill="#ffffff" stroke="none"/><path d="M12.4 6.9 11.4 12M12.2 8l2.4 2.7M12.2 8 10 11M11.4 12l2.6 2.9 1.9 3.4M11.4 12l-2.3 2.7-.9 3.8"/></g></svg>`;
 
-const vehicleIcons: Record<TravelMode, L.DivIcon> = {
+export const vehicleIcons: Record<TravelMode, L.DivIcon> = {
   auto: vehicleIcon(CAR_GLYPH),
   motorcycle: vehicleIcon(MOTO_GLYPH),
   pedestrian: vehicleIcon(WALK_GLYPH),
@@ -458,6 +459,82 @@ function rotationScale(heading: number, width: number, height: number): number {
   return Math.min(3.5, scale);
 }
 
+type OffscreenArrow = { x: number; y: number; angle: number };
+
+function OffscreenUserCalculator({
+  position,
+  active,
+  onChange,
+}: {
+  position: LatLng | null;
+  active: boolean;
+  onChange: (arrow: OffscreenArrow | null) => void;
+}) {
+  const map = useMap();
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  const positionRef = useRef(position);
+  positionRef.current = position;
+  const activeRef = useRef(active);
+  activeRef.current = active;
+  const keyRef = useRef("none");
+
+  const compute = useCallback(() => {
+    const pos = positionRef.current;
+    if (!activeRef.current || !pos) {
+      if (keyRef.current !== "none") {
+        keyRef.current = "none";
+        onChangeRef.current(null);
+      }
+      return;
+    }
+    const size = map.getSize();
+    if (!size.x || !size.y) return;
+    const point = map.latLngToContainerPoint([pos.lat, pos.lng]);
+    const margin = 34;
+    const x = Math.min(size.x - margin, Math.max(margin, point.x));
+    const y = Math.min(size.y - margin, Math.max(margin, point.y));
+    if (point.x === x && point.y === y) {
+      if (keyRef.current !== "none") {
+        keyRef.current = "none";
+        onChangeRef.current(null);
+      }
+      return;
+    }
+    const angle = (Math.atan2(point.y - y, point.x - x) * 180) / Math.PI + 90;
+    const key = `${Math.round(x)},${Math.round(y)},${Math.round(angle)}`;
+    if (keyRef.current === key) return;
+    keyRef.current = key;
+    onChangeRef.current({ x, y, angle });
+  }, [map]);
+
+  useEffect(() => {
+    map.on("move", compute);
+    map.on("zoom", compute);
+    map.on("resize", compute);
+    compute();
+    return () => {
+      map.off("move", compute);
+      map.off("zoom", compute);
+      map.off("resize", compute);
+    };
+  }, [map, compute]);
+
+  useEffect(() => {
+    compute();
+  }, [compute, position, active]);
+
+  useEffect(
+    () => () => {
+      keyRef.current = "none";
+      onChangeRef.current(null);
+    },
+    [],
+  );
+
+  return null;
+}
+
 export default function MapViewInner({
   mode,
   routes = [],
@@ -511,6 +588,7 @@ export default function MapViewInner({
   );
 
   const shellRef = useRef<HTMLDivElement | null>(null);
+  const [offscreen, setOffscreen] = useState<OffscreenArrow | null>(null);
   const [size, setSize] = useState({ width: 1, height: 1 });
   const normalizedHeading = ((heading % 360) + 360) % 360;
 
@@ -697,6 +775,11 @@ export default function MapViewInner({
                 recenterSignal={recenterSignal}
               />
               <NavigationGestures free={!followUser} onUserPan={onUserPan} />
+              <OffscreenUserCalculator
+                position={userLocation ?? null}
+                active={!followUser}
+                onChange={setOffscreen}
+              />
             </>
           ) : (
             <>
@@ -715,6 +798,22 @@ export default function MapViewInner({
           )}
         </MapContainer>
       </div>
+
+      {isNavigation && !followUser && offscreen ? (
+        <div
+          aria-hidden="true"
+          className="caminos-offscreen-arrow pointer-events-none absolute z-[600]"
+          style={{
+            left: offscreen.x,
+            top: offscreen.y,
+            transform: `translate(-50%, -50%) rotate(${offscreen.angle}deg)`,
+          }}
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3 19 19 12 15.2 5 19Z" fill="#ffffff" />
+          </svg>
+        </div>
+      ) : null}
 
       {!isNavigation ? (
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,transparent_35%,rgba(2,5,9,0.35)_100%)]" />

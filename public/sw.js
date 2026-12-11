@@ -1,5 +1,5 @@
 /* Caminos service worker: app shell y teselas del mapa en caché. */
-const VERSION = "caminos-v16";
+const VERSION = "caminos-v17";
 const STATIC_CACHE = `${VERSION}-static`;
 const TILE_CACHE = "caminos-tiles-v3";
 const MAX_TILES = 4000;
@@ -20,6 +20,8 @@ const TILE_HOSTS = [
   "tile.opentopomap.org",
   "tile-cyclosm.openstreetmap.fr",
   "tile.openstreetmap.fr",
+  // Teselas vectoriales (.pbf), estilo y glifos del mapa Leonida (MapLibre).
+  "openfreemap.org",
 ];
 
 self.addEventListener("install", (event) => {

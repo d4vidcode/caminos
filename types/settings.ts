@@ -5,7 +5,7 @@ export type MapStyleId =
   | "esri-topo"
   | "esri-street"
   | "vice-city"
-  | "tresd"
+  | "gta6-leonida"
   | "osm-standard"
   | "opentopo"
   | "cyclosm"
@@ -135,16 +135,16 @@ export const MAP_STYLES: MapStyle[] = [
     previewColor: "#37c8c0",
   },
   {
-    id: "tresd",
-    name: "3D edificios",
-    description: "Ciudad 3D (map3d · cartesiancs, online). Sin rutas ni offline; requiere origen registrado.",
-    // La vista 3D (Map3DEmbedView) ignora esta URL y carga el embed de map3d;
-    // esta URL ráster se usa en la reserva (Leaflet) si map3d no responde.
+    id: "gta6-leonida",
+    name: "GTA 6 Leonida",
+    description: "Neón rosa y cian estilo GTA VI: edificios 3D (MapLibre/OpenFreeMap, pitch 60°).",
+    // La vista MapLibre aplica el estilo Leonida (fork recoloreado de liberty);
+    // esta URL ráster es la reserva Leaflet (sin WebGL2) y la miniatura.
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
     attribution: ESRI_ATTRIBUTION,
     maxNativeZoom: 19,
     maxZoom: 19,
-    previewColor: "#7dd3fc",
+    previewColor: "#1a1a2e",
   },
   {
     id: "osm-standard",
