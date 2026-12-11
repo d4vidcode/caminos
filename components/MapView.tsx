@@ -31,7 +31,8 @@ const MapLibreView = dynamic(() => import("./MapLibreView"), {
 function webglAvailable(): boolean {
   try {
     const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
+    // MapLibre v6 requiere WebGL2; con solo WebGL1 el lienzo queda en negro.
+    return Boolean(canvas.getContext("webgl2"));
   } catch {
     return false;
   }

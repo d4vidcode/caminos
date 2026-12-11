@@ -237,6 +237,7 @@ export default function MapLibreView(props: MapViewProps) {
   const [failed, setFailed] = useState(false);
   const prevFollowRef = useRef(followUser);
   const lastCenterAtRef = useRef(0);
+  const readyRef = useRef(false);
 
   const selected =
     routes.find((route) => route.id === selectedRouteId) ?? routes[0] ?? null;
@@ -304,6 +305,8 @@ export default function MapLibreView(props: MapViewProps) {
     };
 
     const onStyleLoad = () => {
+      if (!mapRef.current) return;
+      readyRef.current = true;
       ensure3DBuildings(map);
       const current = propsRef.current;
       const currentRoutes = current.routes ?? [];
@@ -360,10 +363,23 @@ export default function MapLibreView(props: MapViewProps) {
     };
     map.on("error", errorHandler);
 
+    // Si el estilo no carga (red/host inalcanzable), mejor el mapa ráster que un lienzo negro.
+    const loadTimeout = window.setTimeout(() => {
+      if (readyRef.current) return;
+      try {
+        map.remove();
+      } catch {
+        // El mapa ya estaba destruido.
+      }
+      mapRef.current = null;
+      setFailed(true);
+    }, 12_000);
+
     const observer = new ResizeObserver(() => map.resize());
     observer.observe(container);
 
     return () => {
+      window.clearTimeout(loadTimeout);
       observer.disconnect();
       map.off("style.load", onStyleLoad);
       map.off("click", clickHandler);
