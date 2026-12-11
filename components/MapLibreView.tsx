@@ -85,15 +85,18 @@ function circleFeature(center: LatLng, radiusMeters: number): GeoData {
   } as GeoData;
 }
 
-/** Añade extrusión de edificios si el estilo base no trae ya una capa 3D. */
-function ensure3DBuildings(map: MapLibreMap) {
+/** Añade extrusión de edificios si el estilo base no trae ya una capa 3D. Devuelve la fuente base. */
+function ensure3DBuildings(map: MapLibreMap): string | null {
   const style = map.getStyle();
-  if (!style) return;
-  if (style.layers.some((layer) => layer.type === "fill-extrusion")) return;
+  if (!style) return null;
+  const existing = style.layers.find(
+    (layer) => layer.type === "fill-extrusion",
+  );
+  if (existing) return existing.source ?? null;
   const sourceName = Object.entries(style.sources).find(
     ([, source]) => source.type === "vector",
   )?.[0];
-  if (!sourceName) return;
+  if (!sourceName) return null;
   const firstSymbol = style.layers.find((layer) => layer.type === "symbol")?.id;
   map.addLayer(
     {
@@ -111,6 +114,7 @@ function ensure3DBuildings(map: MapLibreMap) {
     } as unknown as LayerSpecification,
     firstSymbol,
   );
+  return sourceName;
 }
 
 function addLineLayer(
@@ -235,9 +239,12 @@ export default function MapLibreView(props: MapViewProps) {
   propsRef.current = props;
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [diag, setDiag] = useState<string | null>("Cargando mapa 3D…");
   const prevFollowRef = useRef(followUser);
   const lastCenterAtRef = useRef(0);
   const readyRef = useRef(false);
+  const sourceLoadedRef = useRef(false);
+  const basemapSourceRef = useRef<string | null>(null);
 
   const selected =
     routes.find((route) => route.id === selectedRouteId) ?? routes[0] ?? null;
@@ -307,7 +314,10 @@ export default function MapLibreView(props: MapViewProps) {
     const onStyleLoad = () => {
       if (!mapRef.current) return;
       readyRef.current = true;
-      ensure3DBuildings(map);
+      basemapSourceRef.current = ensure3DBuildings(map);
+      if (!sourceLoadedRef.current) {
+        setDiag("Estilo cargado, cargando teselas…");
+      }
       const current = propsRef.current;
       const currentRoutes = current.routes ?? [];
       const currentSelected =
@@ -351,6 +361,7 @@ export default function MapLibreView(props: MapViewProps) {
 
     const errorHandler = (event: { error?: { message?: string } }) => {
       const message = String(event.error?.message ?? "");
+      if (message) setDiag(`Error: ${message}`);
       if (/worker/i.test(message)) {
         try {
           map.remove();
@@ -363,9 +374,24 @@ export default function MapLibreView(props: MapViewProps) {
     };
     map.on("error", errorHandler);
 
-    // Si el estilo no carga (red/host inalcanzable), mejor el mapa ráster que un lienzo negro.
+    const sourceDataHandler = (event: {
+      sourceId?: string;
+      isSourceLoaded?: boolean;
+    }) => {
+      if (
+        event.sourceId &&
+        event.sourceId === basemapSourceRef.current &&
+        event.isSourceLoaded
+      ) {
+        sourceLoadedRef.current = true;
+        setDiag(null);
+      }
+    };
+    map.on("sourcedata", sourceDataHandler);
+
+    // Si el estilo o las teselas no llegan (red/host inalcanzable), mejor el mapa ráster.
     const loadTimeout = window.setTimeout(() => {
-      if (readyRef.current) return;
+      if (readyRef.current && sourceLoadedRef.current) return;
       try {
         map.remove();
       } catch {
@@ -373,7 +399,7 @@ export default function MapLibreView(props: MapViewProps) {
       }
       mapRef.current = null;
       setFailed(true);
-    }, 12_000);
+    }, 15_000);
 
     const observer = new ResizeObserver(() => map.resize());
     observer.observe(container);
@@ -385,6 +411,7 @@ export default function MapLibreView(props: MapViewProps) {
       map.off("click", clickHandler);
       map.off("dragstart", dragHandler);
       map.off("error", errorHandler);
+      map.off("sourcedata", sourceDataHandler);
       for (const marker of Object.values(markersRef.current)) {
         marker?.remove();
       }
@@ -622,6 +649,16 @@ export default function MapLibreView(props: MapViewProps) {
       !isNavigation && pendingSelection ? "crosshair" : "";
   }, [isNavigation, pendingSelection]);
 
+  const abandon3D = () => {
+    try {
+      mapRef.current?.remove();
+    } catch {
+      // El mapa ya estaba destruido.
+    }
+    mapRef.current = null;
+    setFailed(true);
+  };
+
   if (failed) {
     return <MapViewInner {...props} />;
   }
@@ -635,6 +672,20 @@ export default function MapLibreView(props: MapViewProps) {
       />
       {!isNavigation ? (
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,transparent_35%,rgba(2,5,9,0.35)_100%)]" />
+      ) : null}
+      {diag ? (
+        <div className="absolute bottom-3 left-3 z-20 max-w-[86%] rounded-xl border border-ink-line bg-ink-900/95 px-3 py-2 shadow-lg">
+          <p className="text-[12px] font-semibold leading-snug text-zinc-100">
+            {diag}
+          </p>
+          <button
+            type="button"
+            onClick={abandon3D}
+            className="mt-1.5 rounded-lg bg-ink-700 px-2.5 py-1.5 text-[12px] font-semibold text-white"
+          >
+            Usar mapa normal
+          </button>
+        </div>
       ) : null}
     </div>
   );
