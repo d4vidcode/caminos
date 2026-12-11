@@ -1,7 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useMemo } from "react";
 
 import { useMapStyle } from "@/contexts/SettingsContext";
 import type { MapViewProps } from "@/types/map";
@@ -22,27 +21,16 @@ const MapViewInner = dynamic(() => import("./MapViewInner"), {
   loading: MapLoading,
 });
 
-// MapLibre (WebGL) solo se descarga si eliges el estilo 3D; el resto sigue en Leaflet.
-const MapLibreView = dynamic(() => import("./MapLibreView"), {
+// El embed 3D de map3d (iframe) solo se carga si eliges el estilo 3D.
+const Map3DView = dynamic(() => import("./Map3DEmbedView"), {
   ssr: false,
   loading: MapLoading,
 });
 
-function webglAvailable(): boolean {
-  try {
-    const canvas = document.createElement("canvas");
-    // MapLibre v6 requiere WebGL2; con solo WebGL1 el lienzo queda en negro.
-    return Boolean(canvas.getContext("webgl2"));
-  } catch {
-    return false;
-  }
-}
-
 export function MapView(props: MapViewProps) {
   const { style } = useMapStyle();
-  const hasWebGL = useMemo(webglAvailable, []);
-  if (style.id === "tresd" && hasWebGL) {
-    return <MapLibreView {...props} />;
+  if (style.id === "tresd") {
+    return <Map3DView {...props} />;
   }
   return <MapViewInner {...props} />;
 }

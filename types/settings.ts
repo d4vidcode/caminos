@@ -137,9 +137,9 @@ export const MAP_STYLES: MapStyle[] = [
   {
     id: "tresd",
     name: "3D edificios",
-    description: "Edificios en 3D con MapLibre/OpenFreeMap (WebGL). Sin WebGL usa Esri Streets.",
-    // La vista 3D (MapLibreView) ignora esta URL y carga teselas vectoriales de
-    // OpenFreeMap; la URL ráster solo se usa si el dispositivo no tiene WebGL.
+    description: "Ciudad 3D (map3d · cartesiancs, online). Sin rutas ni offline; requiere origen registrado.",
+    // La vista 3D (Map3DEmbedView) ignora esta URL y carga el embed de map3d;
+    // esta URL ráster se usa en la reserva (Leaflet) si map3d no responde.
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
     attribution: ESRI_ATTRIBUTION,
     maxNativeZoom: 19,
