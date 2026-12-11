@@ -255,12 +255,12 @@ export function NavigationScreen({
         ) : null}
 
         {snapshot.recalculating ? (
-          <div className="pointer-events-none absolute left-1/2 top-3 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-neon/40 bg-ink-950/[0.92] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-neon">
+          <div className="pointer-events-none absolute left-1/2 top-[52px] z-20 flex -translate-x-1/2 items-center gap-2 rounded-full border border-neon/40 bg-ink-950/[0.92] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-neon">
             <span className="h-3 w-3 animate-spin rounded-full border-2 border-neon border-t-transparent" />
             Recalculando ruta
           </div>
         ) : snapshot.offRoute ? (
-          <div className="pointer-events-none absolute left-1/2 top-3 z-20 -translate-x-1/2 rounded-full border border-amber-300/40 bg-ink-950/[0.92] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+          <div className="pointer-events-none absolute left-1/2 top-[52px] z-20 -translate-x-1/2 rounded-full border border-amber-300/40 bg-ink-950/[0.92] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
             Fuera de ruta
           </div>
         ) : null}
@@ -268,7 +268,7 @@ export function NavigationScreen({
         {recalcError ? (
           <div
             role="status"
-            className="pointer-events-none absolute bottom-9 left-1/2 z-20 w-[min(92%,340px)] -translate-x-1/2 rounded-xl border border-alert/35 bg-ink-950/95 px-3 py-2 text-center text-[11px] font-semibold leading-snug text-white"
+            className="pointer-events-none absolute left-1/2 top-[100px] z-20 w-[min(84%,320px)] -translate-x-1/2 rounded-xl border border-alert/35 bg-ink-950/95 px-3 py-2 text-center text-[11px] font-semibold leading-snug text-white"
           >
             {recalcError}
           </div>

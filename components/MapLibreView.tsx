@@ -955,7 +955,7 @@ export default function MapLibreView(props: MapViewProps) {
         )
       ) : null}
       {diag ? (
-        <div className="absolute bottom-3 left-3 z-20 max-w-[86%] rounded-xl border border-ink-line bg-ink-900/95 px-3 py-2 shadow-lg">
+        <div className="absolute bottom-16 left-1/2 z-20 w-[min(92%,360px)] -translate-x-1/2 rounded-xl border border-ink-line bg-ink-900/95 px-3 py-2 text-center shadow-lg">
           <p className="text-[12px] font-semibold leading-snug text-zinc-100">
             {diag}
           </p>

@@ -213,7 +213,7 @@ export function PlannerScreen({
 
         {pendingSelection ? (
           <Card
-            className="absolute inset-x-3 top-14 z-20 border-neon/40 bg-ink-950/95 shadow-panel"
+            className="absolute bottom-16 left-3 right-[72px] z-20 border-neon/40 bg-ink-950/95 shadow-panel"
           >
             <div className="flex items-center gap-2 p-2">
               <PinIcon className="h-4 w-4 shrink-0 text-neon" />

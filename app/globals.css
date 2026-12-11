@@ -119,6 +119,12 @@ a:focus-visible,
   }
 }
 
+/* Toasts: arriba a la derecha, bajo los FABs, sin tapar botones inferiores. */
+.caminos-toasts {
+  top: 120px;
+  right: max(12px, env(safe-area-inset-right));
+}
+
 ::selection {
   background: rgba(62, 207, 142, 0.28);
   color: #ffffff;

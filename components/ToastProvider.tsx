@@ -17,8 +17,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       {mounted && (
         <HeroUIToastProvider
-          className="fixed bottom-4 right-4 z-[100] w-[360px] max-w-[calc(100vw-2rem)] pointer-events-none"
-          placement="bottom end"
+          className="caminos-toasts fixed z-[100] w-[360px] max-w-[calc(100vw-1.5rem)] pointer-events-none"
+          placement="top end"
           gap={8}
           maxVisibleToasts={3}
         />
