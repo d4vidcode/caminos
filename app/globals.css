@@ -167,6 +167,12 @@ html[data-map-style="vice-city"] .leaflet-tile-pane {
   filter: saturate(1.55) hue-rotate(-10deg) brightness(1.06) contrast(1.06);
 }
 
+/* Neón Violeta: virado morado duotono sobre las teselas de Esri Streets. */
+html[data-map-style="neon-violet"] .leaflet-tile-pane {
+  filter: sepia(0.55) saturate(2.3) hue-rotate(228deg) brightness(0.98)
+    contrast(1.07);
+}
+
 .caminos-div-icon {
   background: transparent;
   border: 0;

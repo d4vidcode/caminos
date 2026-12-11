@@ -43,6 +43,10 @@ const DEFAULT_CENTER: LatLng = { lat: 40.4168, lng: -3.7038 };
 const ROUTE_ACCENT = "#3ecf8e";
 const ROUTE_ALT = "#aeb9c9";
 const ROUTE_ALT_CASING = "#0b0e13";
+/** Línea rosa neón del estilo Neón Violeta: tubo con halo y centro claro. */
+const ROUTE_NEON = "#ff2fb3";
+const ROUTE_NEON_HIGHLIGHT = "#ffe0f5";
+const ROUTE_NEON_CASING = "#20082f";
 /** Cada modo se dibuja con un patrón reconocible: coche continua, moto guiones, a pie punteada. */
 const MODE_DASH: Record<TravelMode, string | undefined> = {
   auto: undefined,
@@ -103,6 +107,16 @@ const destinationIcon = L.divIcon({
   iconAnchor: [19, 47],
 });
 
+const destinationIconNeon = L.divIcon({
+  className: "caminos-div-icon",
+  html: `<div class="caminos-pin-inner"><svg width="38" height="50" viewBox="0 0 38 50" aria-hidden="true">
+    <path d="M19 48C19 48 35 31 35 19A16 16 0 1 0 3 19C3 31 19 48 19 48Z" fill="#ff2fb3" stroke="#20082f" stroke-width="3"/>
+    <circle cx="19" cy="19" r="6.5" fill="#20082f"/>
+  </svg></div>`,
+  iconSize: [38, 50],
+  iconAnchor: [19, 47],
+});
+
 const selectionIcon = L.divIcon({
   className: "caminos-div-icon",
   html: `<div class="caminos-pin-inner"><svg width="36" height="47" viewBox="0 0 38 50" aria-hidden="true">
@@ -118,11 +132,13 @@ const RoutePolyline = memo(function RoutePolyline({
   selected,
   onSelect,
   paceSegments,
+  neon,
 }: {
   route: RoutePlan;
   selected: boolean;
   onSelect?: () => void;
   paceSegments?: RoutePaceSegment[];
+  neon?: boolean;
 }) {
   const positions = useMemo(
     () => route.shape.map((point) => toTuple(point)),
@@ -197,7 +213,7 @@ const RoutePolyline = memo(function RoutePolyline({
       <Polyline
         positions={positions}
         pathOptions={{
-          color: "#04160d",
+          color: neon ? ROUTE_NEON_CASING : "#04160d",
           weight: 14,
           opacity: 0.9,
           dashArray,
@@ -208,10 +224,26 @@ const RoutePolyline = memo(function RoutePolyline({
         smoothFactor={1.2}
         interactive={false}
       />
+      {neon ? (
+        <Polyline
+          positions={positions}
+          pathOptions={{
+            color: ROUTE_NEON,
+            weight: 17,
+            opacity: 0.32,
+            dashArray,
+            lineCap: "round",
+            lineJoin: "round",
+            interactive: false,
+          }}
+          smoothFactor={1.2}
+          interactive={false}
+        />
+      ) : null}
       <Polyline
         positions={positions}
         pathOptions={{
-          color: ROUTE_ACCENT,
+          color: neon ? ROUTE_NEON : ROUTE_ACCENT,
           weight: 8,
           opacity: 1,
           dashArray,
@@ -222,6 +254,22 @@ const RoutePolyline = memo(function RoutePolyline({
         smoothFactor={1.2}
         interactive={false}
       />
+      {neon ? (
+        <Polyline
+          positions={positions}
+          pathOptions={{
+            color: ROUTE_NEON_HIGHLIGHT,
+            weight: 3,
+            opacity: 0.85,
+            dashArray,
+            lineCap: "round",
+            lineJoin: "round",
+            interactive: false,
+          }}
+          smoothFactor={1.2}
+          interactive={false}
+        />
+      ) : null}
       {pacePolylines.map((line, index) => (
         <Polyline
           key={index}
@@ -695,6 +743,19 @@ export default function MapViewInner({
       ? rotationScale(normalizedHeading, size.width, size.height)
       : 1;
 
+  const isNeonViolet = style.id === "neon-violet";
+  // Neón Violeta: navegación más cercana (un nivel más que el resto de estilos).
+  const navZoom = Math.min(
+    zoom + (isNeonViolet ? 1 : 0),
+    style.maxNativeZoom + 1,
+  );
+  // Tilt pseudo-3D en 2D: solo con seguimiento (en modo libre el mapa vuelve
+  // plano y la flecha offscreen, calculada en coordenadas del contenedor,
+  // sigue siendo exacta).
+  const tiltActive = isNeonViolet && isNavigation && followUser;
+  const tiltScale = tiltActive ? 1.4 : 1;
+  const totalScale = scale * tiltScale;
+
   return (
     <div ref={shellRef} className="relative h-full w-full overflow-hidden bg-ink-950">
       <div
@@ -702,13 +763,16 @@ export default function MapViewInner({
         style={
           {
             transform: isNavigation
-              ? `rotate(${followUser ? -normalizedHeading : 0}deg) scale(${scale})`
+              ? tiltActive
+                ? `perspective(850px) rotateX(40deg) rotateZ(${-normalizedHeading}deg) scale(${totalScale})`
+                : `rotate(${followUser ? -normalizedHeading : 0}deg) scale(${scale})`
               : undefined,
+            transformOrigin: tiltActive ? "50% 50%" : undefined,
             transition: isNavigation ? "transform 260ms linear" : undefined,
             "--map-counter-rotate":
               isNavigation && followUser ? `${normalizedHeading}deg` : "0deg",
             "--map-counter-scale":
-              isNavigation && followUser ? `${1 / scale}` : "1",
+              isNavigation && followUser ? `${1 / totalScale}` : "1",
             "--caminos-user-heading":
               isNavigation && !followUser ? `${normalizedHeading}deg` : "0deg",
           } as CSSProperties
@@ -716,7 +780,7 @@ export default function MapViewInner({
       >
         <MapContainer
           center={[center.lat, center.lng]}
-          zoom={isNavigation ? zoom : 15}
+          zoom={isNavigation ? navZoom : 15}
           minZoom={3}
           maxZoom={style.maxNativeZoom + 1}
           zoomControl={false}
@@ -761,6 +825,7 @@ export default function MapViewInner({
                   ? paceSegments
                   : undefined
               }
+              neon={isNeonViolet && selected?.id === route.id}
               onSelect={
                 onRouteSelect
                   ? () => onRouteSelect(route.id)
@@ -839,7 +904,7 @@ export default function MapViewInner({
           {destinationPoint ? (
             <Marker
               position={toTuple(destinationPoint)}
-              icon={destinationIcon}
+              icon={isNeonViolet ? destinationIconNeon : destinationIcon}
               interactive={false}
               zIndexOffset={700}
             />
@@ -858,7 +923,7 @@ export default function MapViewInner({
             <>
               <NavigationCamera
                 center={userLocation ?? selected?.origin ?? null}
-                zoom={zoom}
+                zoom={navZoom}
                 follow={followUser}
                 recenterSignal={recenterSignal}
               />

@@ -5,6 +5,7 @@ export type MapStyleId =
   | "esri-topo"
   | "esri-street"
   | "vice-city"
+  | "neon-violet"
   | "gta6-leonida"
   | "osm-standard"
   | "opentopo"
@@ -133,6 +134,17 @@ export const MAP_STYLES: MapStyle[] = [
     maxNativeZoom: 19,
     maxZoom: 19,
     previewColor: "#37c8c0",
+  },
+  {
+    id: "neon-violet",
+    name: "Neón Violeta",
+    description:
+      "Morado inmersivo: navegación inclinada y cercana, línea rosa neón (filtro CSS sobre Esri Streets).",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    attribution: ESRI_ATTRIBUTION,
+    maxNativeZoom: 19,
+    maxZoom: 19,
+    previewColor: "#7c3aed",
   },
   {
     id: "gta6-leonida",
