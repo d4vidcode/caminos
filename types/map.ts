@@ -1,4 +1,4 @@
-import type { LatLng, Place, RoutePlan } from "@/types/navigation";
+import type { LatLng, Place, RoutePaceSegment, RoutePlan } from "@/types/navigation";
 
 export interface MapViewProps {
   mode: "planning" | "navigation";
@@ -26,4 +26,6 @@ export interface MapViewProps {
   onUserPan?: () => void;
   /** Ruta ya recorrida durante la navegación (breadcrumb GPS). */
   traveledPath?: LatLng[];
+  /** Tramos recorridos con ritmo real (verde/ámbar/rojo) en navegación. */
+  paceSegments?: RoutePaceSegment[];
 }

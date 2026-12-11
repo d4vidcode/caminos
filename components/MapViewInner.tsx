@@ -22,10 +22,22 @@ import {
   useMapEvents,
 } from "react-leaflet";
 
-import type { LatLng, Place, RoutePlan, TravelMode } from "@/types/navigation";
+import type {
+  LatLng,
+  Place,
+  RoutePaceSegment,
+  RoutePlan,
+  TravelMode,
+} from "@/types/navigation";
 import type { MapViewProps } from "@/types/map";
 import { useMapStyle } from "@/contexts/SettingsContext";
 import { reverseAddress } from "@/services/nominatim";
+import {
+  paceLevelForRatio,
+  routeCumulative,
+  sliceRouteByAlong,
+  type PaceLevel,
+} from "@/utils/geo";
 
 const DEFAULT_CENTER: LatLng = { lat: 40.4168, lng: -3.7038 };
 const ROUTE_ACCENT = "#3ecf8e";
@@ -36,6 +48,12 @@ const MODE_DASH: Record<TravelMode, string | undefined> = {
   auto: undefined,
   motorcycle: "18 12",
   pedestrian: "0.1 14",
+};
+/** Colores del ritmo real por tramos: verde fluido, ámbar lento, rojo atasco. */
+export const PACE_COLORS: Record<PaceLevel, string> = {
+  free: "#3ecf8e",
+  slow: "#f5b544",
+  heavy: "#f87171",
 };
 
 function toTuple(point: LatLng): [number, number] {
@@ -99,15 +117,32 @@ const RoutePolyline = memo(function RoutePolyline({
   route,
   selected,
   onSelect,
+  paceSegments,
 }: {
   route: RoutePlan;
   selected: boolean;
   onSelect?: () => void;
+  paceSegments?: RoutePaceSegment[];
 }) {
   const positions = useMemo(
     () => route.shape.map((point) => toTuple(point)),
     [route.shape],
   );
+  const pacePolylines = useMemo(() => {
+    if (!paceSegments?.length) return [];
+    const cumulative = routeCumulative(route.shape);
+    return paceSegments
+      .map((segment) => ({
+        positions: sliceRouteByAlong(
+          route.shape,
+          cumulative,
+          segment.fromAlong,
+          segment.toAlong,
+        ).map(toTuple),
+        color: PACE_COLORS[paceLevelForRatio(segment.ratio)],
+      }))
+      .filter((line) => line.positions.length > 1);
+  }, [route.shape, paceSegments]);
   const dashArray = MODE_DASH[route.mode];
 
   if (!selected) {
@@ -187,6 +222,23 @@ const RoutePolyline = memo(function RoutePolyline({
         smoothFactor={1.2}
         interactive={false}
       />
+      {pacePolylines.map((line, index) => (
+        <Polyline
+          key={index}
+          positions={line.positions}
+          pathOptions={{
+            color: line.color,
+            weight: 8,
+            opacity: 1,
+            dashArray,
+            lineCap: "round",
+            lineJoin: "round",
+            interactive: false,
+          }}
+          smoothFactor={1.2}
+          interactive={false}
+        />
+      ))}
     </>
   );
 });
@@ -580,6 +632,7 @@ export default function MapViewInner({
   onRecenter,
   onUserPan,
   traveledPath,
+  paceSegments,
 }: MapViewProps) {
   const isNavigation = mode === "navigation";
   const selected =
@@ -703,6 +756,11 @@ export default function MapViewInner({
               key={route.id}
               route={route}
               selected={selected?.id === route.id}
+              paceSegments={
+                isNavigation && selected?.id === route.id
+                  ? paceSegments
+                  : undefined
+              }
               onSelect={
                 onRouteSelect
                   ? () => onRouteSelect(route.id)
@@ -711,7 +769,9 @@ export default function MapViewInner({
             />
           ))}
 
-          {isNavigation && traveledPositions.length > 1 ? (
+          {isNavigation &&
+          traveledPositions.length > 1 &&
+          !(paceSegments && paceSegments.length > 0) ? (
             <>
               <Polyline
                 positions={traveledPositions}

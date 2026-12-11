@@ -154,6 +154,7 @@ export function NavigationScreen({
           userLocation={snapshot.position}
           accuracy={snapshot.accuracy}
           traveledPath={snapshot.traveledPoints}
+          paceSegments={snapshot.paceSegments}
           heading={heading}
           zoom={snapshot.mapZoom}
           followUser={!freeView}
@@ -161,6 +162,36 @@ export function NavigationScreen({
           onRecenter={handleRecenter}
           onUserPan={handleUserPan}
         />
+
+        {snapshot.paceSegments.length > 0 ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-3 top-3 z-20 flex items-center gap-2.5 rounded-full border border-ink-line bg-ink-950/80 px-3 py-1.5 text-[10px] font-semibold text-white/85"
+          >
+            <span className="text-white/55">Tu ritmo</span>
+            <span className="flex items-center gap-1">
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: "#3ecf8e" }}
+              />
+              Fluido
+            </span>
+            <span className="flex items-center gap-1">
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: "#f5b544" }}
+              />
+              Lento
+            </span>
+            <span className="flex items-center gap-1">
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: "#f87171" }}
+              />
+              Atasco
+            </span>
+          </div>
+        ) : null}
 
         {!freeView ? (
         <div className="pointer-events-none absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2">

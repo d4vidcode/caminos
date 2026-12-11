@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   LatLng,
   NavigationSnapshot,
+  RoutePaceSegment,
   RoutePlan,
   RouteStep,
 } from "@/types/navigation";
@@ -22,8 +23,10 @@ import {
   haversine,
   nearestPointOnRoute,
   normalizeHeading,
+  paceLevelForRatio,
   routeBearingAt,
   smoothHeading,
+  type PaceLevel,
   type RouteMetrics,
 } from "@/utils/geo";
 import { buildVoiceAnnouncement } from "@/utils/maneuvers";
@@ -75,6 +78,60 @@ function findUpcomingIndex(steps: RouteStep[], along: number): number {
   return Math.max(0, steps.length - 1);
 }
 
+/**
+ * Convierte los buckets de ritmo (ratio por franja de distancia) en tramos
+ * contiguos del mismo nivel, listos para pintar sobre la ruta.
+ */
+function buildPaceSegments(
+  buckets: number[],
+  bucketMeters: number,
+): RoutePaceSegment[] {
+  const segments: RoutePaceSegment[] = [];
+  let current: RoutePaceSegment | null = null;
+  let level: PaceLevel | null = null;
+  let ratioSum = 0;
+  let count = 0;
+
+  const flush = () => {
+    if (current) {
+      current.ratio = ratioSum / Math.max(1, count);
+      segments.push(current);
+    }
+    current = null;
+    level = null;
+    ratioSum = 0;
+    count = 0;
+  };
+
+  for (let i = 0; i < buckets.length; i += 1) {
+    const value = buckets[i];
+    if (value == null || !Number.isFinite(value)) {
+      flush();
+      continue;
+    }
+    const bucketLevel = paceLevelForRatio(value);
+    const from = i * bucketMeters;
+    const to = from + bucketMeters;
+    if (
+      current &&
+      level === bucketLevel &&
+      Math.abs(current.toAlong - from) < 0.001
+    ) {
+      current.toAlong = to;
+      ratioSum += value;
+      count += 1;
+    } else {
+      flush();
+      current = { fromAlong: from, toAlong: to, ratio: value };
+      level = bucketLevel;
+      ratioSum = value;
+      count = 1;
+    }
+  }
+  flush();
+  return segments;
+}
+
 function buildInitialSnapshot(route: RoutePlan, metrics: RouteMetrics): NavigationSnapshot {
   const nextIndex = findUpcomingIndex(route.steps, 0);
   const nextStep = route.steps[nextIndex] ?? null;
@@ -105,6 +162,7 @@ function buildInitialSnapshot(route: RoutePlan, metrics: RouteMetrics): Navigati
     traffic: null,
     trafficRatio: null,
     traveledPoints: [],
+    paceSegments: [],
     offRoute: false,
     recalculating: false,
     weakGps: false,
@@ -171,11 +229,18 @@ export function useNavigation({
   const slowSinceRef = useRef<number | null>(null);
   const trafficLevelRef = useRef<NavigationSnapshot["traffic"]>(null);
   const traveledRef = useRef<LatLng[]>([]);
+  const paceBucketsRef = useRef<number[]>([]);
+  const paceBucketMetersRef = useRef(100);
 
   useEffect(() => {
     trafficRatioRef.current = null;
     slowSinceRef.current = null;
     trafficLevelRef.current = null;
+    paceBucketsRef.current = [];
+    paceBucketMetersRef.current = Math.max(
+      40,
+      Math.min(150, metricsRef.current.total / 500),
+    );
   }, [route.id]);
 
   const announceStepKeyRef = useRef<string | null>(null);
@@ -377,6 +442,19 @@ export function useNavigation({
           const prevRatio = trafficRatioRef.current;
           trafficRatioRef.current =
             prevRatio == null ? instant : prevRatio + (instant - prevRatio) * 0.25;
+
+          // Ritmo del tramo actual para colorear la ruta: EMA propio por
+          // franja de distancia. Se ignoran sampleos casi parado para no
+          // pintar de rojo cada semáforo; un atasco real avanza a rastras y
+          // sí registra ratio bajo.
+          if (speed >= 0.8) {
+            const bucketIndex = Math.floor(along / paceBucketMetersRef.current);
+            const prevBucket = paceBucketsRef.current[bucketIndex];
+            paceBucketsRef.current[bucketIndex] =
+              prevBucket == null
+                ? instant
+                : prevBucket + (instant - prevBucket) * 0.25;
+          }
         }
       }
       const ratioEma = trafficRatioRef.current;
@@ -450,6 +528,10 @@ export function useNavigation({
           traffic: null,
           trafficRatio: null,
           traveledPoints: traveledRef.current.slice(),
+          paceSegments: buildPaceSegments(
+            paceBucketsRef.current,
+            paceBucketMetersRef.current,
+          ),
           offRoute: false,
           recalculating: false,
           weakGps: (fix.accuracy ?? 0) > 60,
@@ -559,6 +641,10 @@ export function useNavigation({
         traffic: trafficLevel,
         trafficRatio: trafficRatioRef.current,
         traveledPoints: traveledRef.current.slice(),
+        paceSegments: buildPaceSegments(
+          paceBucketsRef.current,
+          paceBucketMetersRef.current,
+        ),
         offRoute: offRouteNow,
         recalculating: recalcInFlightRef.current,
         weakGps: (fix.accuracy ?? 0) > 60,
@@ -618,6 +704,7 @@ export function useNavigation({
       remainingDistance: remaining,
       remainingDuration,
       eta: Date.now() + remainingDuration * 1000,
+      paceSegments: [],
       offRoute: false,
       recalculating: false,
     }));

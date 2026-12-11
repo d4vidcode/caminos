@@ -257,6 +257,68 @@ export function pointAtDistance(metrics: RouteMetrics, along: number): LatLng {
   return { lat: last.lat, lng: last.lng };
 }
 
+export type PaceLevel = "free" | "slow" | "heavy";
+
+/**
+ * Nivel de ritmo para un ratio velocidad real/esperada, con los mismos
+ * umbrales que la detección de tráfico (>=0.65 fluido, <0.35 atasco).
+ */
+export function paceLevelForRatio(ratio: number): PaceLevel {
+  if (ratio >= 0.65) return "free";
+  if (ratio >= 0.35) return "slow";
+  return "heavy";
+}
+
+/** Distancia acumulada (m) de cada punto de la forma de la ruta. */
+export function routeCumulative(shape: LatLng[]): number[] {
+  const cumulative: number[] = new Array(shape.length);
+  for (let i = 0; i < shape.length; i += 1) {
+    cumulative[i] =
+      i === 0 ? 0 : cumulative[i - 1] + haversine(shape[i - 1], shape[i]);
+  }
+  return cumulative;
+}
+
+/**
+ * Subtramo de la ruta entre dos distancias acumuladas, interpolando los
+ * puntos de corte para que el borde sea exacto aunque ningún vértice caiga
+ * justo en el límite.
+ */
+export function sliceRouteByAlong(
+  shape: LatLng[],
+  cumulative: number[],
+  from: number,
+  to: number,
+): LatLng[] {
+  const points: LatLng[] = [];
+  const push = (point: LatLng) => {
+    const last = points[points.length - 1];
+    if (!last || Math.abs(last.lat - point.lat) > 1e-9 || Math.abs(last.lng - point.lng) > 1e-9) {
+      points.push(point);
+    }
+  };
+
+  for (let i = 0; i < shape.length - 1; i += 1) {
+    const a = shape[i];
+    const b = shape[i + 1];
+    const start = cumulative[i];
+    const end = cumulative[i + 1];
+    if (end < from || start > to) continue;
+    const span = Math.max(1e-6, end - start);
+    const at = (distance: number): LatLng => {
+      const t = (distance - start) / span;
+      return {
+        lat: a.lat + (b.lat - a.lat) * t,
+        lng: a.lng + (b.lng - a.lng) * t,
+      };
+    };
+    push(at(Math.max(start, from)));
+    push(at(Math.min(end, to)));
+  }
+
+  return points;
+}
+
 export function isValidLatLng(value: LatLng | null | undefined): value is LatLng {
   return Boolean(
     value &&

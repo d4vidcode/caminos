@@ -15,7 +15,12 @@ import { useEffect, useRef, useState } from "react";
 
 import type { MapViewProps } from "@/types/map";
 import type { LatLng, RoutePlan, TravelMode } from "@/types/navigation";
-import MapViewInner, { vehicleIcons } from "./MapViewInner";
+import {
+  paceLevelForRatio,
+  routeCumulative,
+  sliceRouteByAlong,
+} from "@/utils/geo";
+import MapViewInner, { PACE_COLORS, vehicleIcons } from "./MapViewInner";
 
 // Turbopack no incrusta el worker de MapLibre: se sirve como asset estático.
 setWorkerUrl(
@@ -45,6 +50,7 @@ const ROUTE_LINE_LAYERS = [
   "caminos-route-alt-core",
   "caminos-route-sel-casing",
   "caminos-route-sel-core",
+  "caminos-pace-core",
 ];
 
 const DESTINATION_PIN = `<div class="caminos-pin-inner"><svg width="38" height="50" viewBox="0 0 38 50" aria-hidden="true"><path d="M19 48C19 48 35 31 35 19A16 16 0 1 0 3 19C3 31 19 48 19 48Z" fill="#3ecf8e" stroke="#09090b" stroke-width="3"/><circle cx="19" cy="19" r="6.5" fill="#09090b"/></svg></div>`;
@@ -243,7 +249,12 @@ function addLineLayer(
 }
 
 function addOverlays(map: MapLibreMap, dash: number[] | undefined) {
-  for (const id of ["caminos-routes", "caminos-traveled", "caminos-accuracy"]) {
+  for (const id of [
+    "caminos-routes",
+    "caminos-traveled",
+    "caminos-pace",
+    "caminos-accuracy",
+  ]) {
     if (!map.getSource(id)) {
       map.addSource(id, { type: "geojson", data: EMPTY_FC });
     }
@@ -311,6 +322,25 @@ function addOverlays(map: MapLibreMap, dash: number[] | undefined) {
     layout: { "line-cap": "round", "line-join": "round" },
     paint: linePaint(ROUTE_ACCENT, 8, 1),
   });
+  addLineLayer(map, {
+    id: "caminos-pace-core",
+    type: "line",
+    source: "caminos-pace",
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: linePaint(
+      [
+        "match",
+        ["get", "level"],
+        "free",
+        PACE_COLORS.free,
+        "slow",
+        PACE_COLORS.slow,
+        PACE_COLORS.heavy,
+      ] as unknown as string,
+      8,
+      1,
+    ),
+  });
 }
 
 function routeFeature(route: RoutePlan, isSelected: boolean) {
@@ -353,7 +383,7 @@ function applyGeoData(map: MapLibreMap, p: MapViewProps) {
   if (traveledSource) {
     const path = p.traveledPath ?? [];
     traveledSource.setData(
-      path.length > 1
+      path.length > 1 && !(p.paceSegments && p.paceSegments.length > 0)
         ? ({
             type: "FeatureCollection",
             features: [
@@ -369,6 +399,35 @@ function applyGeoData(map: MapLibreMap, p: MapViewProps) {
           } as GeoData)
         : EMPTY_FC,
     );
+  }
+  const paceSource = map.getSource("caminos-pace") as
+    | GeoJSONSource
+    | undefined;
+  if (paceSource) {
+    const segments = p.paceSegments ?? [];
+    if (segments.length > 0 && selectedRoute) {
+      const cumulative = routeCumulative(selectedRoute.shape);
+      paceSource.setData({
+        type: "FeatureCollection",
+        features: segments
+          .map((segment) => ({
+            type: "Feature" as const,
+            geometry: {
+              type: "LineString" as const,
+              coordinates: sliceRouteByAlong(
+                selectedRoute.shape,
+                cumulative,
+                segment.fromAlong,
+                segment.toAlong,
+              ).map(toLngLat),
+            },
+            properties: { level: paceLevelForRatio(segment.ratio) },
+          }))
+          .filter((feature) => feature.geometry.coordinates.length > 1),
+      } as GeoData);
+    } else {
+      paceSource.setData(EMPTY_FC);
+    }
   }
   const accuracySource = map.getSource("caminos-accuracy") as
     | GeoJSONSource
@@ -399,6 +458,7 @@ export default function MapLibreView(props: MapViewProps) {
     recenterSignal,
     onRecenter,
     traveledPath,
+    paceSegments,
   } = props;
   const isNavigation = mode === "navigation";
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -694,6 +754,7 @@ export default function MapLibreView(props: MapViewProps) {
     selected?.id,
     selected?.mode,
     traveledPath,
+    paceSegments,
     userLocation,
     accuracy,
   ]);

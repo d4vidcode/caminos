@@ -97,6 +97,15 @@ export interface RouteCacheEntry {
   savedAt: number;
 }
 
+export interface RoutePaceSegment {
+  /** Distancia acumulada al inicio del tramo coloreado. */
+  fromAlong: number;
+  /** Distancia acumulada al final del tramo coloreado. */
+  toAlong: number;
+  /** Ratio medio velocidad real/esperada medido en el tramo (0..1.5). */
+  ratio: number;
+}
+
 export interface NavigationSnapshot {
   status: "locating" | "navigating" | "arrived" | "error";
   position: LatLng | null;
@@ -117,6 +126,8 @@ export interface NavigationSnapshot {
   trafficRatio: number | null;
   /** Puntos GPS ya recorridos en esta navegación. */
   traveledPoints: LatLng[];
+  /** Tramos ya recorridos con su ritmo real, para colorear la ruta. */
+  paceSegments: RoutePaceSegment[];
   offRoute: boolean;
   recalculating: boolean;
   weakGps: boolean;
