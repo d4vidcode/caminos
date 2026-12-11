@@ -48,6 +48,25 @@ const userIcon = L.divIcon({
   iconAnchor: [13, 13],
 });
 
+function vehicleIcon(glyph: string): L.DivIcon {
+  return L.divIcon({
+    className: "caminos-div-icon",
+    html: `<div class="caminos-vehicle-badge"><div class="caminos-vehicle-glyph">${glyph}</div></div>`,
+    iconSize: [40, 40],
+    iconAnchor: [20, 20],
+  });
+}
+
+const CAR_GLYPH = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.2C7.5 3.5 8.1 3 8.8 3h6.4c.7 0 1.3.5 1.3 1.2v15.6c0 .7-.6 1.2-1.3 1.2H8.8c-.7 0-1.3-.5-1.3-1.2Z"/><path d="M7.6 8.6h8.8"/><path d="M7.6 15.4h8.8"/><path d="M5.6 7.2v3.4M18.4 7.2v3.4M5.6 13.4v3.4M18.4 13.4v3.4" stroke-width="2.2"/><path d="M9.8 5.6h.01M14.2 5.6h.01" stroke-width="2.6"/></svg>`;
+const MOTO_GLYPH = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(-90 12 12)"><circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M5.5 17 9 11.5h2.5l4 5.5M11.5 11.5 15.5 11 18.5 17M15.5 11l1.1-2.4h1.7M8.2 10.8h3.3"/><circle cx="13" cy="4.8" r="1.7" fill="#ffffff" stroke="none"/><path d="M12.5 6.6 11.2 10.6M12.5 6.8l2.8 3.7M11.2 10.6l2.1 3 1-3.2"/></g></svg>`;
+const WALK_GLYPH = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(-90 12 12)"><circle cx="12.9" cy="4.9" r="1.8" fill="#ffffff" stroke="none"/><path d="M12.4 6.9 11.4 12M12.2 8l2.4 2.7M12.2 8 10 11M11.4 12l2.6 2.9 1.9 3.4M11.4 12l-2.3 2.7-.9 3.8"/></g></svg>`;
+
+const vehicleIcons: Record<TravelMode, L.DivIcon> = {
+  auto: vehicleIcon(CAR_GLYPH),
+  motorcycle: vehicleIcon(MOTO_GLYPH),
+  pedestrian: vehicleIcon(WALK_GLYPH),
+};
+
 const originIcon = L.divIcon({
   className: "caminos-div-icon",
   html: '<div class="caminos-origin-dot"></div>',
@@ -532,6 +551,8 @@ export default function MapViewInner({
               isNavigation && followUser ? `${normalizedHeading}deg` : "0deg",
             "--map-counter-scale":
               isNavigation && followUser ? `${1 / scale}` : "1",
+            "--caminos-user-heading":
+              isNavigation && !followUser ? `${normalizedHeading}deg` : "0deg",
           } as CSSProperties
         }
       >
@@ -633,7 +654,7 @@ export default function MapViewInner({
               ) : null}
               <Marker
                 position={toTuple(userLocation)}
-                icon={userIcon}
+                icon={selected ? vehicleIcons[selected.mode] : userIcon}
                 interactive={false}
                 zIndexOffset={600}
               />

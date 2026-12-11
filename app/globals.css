@@ -160,6 +160,24 @@ html[data-map-style="vice-city"] .leaflet-tile-pane {
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55);
 }
 
+.caminos-vehicle-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #5b8def;
+  border: 3px solid #eaf3ff;
+  box-shadow: 0 0 0 6px rgba(91, 141, 239, 0.18), 0 2px 8px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.caminos-vehicle-glyph {
+  display: flex;
+  transform: rotate(var(--caminos-user-heading, 0deg));
+  transition: transform 260ms linear;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -181,7 +199,8 @@ html[data-reduce-motion="true"] *::after {
   scroll-behavior: auto !important;
 }
 
-html[data-reduce-motion="true"] .caminos-pin-inner {
+html[data-reduce-motion="true"] .caminos-pin-inner,
+html[data-reduce-motion="true"] .caminos-vehicle-glyph {
   transition: none !important;
 }
 
