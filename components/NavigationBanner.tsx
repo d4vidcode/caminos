@@ -65,7 +65,7 @@ export function NavigationBanner({
   return (
     <section
       aria-label="Próxima maniobra"
-      className="relative flex h-[32dvh] min-h-[205px] max-h-[360px] shrink-0 flex-col overflow-hidden border-b border-neon/20 bg-linear-to-b from-[#071018] to-[#03060a] px-3.5 pb-2.5 pt-[max(9px,env(safe-area-inset-top))] landscape:h-full landscape:max-h-none landscape:min-h-0 landscape:w-[min(350px,42%)] landscape:shrink-0 landscape:border-b-0 landscape:border-r landscape:pl-[max(14px,env(safe-area-inset-left))]"
+      className="relative flex h-[32dvh] min-h-[205px] max-h-[360px] shrink-0 flex-col overflow-hidden border-b border-neon/20 bg-linear-to-b from-[#071018] to-[#03060a] px-3 pb-2.5 pt-[max(9px,env(safe-area-inset-top))] landscape:h-full landscape:max-h-none landscape:min-h-0 landscape:w-[min(350px,42%)] landscape:shrink-0 landscape:border-b-0 landscape:border-r landscape:pl-[max(12px,env(safe-area-inset-left))]"
     >
       <div className="flex items-center justify-between gap-2 text-[9px] font-bold uppercase tracking-[0.16em]">
         <span className="flex min-w-0 items-center gap-1.5 text-muted">
@@ -154,7 +154,7 @@ export function NavigationBanner({
           </span>
         </div>
       ) : (
-        <div className="flex min-h-[24px] items-center gap-2 text-[10px] font-semibold text-muted/65">
+        <div className="flex min-h-[38px] items-center gap-2 text-[10px] font-semibold text-muted/65">
           <span className="h-1 w-1 rounded-full bg-neon" />
           {snapshot.remainingDistance > 0
             ? `${formatDistance(snapshot.remainingDistance)} hasta el destino`

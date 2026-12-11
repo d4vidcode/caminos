@@ -199,7 +199,7 @@ export function PlannerScreen({
           onRouteSelect={pendingSelection ? undefined : onSelectRoute}
         />
 
-        <div className="caminos-fab-top-left pointer-events-none absolute z-10 flex items-center gap-2 rounded-full border border-white/15 bg-ink-950/85 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-white">
+        <div className="caminos-fab-top-left pointer-events-none absolute z-10 flex h-12 items-center gap-2 rounded-full border border-white/15 bg-ink-950/85 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-white">
           <Chip
             variant="soft"
             size="sm"
@@ -265,7 +265,7 @@ export function PlannerScreen({
         <Chip
           variant="soft"
           size="sm"
-          className="caminos-safe-left pointer-events-none absolute bottom-12 z-10 bg-ink-950/70 px-2 py-0.5 text-[9px] leading-tight text-white/55"
+          className="caminos-safe-left pointer-events-none absolute bottom-[43px] z-10 bg-ink-950/70 px-2 py-0.5 text-[9px] leading-tight text-white/55"
         >
           {style.attribution}
         </Chip>
@@ -296,10 +296,10 @@ export function PlannerScreen({
                 className={`h-1.5 w-10 rounded-full bg-white/25 transition-transform duration-300 ${sheetExpanded ? "scale-x-75" : ""}`}
               />
             </button>
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-1 pb-4 max-lg:landscape:pt-5 lg:px-7 lg:pt-3 lg:pb-6">
+            <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pb-3 max-lg:landscape:pt-5 lg:px-7 lg:pt-3 lg:pb-6">
         {resume ? (
           <Card
-            className="mt-4 border-neon/35 bg-neon/[0.06] shadow-neon/10"
+            className="border-neon/35 bg-neon/[0.06] shadow-neon/10"
           >
             <div className="flex items-start gap-3 p-4">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-neon/15 text-neon">
@@ -341,7 +341,7 @@ export function PlannerScreen({
         ) : null}
 
         <Card className="mt-3 border-ink-line/50 bg-ink-850/50">
-          <div className="p-2.5">
+          <div className="p-3">
             <div className="mb-1.5">
               <h2 className="text-xs font-extrabold uppercase tracking-wide text-muted">Modo de transporte</h2>
             </div>
@@ -349,9 +349,9 @@ export function PlannerScreen({
           </div>
         </Card>
 
-        <Card className="mt-4 border-ink-line/50 bg-ink-850/50">
+        <Card className="border-ink-line/50 bg-ink-850/50">
           <div className="p-3">
-            <div className="mb-4">
+            <div className="mb-3">
               <SearchBox
                 label="Origen"
                 placeholder="Calle, ciudad o lugar de salida"
@@ -417,7 +417,7 @@ export function PlannerScreen({
           </div>
         </Card>
 
-        <Card className="mt-4 border-ink-line/50 bg-ink-850/50 p-3">
+        <Card className="border-ink-line/50 bg-ink-850/50 p-3">
           <div
             aria-live="polite"
             className={`flex items-start gap-2 rounded-xl px-1 text-xs font-medium transition-colors ${
@@ -482,7 +482,7 @@ export function PlannerScreen({
           onPress={onSearchRoutes}
           isDisabled={!canSearch}
           variant="primary"
-          className="mt-5 flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-2xl text-[17px] font-extrabold"
+          className="flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-2xl text-[17px] font-extrabold"
         >
           {loading ? (
             <>
@@ -498,13 +498,13 @@ export function PlannerScreen({
         </Button>
 
         {!online ? (
-          <Chip variant="soft" size="sm" className="mt-2 mx-auto bg-amber-500/15 text-amber-300 border-amber-500/30">
+          <Chip variant="soft" size="sm" className="mx-auto bg-amber-500/15 text-amber-300 border-amber-500/30">
             Sin conexión: se intentará usar la última ruta guardada.
           </Chip>
         ) : null}
 
         {error ? (
-          <Card className="mt-4 border-alert/35 bg-alert/[0.08]">
+          <Card className="border-alert/35 bg-alert/[0.08]">
             <div className="flex items-start gap-3 p-3.5">
               <AlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-alert" />
               <span className="min-w-0 flex-1 leading-snug text-sm text-white">{error}</span>
@@ -523,7 +523,7 @@ export function PlannerScreen({
         ) : null}
 
         {plans.length > 0 ? (
-          <Card className="mt-4 border-ink-line/50 bg-ink-850/50">
+          <Card className="border-ink-line/50 bg-ink-850/50">
             <RouteCards
               plans={plans}
               selectedRouteId={selectedPlan?.id ?? null}

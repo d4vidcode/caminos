@@ -188,7 +188,7 @@ export function SearchBox({
         {label}
       </div>
 
-      <div className={`flex min-h-[58px] items-center gap-3 rounded-2xl border border-ink-line bg-ink-850 px-4 transition-colors focus-within:border-neon/70 ${disabled ? "opacity-60" : ""}`}>
+      <div className={`flex min-h-[58px] items-center gap-1.5 rounded-2xl border border-ink-line bg-ink-850 px-3 transition-colors focus-within:border-neon/70 ${disabled ? "opacity-60" : ""}`}>
         <input
           ref={inputRef}
           inputMode="search"

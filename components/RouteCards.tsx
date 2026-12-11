@@ -52,7 +52,7 @@ export function RouteCards({
               aria-checked={selected}
               aria-label={`${label}: ${formatDurationCompact(plan.durationSeconds)}, ${formatDistance(plan.distanceMeters)}`}
               onClick={() => onSelect(plan.id)}
-              className={`flex min-h-[68px] cursor-pointer flex-col justify-center gap-1 rounded-2xl border px-2.5 py-2 text-left transition-colors active:scale-[0.98] ${
+              className={`flex min-h-[68px] cursor-pointer flex-col justify-center gap-1 rounded-2xl border px-3 py-2.5 text-left transition-colors active:scale-[0.98] ${
                 selected
                   ? "border-neon bg-neon/[0.08]"
                   : "border-ink-line bg-ink-850 hover:border-white/25"

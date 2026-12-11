@@ -98,7 +98,8 @@ export function SettingsScreen({
           : "fixed inset-x-0 top-0 z-50 flex h-dvh flex-col bg-ink-900 text-white"
       }
     >
-      <header className="relative z-10 flex shrink-0 items-center justify-between gap-3 border-b border-ink-line bg-ink-900/95 px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))]">
+      <header className="relative z-10 shrink-0 border-b border-ink-line bg-ink-900/95 px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))]">
+        <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3">
         <h1 id="settings-title" className="text-xl font-black tracking-tight text-white">
           Configuración
         </h1>
@@ -110,9 +111,11 @@ export function SettingsScreen({
         >
           <CloseIcon className="h-5 w-5" />
         </button>
+        </div>
       </header>
 
-      <div className="flex shrink-0 gap-1 px-2 py-2 overflow-x-auto border-b border-ink-line bg-ink-900/80">
+      <div className="flex shrink-0 justify-center overflow-x-auto border-b border-ink-line bg-ink-900/80 px-2 py-2">
+        <div className="flex w-full max-w-3xl gap-1">
           {tabs.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -129,10 +132,11 @@ export function SettingsScreen({
             </button>
           ))}
         </div>
+      </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 [&>div]:mx-auto [&>div]:w-full [&>div]:max-w-3xl">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 [&>div]:mx-auto [&>div]:w-full [&>div]:max-w-3xl">
           {activeTab === "map" ? (
-            <div className="space-y-6 animate-fade-up">
+            <div className="space-y-4 animate-fade-up">
                 <section className="space-y-3">
                   <h2 className="text-lg font-extrabold text-white">Estilo del mapa</h2>
                   <p className="text-sm text-muted">
@@ -198,7 +202,7 @@ export function SettingsScreen({
           ) : null}
 
           {activeTab === "voice" ? (
-            <div className="space-y-6 animate-fade-up">
+            <div className="space-y-4 animate-fade-up">
                 <section className="space-y-3">
                   <h2 className="text-lg font-extrabold text-white">Configuración de voz</h2>
                   <p className="text-sm text-muted">
@@ -222,7 +226,7 @@ export function SettingsScreen({
                   />
                 </label>
 
-                <section className="space-y-5">
+                <section className="space-y-4">
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="font-medium text-white">Velocidad</span>
@@ -329,7 +333,7 @@ export function SettingsScreen({
           ) : null}
 
           {activeTab === "navigation" ? (
-            <div className="space-y-6 animate-fade-up">
+            <div className="space-y-4 animate-fade-up">
                 <section className="space-y-3">
                   <h2 className="text-lg font-extrabold text-white">Comportamiento de navegación</h2>
                   <p className="text-sm text-muted">
@@ -444,7 +448,7 @@ export function SettingsScreen({
           ) : null}
 
           {activeTab === "display" ? (
-            <div className="space-y-6 animate-fade-up">
+            <div className="space-y-4 animate-fade-up">
                 <section className="space-y-3">
                   <h2 className="text-lg font-extrabold text-white">Pantalla y apariencia</h2>
                   <p className="text-sm text-muted">
@@ -521,7 +525,7 @@ export function SettingsScreen({
           ) : null}
 
           {activeTab === "about" ? (
-            <div className="space-y-6 animate-fade-up">
+            <div className="space-y-4 animate-fade-up">
                 <section className="space-y-3">
                   <h2 className="text-lg font-extrabold text-white">Acerca de Caminos</h2>
                   <p className="text-sm text-muted">

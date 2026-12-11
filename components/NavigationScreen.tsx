@@ -185,7 +185,7 @@ export function NavigationScreen({
 
         <div
           aria-hidden="true"
-          className="caminos-safe-right pointer-events-none absolute top-3 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-ink-950/85"
+          className="caminos-safe-right pointer-events-none absolute top-3 z-20 flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-ink-950/85"
         >
           <div
             className="relative h-8 w-8"
@@ -208,7 +208,7 @@ export function NavigationScreen({
               ? "Volver a centrar el mapa en tu posición"
               : "Centrar mapa en tu posición"
           }
-          className={`caminos-safe-right absolute top-16 z-20 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border shadow-lg transition-colors ${
+          className={`caminos-safe-right absolute top-[68px] z-20 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border shadow-lg transition-colors ${
             freeView
               ? "border-neon bg-neon text-ink-950"
               : "border-white/15 bg-ink-950/85 text-white"
