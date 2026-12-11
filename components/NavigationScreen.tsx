@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useOverlayState } from "@heroui/react";
 
 import { ArrivalOverlay } from "@/components/ArrivalOverlay";
+import { GtaStyleButton } from "@/components/GtaStyleButton";
 import { MapView } from "@/components/MapView";
 import { NavigationBanner } from "@/components/NavigationBanner";
 import { NavigationBottomBar } from "@/components/NavigationBottomBar";
@@ -240,6 +241,10 @@ export function NavigationScreen({
           >
             <GearIcon className="h-5 w-5" />
           </Button>
+        ) : null}
+
+        {!showSettings ? (
+          <GtaStyleButton className="absolute left-3 top-[108px] z-20" />
         ) : null}
 
         {wakeLockHeld ? (

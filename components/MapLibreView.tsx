@@ -97,9 +97,9 @@ type LeonidaLayer = {
   layout?: Record<string, unknown>;
 };
 
-/** Fork del estilo liberty recoloreado a Leonida: suelo oscuro, agua cian,
- * carreteras claras con halo rosa, etiquetas rosa/blanco y edificios
- * extruidos que pasan de cian/rosa claro a magenta según la altura. */
+/** Fork del estilo base recoloreado a Leonida: suelo oscuro, agua cian,
+ * carreteras claras con halo rosa y etiquetas rosa/blanco. La extrusión de
+ * edificios no va en este JSON: se añade en style.load (addLeonidaBuildings). */
 function buildLeonidaStyle(base: unknown): Record<string, unknown> {
   const style = JSON.parse(JSON.stringify(base)) as {
     name?: string;
@@ -113,10 +113,6 @@ function buildLeonidaStyle(base: unknown): Record<string, unknown> {
     "horizon-color": "#4a2b4d",
     "fog-color": "#1a1a2e",
   };
-  const heightExpr = () => ["to-number", ["get", "render_height"], 8];
-  const vectorSource = Object.entries(style.sources ?? {}).find(
-    ([, source]) => source.type === "vector",
-  )?.[0];
   for (const layer of style.layers ?? []) {
     const id = (layer.id ?? "").toLowerCase();
     const sourceLayer = layer["source-layer"] ?? "";
@@ -124,7 +120,7 @@ function buildLeonidaStyle(base: unknown): Record<string, unknown> {
     if (layer.type === "background") {
       layer.paint["background-color"] = "#1a1a2e";
     } else if (layer.type === "fill" && sourceLayer === "water") {
-      layer.paint["fill-color"] = "#00c2e8";
+      layer.paint["fill-color"] = "#00d4ff";
       layer.paint["fill-opacity"] = 0.95;
     } else if (layer.type === "line" && sourceLayer === "waterway") {
       layer.paint["line-color"] = "#00d4ff";
@@ -135,7 +131,7 @@ function buildLeonidaStyle(base: unknown): Record<string, unknown> {
       layer.type === "fill" &&
       (sourceLayer === "landcover" || sourceLayer === "landuse")
     ) {
-      layer.paint["fill-color"] = "#24243a";
+      layer.paint["fill-color"] = "#2d2d3a";
     } else if (layer.type === "line" && sourceLayer === "transportation") {
       const casing = id.includes("casing") || id.includes("_case");
       const motorway = id.includes("motorway") || id.includes("trunk");
@@ -170,41 +166,6 @@ function buildLeonidaStyle(base: unknown): Record<string, unknown> {
       }
     }
   }
-  if (
-    vectorSource &&
-    !style.layers.some((layer) => layer.type === "fill-extrusion")
-  ) {
-    const extrusion: LeonidaLayer = {
-      id: "caminos-buildings-leonida",
-      source: vectorSource,
-      "source-layer": "building",
-      type: "fill-extrusion",
-      minzoom: 15,
-      paint: {
-        "fill-extrusion-color": [
-          "interpolate",
-          ["linear"],
-          heightExpr(),
-          0,
-          "#87ceeb",
-          12,
-          "#ffb6c1",
-          40,
-          "#ff69b4",
-          90,
-          "#ff1493",
-        ],
-        "fill-extrusion-opacity": 0.85,
-        "fill-extrusion-height": heightExpr(),
-        "fill-extrusion-base": ["to-number", ["get", "render_min_height"], 0],
-      },
-    };
-    const firstSymbol = style.layers.findIndex(
-      (layer) => layer.type === "symbol",
-    );
-    if (firstSymbol >= 0) style.layers.splice(firstSymbol, 0, extrusion);
-    else style.layers.push(extrusion);
-  }
   return style as unknown as Record<string, unknown>;
 }
 
@@ -225,8 +186,10 @@ function vehicleMarkerHtml(mode: TravelMode): string {
   return typeof html === "string" ? html : '<div class="caminos-user-dot"></div>';
 }
 
-/** Añade extrusión de edificios si el estilo base no trae ya una capa 3D. Devuelve la fuente base. */
-function ensure3DBuildings(map: MapLibreMap): string | null {
+/** Añade la extrusión Leonida tras cargar el estilo (style.load): edificios
+ * que pasan de cian/rosa claro a magenta según render_height. Devuelve la
+ * fuente vectorial base (para el watchdog de sourcedata). */
+function addLeonidaBuildings(map: MapLibreMap): string | null {
   const style = map.getStyle();
   if (!style) return null;
   const existing = style.layers.find(
@@ -240,7 +203,7 @@ function ensure3DBuildings(map: MapLibreMap): string | null {
   const firstSymbol = style.layers.find((layer) => layer.type === "symbol")?.id;
   map.addLayer(
     {
-      id: "caminos-buildings-3d",
+      id: "caminos-buildings-leonida",
       source: sourceName,
       "source-layer": "building",
       type: "fill-extrusion",
@@ -587,7 +550,7 @@ export default function MapLibreView(props: MapViewProps) {
     const onStyleLoad = () => {
       if (!mapRef.current) return;
       readyRef.current = true;
-      basemapSourceRef.current = ensure3DBuildings(map);
+      basemapSourceRef.current = addLeonidaBuildings(map);
       if (!sourceLoadedRef.current) {
         setDiag("Estilo cargado, cargando teselas…");
       }

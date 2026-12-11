@@ -10,6 +10,7 @@ import type {
   TravelMode,
 } from "@/types/navigation";
 import { MapView } from "@/components/MapView";
+import { GtaStyleButton } from "@/components/GtaStyleButton";
 import { RouteCards } from "@/components/RouteCards";
 import { SearchBox } from "@/components/SearchBox";
 import { SettingsScreen } from "@/components/SettingsScreen";
@@ -230,6 +231,10 @@ export function PlannerScreen({
               </Button>
             </div>
           </Card>
+        ) : null}
+
+        {!showSettings && !pendingSelection ? (
+          <GtaStyleButton className="absolute left-3 top-14 z-20" />
         ) : null}
 
         <Button
