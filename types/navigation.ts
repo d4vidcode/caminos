@@ -106,6 +106,11 @@ export interface RoutePaceSegment {
   ratio: number;
 }
 
+export interface DetourOffer {
+  /** Segundos estimados que se ahorran desviando frente al ETA con tráfico. */
+  savingSeconds: number;
+}
+
 export interface NavigationSnapshot {
   status: "locating" | "navigating" | "arrived" | "error";
   position: LatLng | null;
@@ -128,6 +133,8 @@ export interface NavigationSnapshot {
   traveledPoints: LatLng[];
   /** Tramos ya recorridos con su ritmo real, para colorear la ruta. */
   paceSegments: RoutePaceSegment[];
+  /** Oferta de desvío proactivo por atasco sostenido, si está activa. */
+  detourOffer: DetourOffer | null;
   offRoute: boolean;
   recalculating: boolean;
   weakGps: boolean;

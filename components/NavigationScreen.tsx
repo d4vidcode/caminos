@@ -12,7 +12,11 @@ import { AlertIcon, CrosshairIcon, GearIcon } from "@/components/icons";
 import { useMapStyle, useSettings } from "@/contexts/SettingsContext";
 import { useNavigation } from "@/hooks/useNavigation";
 import { primeSpeech, speak, stopSpeech } from "@/services/speech";
-import { fetchRoutes, routingErrorMessage } from "@/services/valhalla";
+import {
+  fetchDetourRoute,
+  fetchRoutes,
+  routingErrorMessage,
+} from "@/services/valhalla";
 import type { LatLng, RoutePlan } from "@/types/navigation";
 import { formatAccuracy } from "@/utils/format";
 import { prefetchRouteTiles } from "@/utils/tilePrefetch";
@@ -50,6 +54,17 @@ export function NavigationScreen({
     setRecenterSignal((value) => value + 1);
   }, []);
 
+  const showRoutingError = useCallback((error: unknown) => {
+    setRecalcError(routingErrorMessage(error));
+    if (recalcErrorTimer.current != null) {
+      window.clearTimeout(recalcErrorTimer.current);
+    }
+    recalcErrorTimer.current = window.setTimeout(() => {
+      setRecalcError(null);
+      recalcErrorTimer.current = null;
+    }, 7_000);
+  }, []);
+
   const handleRecalculate = useCallback(
     async (position: LatLng, heading: number): Promise<RoutePlan | null> => {
       try {
@@ -73,30 +88,58 @@ export function NavigationScreen({
         setRecalcError(null);
         return updated;
       } catch (error) {
-        setRecalcError(routingErrorMessage(error));
-        if (recalcErrorTimer.current != null) {
-          window.clearTimeout(recalcErrorTimer.current);
-        }
-        recalcErrorTimer.current = window.setTimeout(() => {
-          setRecalcError(null);
-          recalcErrorTimer.current = null;
-        }, 7_000);
+        showRoutingError(error);
         return null;
       }
     },
-    [onRouteUpdate, route.destination, route.destinationLabel, route.mode],
+    [onRouteUpdate, route.destination, route.destinationLabel, route.mode, showRoutingError],
   );
 
-  const { snapshot, retryLocation, wakeLockHeld } = useNavigation({
-    route,
-    voiceEnabled,
-    autoRecalc: settings.autoRecalc,
-    offRouteMeters: settings.recalcThresholdMeters,
-    offRouteDurationMs: settings.recalcThresholdDurationMs,
-    zoomOnManeuver: settings.zoomOnManeuver,
-    keepScreenOn: settings.keepScreenOn,
-    onRecalculate: handleRecalculate,
-  });
+  const handleDetour = useCallback(
+    async (
+      position: LatLng,
+      heading: number,
+      adjustedRemainingSeconds: number,
+    ): Promise<RoutePlan | null> => {
+      try {
+        const plan = await fetchDetourRoute({
+          origin: position,
+          destination: route.destination,
+          mode: route.mode,
+          destinationLabel: route.destinationLabel,
+          heading,
+          maxDurationSeconds: Math.max(60, adjustedRemainingSeconds - 90),
+        });
+
+        if (!plan) return null;
+
+        const updated: RoutePlan = {
+          ...plan,
+          destinationLabel: route.destinationLabel,
+        };
+        onRouteUpdate(updated);
+        setRecalcError(null);
+        return updated;
+      } catch (error) {
+        showRoutingError(error);
+        return null;
+      }
+    },
+    [onRouteUpdate, route.destination, route.destinationLabel, route.mode, showRoutingError],
+  );
+
+  const { snapshot, retryLocation, acceptDetour, dismissDetour, wakeLockHeld } =
+    useNavigation({
+      route,
+      voiceEnabled,
+      autoRecalc: settings.autoRecalc,
+      offRouteMeters: settings.recalcThresholdMeters,
+      offRouteDurationMs: settings.recalcThresholdDurationMs,
+      zoomOnManeuver: settings.zoomOnManeuver,
+      keepScreenOn: settings.keepScreenOn,
+      onRecalculate: handleRecalculate,
+      onDetour: handleDetour,
+    });
 
   const routes = useMemo(() => [route], [route]);
 
@@ -248,7 +291,48 @@ export function NavigationScreen({
           <CrosshairIcon className="h-6 w-6" />
         </button>
 
-        {freeView ? (
+        {snapshot.detourOffer && !snapshot.recalculating ? (
+          <div className="absolute inset-x-3 bottom-3 z-20 rounded-2xl border border-ink-line bg-ink-900/95 p-3 shadow-xl">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-alert/15 text-alert">
+                <AlertIcon className="h-5 w-5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-bold text-white">
+                  {snapshot.traffic === "heavy"
+                    ? "Atasco en tu ruta"
+                    : "Tráfico lento en tu ruta"}
+                </p>
+                <p className="text-xs text-muted">
+                  Desviar por otra vía · ahorrar ~
+                  {Math.max(
+                    1,
+                    Math.round(snapshot.detourOffer.savingSeconds / 60),
+                  )}{" "}
+                  min
+                </p>
+              </div>
+            </div>
+            <div className="mt-3 flex gap-2">
+              <button
+                type="button"
+                onClick={acceptDetour}
+                className="flex min-h-[48px] flex-1 items-center justify-center rounded-xl bg-neon px-4 text-sm font-bold text-ink-950"
+              >
+                Desviar
+              </button>
+              <button
+                type="button"
+                onClick={dismissDetour}
+                className="flex min-h-[48px] items-center justify-center rounded-xl border border-ink-line bg-ink-850 px-4 text-sm font-semibold text-white"
+              >
+                Seguir así
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {freeView && !snapshot.detourOffer ? (
           <button
             type="button"
             onClick={handleRecenter}

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type {
+  DetourOffer,
   LatLng,
   NavigationSnapshot,
   RoutePaceSegment,
@@ -54,12 +55,20 @@ export interface UseNavigationOptions {
     position: LatLng,
     heading: number,
   ) => Promise<RoutePlan | null>;
+  /** Desvío proactivo: busca una alternativa que bata al ETA con tráfico. */
+  onDetour?: (
+    position: LatLng,
+    heading: number,
+    adjustedRemainingSeconds: number,
+  ) => Promise<RoutePlan | null>;
   onArrive?: () => void;
 }
 
 export interface UseNavigationResult {
   snapshot: NavigationSnapshot;
   retryLocation: () => void;
+  acceptDetour: () => void;
+  dismissDetour: () => void;
   wakeLockHeld: boolean;
   wakeLockSupported: boolean;
 }
@@ -163,6 +172,7 @@ function buildInitialSnapshot(route: RoutePlan, metrics: RouteMetrics): Navigati
     trafficRatio: null,
     traveledPoints: [],
     paceSegments: [],
+    detourOffer: null,
     offRoute: false,
     recalculating: false,
     weakGps: false,
@@ -184,6 +194,7 @@ export function useNavigation({
   zoomOnManeuver = true,
   keepScreenOn = true,
   onRecalculate,
+  onDetour,
   onArrive,
 }: UseNavigationOptions): UseNavigationResult {
   const metrics = useMemo(() => buildRouteMetrics(route.shape), [route.shape]);
@@ -212,6 +223,8 @@ export function useNavigation({
   zoomOnManeuverRef.current = zoomOnManeuver;
   const onRecalculateRef = useRef(onRecalculate);
   onRecalculateRef.current = onRecalculate;
+  const onDetourRef = useRef(onDetour);
+  onDetourRef.current = onDetour;
   const onArriveRef = useRef(onArrive);
   onArriveRef.current = onArrive;
 
@@ -231,11 +244,17 @@ export function useNavigation({
   const traveledRef = useRef<LatLng[]>([]);
   const paceBucketsRef = useRef<number[]>([]);
   const paceBucketMetersRef = useRef(100);
+  const heavySinceRef = useRef<number | null>(null);
+  const detourOfferRef = useRef<DetourOffer | null>(null);
+  const detourSuppressedUntilRef = useRef(0);
+  const adjustedRemainingRef = useRef(0);
 
   useEffect(() => {
     trafficRatioRef.current = null;
     slowSinceRef.current = null;
     trafficLevelRef.current = null;
+    heavySinceRef.current = null;
+    detourOfferRef.current = null;
     paceBucketsRef.current = [];
     paceBucketMetersRef.current = Math.max(
       40,
@@ -282,10 +301,14 @@ export function useNavigation({
     setRetryNonce((value) => value + 1);
   }, [cancelQueuedSpeech]);
 
-  const runRecalculation = useCallback(
-    async (position: LatLng, heading: number) => {
-      const recalculate = onRecalculateRef.current;
-      if (!recalculate || recalcInFlightRef.current) return;
+  const runRouteChange = useCallback(
+    async (
+      task: () => Promise<RoutePlan | null>,
+      startMessage: string,
+      failMessage: string,
+      markOffRoute: boolean,
+    ) => {
+      if (recalcInFlightRef.current) return;
 
       recalcInFlightRef.current = true;
       lastRecalcAtRef.current = Date.now();
@@ -293,21 +316,21 @@ export function useNavigation({
       setSnapshot((previous) => ({
         ...previous,
         recalculating: true,
-        offRoute: true,
+        offRoute: markOffRoute ? true : previous.offRoute,
+        detourOffer: null,
       }));
-      announce("Recalculando ruta.");
+      detourOfferRef.current = null;
+      announce(startMessage);
 
       try {
-        const updated = await recalculate(position, heading);
+        const updated = await task();
         if (updated) {
           announce("Ruta recalculada.");
         } else {
-          announce(
-            "No se pudo recalcular la ruta. Sigue por la ruta marcada.",
-          );
+          announce(failMessage);
         }
       } catch {
-        announce("No se pudo recalcular la ruta. Sigue por la ruta marcada.");
+        announce(failMessage);
       } finally {
         recalcInFlightRef.current = false;
         setSnapshot((previous) => ({
@@ -318,6 +341,44 @@ export function useNavigation({
     },
     [announce],
   );
+
+  const runRecalculation = useCallback(
+    async (position: LatLng, heading: number) => {
+      const recalculate = onRecalculateRef.current;
+      if (!recalculate) return;
+      await runRouteChange(
+        () => recalculate(position, heading),
+        "Recalculando ruta.",
+        "No se pudo recalcular la ruta. Sigue por la ruta marcada.",
+        true,
+      );
+    },
+    [runRouteChange],
+  );
+
+  const dismissDetour = useCallback(() => {
+    detourOfferRef.current = null;
+    detourSuppressedUntilRef.current = Date.now() + 300_000;
+    setSnapshot((previous) =>
+      previous.detourOffer ? { ...previous, detourOffer: null } : previous,
+    );
+  }, []);
+
+  const acceptDetour = useCallback(() => {
+    const offer = detourOfferRef.current;
+    const detour = onDetourRef.current;
+    const lastFix = lastFixRef.current;
+    if (!offer || !detour || !lastFix || recalcInFlightRef.current) return;
+
+    detourSuppressedUntilRef.current = Date.now() + 180_000;
+    const adjustedRemaining = adjustedRemainingRef.current;
+    void runRouteChange(
+      () => detour(lastFix.position, headingRef.current, adjustedRemaining),
+      "Buscando un desvío.",
+      "No se encontró un desvío que ahorre tiempo. Sigue por la ruta marcada.",
+      false,
+    );
+  }, [runRouteChange]);
 
   const handlePosition = useCallback(
     (geoPosition: GeolocationPosition) => {
@@ -479,11 +540,51 @@ export function useNavigation({
           }
           trafficLevelRef.current = trafficLevel;
         }
+        if (trafficLevel === "heavy") {
+          if (heavySinceRef.current == null) heavySinceRef.current = now;
+        } else {
+          heavySinceRef.current = null;
+        }
       }
       const trafficFactor =
         trafficLevel === "heavy" ? 1.6 : trafficLevel === "slow" ? 1.3 : 1;
       const adjustedRemainingDuration = remainingDuration * trafficFactor;
       const adjustedEta = now + adjustedRemainingDuration * 1000;
+      adjustedRemainingRef.current = adjustedRemainingDuration;
+
+      // Desvío proactivo: con atasco sostenido (heavy 15 s o slow 30 s) y un
+      // ahorro estimado >= 2 min frente al ETA con tráfico, se ofrece
+      // recalcular por una vía alternativa. Al descartar se suprime 5 min;
+      // tras un intento, 3 min. Desaparece si el tráfico se libera.
+      let detourOffer = detourOfferRef.current;
+      const sustainedHeavy =
+        trafficLevel === "heavy" &&
+        heavySinceRef.current != null &&
+        now - heavySinceRef.current >= 15_000;
+      const sustainedSlow =
+        trafficLevel === "slow" &&
+        slowSinceRef.current != null &&
+        now - slowSinceRef.current >= 30_000;
+      const savingSeconds = adjustedRemainingDuration - remainingDuration;
+      if (
+        (sustainedHeavy || sustainedSlow) &&
+        savingSeconds >= 120 &&
+        now >= detourSuppressedUntilRef.current &&
+        !recalcInFlightRef.current &&
+        !offRouteNow &&
+        onDetourRef.current
+      ) {
+        if (!detourOffer) {
+          detourOffer = { savingSeconds: Math.round(savingSeconds) };
+          detourOfferRef.current = detourOffer;
+          announce(
+            "Tienes un desvío disponible para ahorrar tiempo. Pulsa Desviar si quieres tomarlo.",
+          );
+        }
+      } else if (trafficLevel === "free" || trafficLevel === null) {
+        detourOffer = null;
+        detourOfferRef.current = null;
+      }
 
       const shouldRecalculate =
         autoRecalcRef.current &&
@@ -532,6 +633,7 @@ export function useNavigation({
             paceBucketsRef.current,
             paceBucketMetersRef.current,
           ),
+          detourOffer: null,
           offRoute: false,
           recalculating: false,
           weakGps: (fix.accuracy ?? 0) > 60,
@@ -645,6 +747,7 @@ export function useNavigation({
           paceBucketsRef.current,
           paceBucketMetersRef.current,
         ),
+        detourOffer,
         offRoute: offRouteNow,
         recalculating: recalcInFlightRef.current,
         weakGps: (fix.accuracy ?? 0) > 60,
@@ -705,6 +808,7 @@ export function useNavigation({
       remainingDuration,
       eta: Date.now() + remainingDuration * 1000,
       paceSegments: [],
+      detourOffer: null,
       offRoute: false,
       recalculating: false,
     }));
@@ -792,6 +896,8 @@ export function useNavigation({
   return {
     snapshot,
     retryLocation,
+    acceptDetour,
+    dismissDetour,
     wakeLockHeld: wakeLock.held,
     wakeLockSupported: wakeLock.supported,
   };

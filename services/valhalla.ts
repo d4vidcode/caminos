@@ -31,6 +31,8 @@ export interface FetchRoutesOptions {
   alternates?: number;
   heading?: number;
   signal?: AbortSignal;
+  /** Punto de paso intermedio (break) para forzar un corredor distinto. */
+  viaPoint?: LatLng;
 }
 
 function buildRouteRequest(
@@ -156,6 +158,7 @@ export async function fetchRoutes({
   alternates = 2,
   heading,
   signal,
+  viaPoint,
 }: FetchRoutesOptions): Promise<RoutePlan[]> {
   const endpoint =
     process.env.NEXT_PUBLIC_VALHALLA_URL?.trim() || DEFAULT_VALHALLA_URL;
@@ -174,6 +177,9 @@ export async function fetchRoutes({
   const request = buildRouteRequest(
     [
       originLocation,
+      ...(viaPoint
+        ? [{ lat: viaPoint.lat, lon: viaPoint.lng, type: "break" as const }]
+        : []),
       { lat: destination.lat, lon: destination.lng, type: "break" },
     ],
     mode,
@@ -242,7 +248,7 @@ export async function fetchRoutes({
   // En rutas urbanas cortas/medias Valhalla suele no devolver alternativas.
   // Si faltan candidatas, se piden dos rutas forzadas por un punto intermedio
   // desplazado a cada lado de la recta A-B (en paralelo; si fallan, se ignoran).
-  if (alternates > 0 && candidates.length < 3 && !signal?.aborted) {
+  if (alternates > 0 && candidates.length < 3 && !signal?.aborted && !viaPoint) {
     const midLat = (origin.lat + destination.lat) / 2;
     const dx =
       (destination.lng - origin.lng) *
@@ -326,6 +332,55 @@ export async function fetchRoutes({
     }));
 
   return plans;
+}
+
+export interface FetchDetourOptions {
+  origin: LatLng;
+  destination: LatLng;
+  mode: TravelMode;
+  destinationLabel?: string;
+  heading?: number;
+  /** Duración máxima aceptable: la alternativa debe batir al ETA con tráfico. */
+  maxDurationSeconds: number;
+}
+
+/**
+ * Desvío proactivo por atasco: prueba (en secuencia, no en paralelo) una ruta
+ * forzada por un punto lateral a cada lado de la recta posición→destino y
+ * devuelve la primera que ahorra tiempo, o la mejor si ambas lo hacen.
+ */
+export async function fetchDetourRoute({
+  origin,
+  destination,
+  mode,
+  destinationLabel,
+  heading,
+  maxDurationSeconds,
+}: FetchDetourOptions): Promise<RoutePlan | null> {
+  let best: RoutePlan | null = null;
+
+  for (const sign of [1, -1] as const) {
+    try {
+      const via = offsetViaPoint(origin, destination, sign);
+      const plans = await fetchRoutes({
+        origin,
+        destination,
+        mode,
+        destinationLabel,
+        alternates: 0,
+        heading,
+        viaPoint: via,
+      });
+      const plan = plans[0];
+      if (!plan) continue;
+      if (plan.durationSeconds <= maxDurationSeconds) return plan;
+      if (!best || plan.durationSeconds < best.durationSeconds) best = plan;
+    } catch {
+      // Sin ruta por este lado: se prueba el otro.
+    }
+  }
+
+  return best && best.durationSeconds <= maxDurationSeconds ? best : null;
 }
 
 export function routingErrorMessage(error: unknown): string {
