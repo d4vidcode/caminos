@@ -102,11 +102,6 @@ a:focus-visible,
   left: max(12px, env(safe-area-inset-left));
 }
 
-.caminos-fab-top-left-2 {
-  top: calc(max(12px, env(safe-area-inset-top)) + 44px);
-  left: max(12px, env(safe-area-inset-left));
-}
-
 .caminos-fab-top-right {
   top: max(12px, env(safe-area-inset-top));
   right: max(12px, env(safe-area-inset-right));
