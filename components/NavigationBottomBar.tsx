@@ -54,7 +54,7 @@ export function NavigationBottomBar({
           </div>
         </div>
 
-        <div className="flex w-[64px] shrink-0 flex-col items-center justify-center rounded-2xl border border-ink-line bg-ink-850 px-1 py-1 landscape:w-[58px]">
+        <div className="caminos-speedo flex w-[64px] shrink-0 flex-col items-center justify-center rounded-2xl border border-ink-line bg-ink-850 px-1 py-1 landscape:w-[58px]">
           <span className="text-[20px] font-black leading-none tabular-nums text-white landscape:text-[17px]">
             {Math.round(snapshot.speed * 3.6)}
           </span>
@@ -85,7 +85,7 @@ export function NavigationBottomBar({
 
       <SlideToConfirm
         tone="alert"
-        label="Desliza para cancelar ruta"
+        label="Desliza para cancelar"
         confirmingLabel="Cancelando"
         doneLabel="Ruta cancelada"
         onConfirm={onCancel}

@@ -44,7 +44,7 @@ export function TransportPicker({ mode, onChange }: TransportPickerProps) {
             aria-label={`${label}: ${detail}`}
             title={detail}
             onClick={() => onChange(id)}
-            className={`flex h-11 items-center justify-center gap-1.5 rounded-xl border px-2 py-1.5 transition-colors active:scale-[0.98] cursor-pointer ${
+            className={`flex h-12 items-center justify-center gap-1.5 rounded-xl border px-2 py-1.5 transition-colors active:scale-[0.98] cursor-pointer ${
               selected
                 ? "border-neon bg-neon text-ink-950 shadow-neon"
                 : "border-ink-line bg-ink-850 text-white hover:border-white/25"

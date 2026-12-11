@@ -186,7 +186,7 @@ export function NavigationScreen({
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute right-3 top-3 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-ink-950/85"
+          className="caminos-safe-right pointer-events-none absolute top-3 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-ink-950/85"
         >
           <div
             className="relative h-8 w-8"
@@ -209,7 +209,7 @@ export function NavigationScreen({
               ? "Volver a centrar el mapa en tu posición"
               : "Centrar mapa en tu posición"
           }
-          className={`absolute right-3 top-16 z-20 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border shadow-lg transition-colors ${
+          className={`caminos-safe-right absolute top-16 z-20 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border shadow-lg transition-colors ${
             freeView
               ? "border-neon bg-neon text-ink-950"
               : "border-white/15 bg-ink-950/85 text-white"
@@ -237,18 +237,18 @@ export function NavigationScreen({
             variant="ghost"
             size="sm"
             aria-label="Abrir configuración"
-            className="absolute left-3 top-14 z-20 h-11 w-11 shrink-0 rounded-full border border-white/15 bg-ink-950/85 text-white"
+            className="caminos-safe-left absolute top-12 z-20 h-12 w-12 shrink-0 rounded-full border border-white/15 bg-ink-950/85 text-white shadow-lg"
           >
             <GearIcon className="h-5 w-5" />
           </Button>
         ) : null}
 
         {!showSettings ? (
-          <GtaStyleButton className="absolute left-3 top-[108px] z-20" />
+          <GtaStyleButton className="caminos-safe-left absolute top-[104px] z-20" />
         ) : null}
 
         {wakeLockHeld ? (
-          <div className="pointer-events-none absolute left-3 top-3 z-20 flex items-center gap-1.5 rounded-full border border-white/10 bg-ink-950/85 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-neon">
+          <div           className="caminos-safe-left pointer-events-none absolute top-3 z-20 flex items-center gap-1.5 rounded-full border border-white/10 bg-ink-950/85 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-neon">
             <span className="h-1.5 w-1.5 rounded-full bg-neon" />
             Pantalla activa
           </div>
@@ -280,7 +280,7 @@ export function NavigationScreen({
           </div>
         ) : null}
 
-        <div className="pointer-events-none absolute bottom-3 right-3 z-20 rounded bg-ink-950/75 px-2 py-1 text-[8px] font-medium text-white/50">
+        <div className="caminos-safe-right pointer-events-none absolute bottom-3 z-20 rounded bg-ink-950/75 px-2 py-1 text-[8px] font-medium text-white/50">
           {style.attribution}
         </div>
       </section>

@@ -81,6 +81,44 @@ button {
   touch-action: manipulation;
 }
 
+button:focus-visible,
+a:focus-visible,
+[role="radio"]:focus-visible {
+  outline: 2px solid #3ecf8e;
+  outline-offset: 2px;
+}
+
+/* Controles flotantes sobre el mapa: respetan muescas/islas (safe-area). */
+.caminos-safe-left {
+  left: max(12px, env(safe-area-inset-left));
+}
+
+.caminos-safe-right {
+  right: max(12px, env(safe-area-inset-right));
+}
+
+.caminos-fab-top-left {
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+}
+
+.caminos-fab-top-left-2 {
+  top: calc(max(12px, env(safe-area-inset-top)) + 44px);
+  left: max(12px, env(safe-area-inset-left));
+}
+
+.caminos-fab-top-right {
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+}
+
+/* En landscape estrecho el velocímetro roba sitio a la ETA y al deslizar. */
+@media (orientation: landscape) and (max-width: 740px) {
+  .caminos-speedo {
+    display: none;
+  }
+}
+
 ::selection {
   background: rgba(62, 207, 142, 0.28);
   color: #ffffff;

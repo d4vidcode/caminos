@@ -98,7 +98,7 @@ export function SettingsScreen({
           : "fixed inset-0 z-50 flex flex-col bg-ink-900 text-white"
       }
     >
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-ink-line bg-ink-900/95 px-4 py-3 sticky top-0 z-10">
+      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-ink-line bg-ink-900/95 px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))] sticky top-0 z-10">
         <h1 id="settings-title" className="text-xl font-black tracking-tight text-white">
           Configuración
         </h1>
@@ -118,7 +118,7 @@ export function SettingsScreen({
               key={id}
               type="button"
               onClick={() => setActiveTab(id)}
-              className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
+              className={`flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition-colors ${
                 activeTab === id
                   ? "bg-neon/15 text-neon border border-neon/30"
                   : "text-muted hover:text-white hover:bg-white/[0.04]"
@@ -130,7 +130,7 @@ export function SettingsScreen({
           ))}
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4">
+        <div className="flex-1 overflow-y-auto p-4 [&>div]:mx-auto [&>div]:w-full [&>div]:max-w-3xl">
           {activeTab === "map" ? (
             <div className="space-y-6 animate-fade-up">
                 <section className="space-y-3">
@@ -140,7 +140,7 @@ export function SettingsScreen({
                   </p>
                 </section>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-3 min-[620px]:grid-cols-3 min-[960px]:grid-cols-4">
                   {styleOptions.map((style) => (
                     <button
                       key={style.id}
@@ -300,7 +300,7 @@ export function SettingsScreen({
                         onChange={(e) =>
                           setVoice({ language: e.target.value as "es-ES" | "es-MX" | "es-419" })
                         }
-                        className="rounded-xl border border-ink-line bg-ink-850 px-3 py-2 text-sm font-medium text-white focus:border-neon focus:outline-none"
+                        className="min-h-[44px] rounded-xl border border-ink-line bg-ink-850 px-3 py-2 text-sm font-medium text-white focus:border-neon focus:outline-none"
                       >
                         <option value="es-ES">Español (España)</option>
                         <option value="es-MX">Español (México)</option>
@@ -355,8 +355,8 @@ export function SettingsScreen({
                   </label>
 
                   <div className="space-y-2 border-t border-ink-line/50 pt-4">
-                    <label className="flex items-center justify-between">
-                      <div>
+                    <label className="flex items-center justify-between gap-3">
+                      <div className="min-w-0 flex-1 pr-1">
                         <p className="font-medium text-white">Umbral de desvío</p>
                         <p className="text-sm text-muted">
                           Distancia fuera de ruta antes de recalcular
@@ -369,7 +369,7 @@ export function SettingsScreen({
                         step="5"
                         value={settings.recalcThresholdMeters}
                         onChange={(e) => handleRecalcDistanceChange(Number(e.target.value))}
-                        className="w-48 h-2 appearance-none bg-ink-line rounded-full accent-neon"
+                        className="w-32 shrink-0 min-[420px]:w-48 h-2 appearance-none bg-ink-line rounded-full accent-neon"
                         aria-label="Umbral de desvío"
                         disabled={!settings.autoRecalc}
                       />
@@ -382,8 +382,8 @@ export function SettingsScreen({
                   </div>
 
                   <div className="space-y-2">
-                    <label className="flex items-center justify-between">
-                      <div>
+                    <label className="flex items-center justify-between gap-3">
+                      <div className="min-w-0 flex-1 pr-1">
                         <p className="font-medium text-white">Tiempo mínimo fuera de ruta</p>
                         <p className="text-sm text-muted">
                           Segundos continuos antes de recalcular
@@ -396,7 +396,7 @@ export function SettingsScreen({
                         step="500"
                         value={settings.recalcThresholdDurationMs}
                         onChange={(e) => handleRecalcDurationChange(Number(e.target.value))}
-                        className="w-48 h-2 appearance-none bg-ink-line rounded-full accent-neon"
+                        className="w-32 shrink-0 min-[420px]:w-48 h-2 appearance-none bg-ink-line rounded-full accent-neon"
                         aria-label="Tiempo mínimo fuera de ruta en milisegundos"
                         disabled={!settings.autoRecalc}
                       />
@@ -509,7 +509,7 @@ export function SettingsScreen({
                         onChange={(e) =>
                           setUnits(e.target.value as "metric" | "imperial")
                         }
-                        className="rounded-xl border border-ink-line bg-ink-850 px-3 py-2 text-sm font-medium text-white focus:border-neon focus:outline-none"
+                        className="min-h-[44px] rounded-xl border border-ink-line bg-ink-850 px-3 py-2 text-sm font-medium text-white focus:border-neon focus:outline-none"
                       >
                         <option value="metric">Métrico (km, m)</option>
                         <option value="imperial">Imperial (mi, ft)</option>

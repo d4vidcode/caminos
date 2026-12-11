@@ -65,7 +65,7 @@ export function NavigationBanner({
   return (
     <section
       aria-label="Próxima maniobra"
-      className="relative flex h-[35dvh] min-h-[214px] max-h-[360px] shrink-0 flex-col overflow-hidden border-b border-neon/20 bg-linear-to-b from-[#071018] to-[#03060a] px-3.5 pb-2.5 pt-[max(9px,env(safe-area-inset-top))] landscape:h-full landscape:max-h-none landscape:min-h-0 landscape:w-[min(350px,42%)] landscape:shrink-0 landscape:border-b-0 landscape:border-r landscape:pl-[max(14px,env(safe-area-inset-left))]"
+      className="relative flex h-[32dvh] min-h-[205px] max-h-[360px] shrink-0 flex-col overflow-hidden border-b border-neon/20 bg-linear-to-b from-[#071018] to-[#03060a] px-3.5 pb-2.5 pt-[max(9px,env(safe-area-inset-top))] landscape:h-full landscape:max-h-none landscape:min-h-0 landscape:w-[min(350px,42%)] landscape:shrink-0 landscape:border-b-0 landscape:border-r landscape:pl-[max(14px,env(safe-area-inset-left))]"
     >
       <div className="flex items-center justify-between gap-2 text-[9px] font-bold uppercase tracking-[0.16em]">
         <span className="flex min-w-0 items-center gap-1.5 text-muted">
@@ -107,10 +107,10 @@ export function NavigationBanner({
             kind={step.kind}
             roundaboutExit={step.roundaboutExit}
             size={128}
-            className="h-[clamp(76px,20vw,126px)] w-[clamp(76px,20vw,126px)] shrink-0 landscape:h-20 landscape:w-20"
+            className="h-[clamp(76px,20vw,126px)] w-[clamp(76px,20vw,126px)] shrink-0 landscape:h-[clamp(3.5rem,16dvh,5rem)] landscape:w-[clamp(3.5rem,16dvh,5rem)]"
           />
         ) : (
-          <div className="flex h-[clamp(76px,20vw,126px)] w-[clamp(76px,20vw,126px)] shrink-0 items-center justify-center rounded-full border border-white/10 landscape:h-20 landscape:w-20">
+          <div className="flex h-[clamp(76px,20vw,126px)] w-[clamp(76px,20vw,126px)] shrink-0 items-center justify-center rounded-full border border-white/10 landscape:h-[clamp(3.5rem,16dvh,5rem)] landscape:w-[clamp(3.5rem,16dvh,5rem)]">
             <span className="h-10 w-10 animate-spin rounded-full border-2 border-neon border-t-transparent" />
           </div>
         )}

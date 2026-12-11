@@ -225,7 +225,7 @@ export function SearchBox({
             disabled={myLocationDisabled}
             aria-label={`Usar mi ubicación actual como ${label.toLowerCase()}`}
             title="Usar mi ubicación actual"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-neon transition-colors hover:bg-neon/10 active:scale-95 disabled:opacity-40"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-neon transition-colors hover:bg-neon/10 active:scale-95 disabled:opacity-40"
           >
             <CrosshairIcon className="h-5 w-5" />
           </button>
@@ -236,7 +236,7 @@ export function SearchBox({
             type="button"
             onClick={onPickOnMap}
             aria-label={`Seleccionar ${label.toLowerCase()} en el mapa`}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-neon transition-colors hover:bg-neon/10 active:scale-95"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-neon transition-colors hover:bg-neon/10 active:scale-95"
           >
             <PinIcon className="h-5 w-5" />
           </button>
@@ -247,7 +247,7 @@ export function SearchBox({
             type="button"
             onClick={clear}
             aria-label={`Borrar ${label.toLowerCase()}`}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-white/10 hover:text-white"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-white/10 hover:text-white"
           >
             <CloseIcon className="h-4 w-4" />
           </button>
@@ -282,7 +282,7 @@ export function SearchBox({
                         type="button"
                         onMouseDown={(event) => event.preventDefault()}
                         onClick={() => selectPlace(place)}
-                        className={`flex w-full items-start gap-3 px-4 py-3 text-left transition-colors ${
+                        className={`flex min-h-[56px] w-full items-center gap-3 px-4 py-3 text-left transition-colors ${
                           index === activeIndex ? "bg-white/[0.07]" : "hover:bg-white/[0.05]"
                         }`}
                       >

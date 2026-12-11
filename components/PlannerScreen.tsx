@@ -107,6 +107,7 @@ export function PlannerScreen({
     onDestinationSelect(origin);
   };
   const [showSettings, setShowSettings] = useState(false);
+  const [sheetExpanded, setSheetExpanded] = useState(false);
   const [showMapConfirm, setShowMapConfirm] = useState(false);
   const [pendingSelection, setPendingSelection] = useState<"origin" | "destination" | null>(null);
   const [mapSelection, setMapSelection] = useState<LatLng | null>(null);
@@ -199,7 +200,7 @@ export function PlannerScreen({
           onRouteSelect={pendingSelection ? undefined : onSelectRoute}
         />
 
-        <div className="pointer-events-none absolute left-3 top-3 z-10 flex items-center gap-2 rounded-full border border-white/15 bg-ink-950/85 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-white">
+        <div className="caminos-fab-top-left pointer-events-none absolute z-10 flex items-center gap-2 rounded-full border border-white/15 bg-ink-950/85 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-white">
           <Chip
             variant="soft"
             size="sm"
@@ -234,7 +235,7 @@ export function PlannerScreen({
         ) : null}
 
         {!showSettings && !pendingSelection ? (
-          <GtaStyleButton className="absolute left-3 top-14 z-20" />
+          <GtaStyleButton className="caminos-fab-top-left-2 absolute z-20" />
         ) : null}
 
         <Button
@@ -244,7 +245,7 @@ export function PlannerScreen({
           aria-label="Usar mi ubicación actual"
           variant="ghost"
           size="sm"
-          className="absolute bottom-[43px] right-3 z-20 h-12 w-12 shrink-0 rounded-full border border-white/15 bg-ink-950/85 text-white"
+          className="caminos-safe-right absolute bottom-[43px] z-20 h-12 w-12 shrink-0 rounded-full border border-white/15 bg-ink-950/85 text-white shadow-lg"
         >
           {gpsStatus === "locating" ? (
             <Spinner className="h-5 w-5" color="success" size="sm" />
@@ -260,7 +261,7 @@ export function PlannerScreen({
             variant="ghost"
             size="sm"
             aria-label="Abrir configuración"
-            className="absolute right-3 top-3 z-20 h-11 w-11 shrink-0 rounded-full border border-white/15 bg-ink-950/85 text-white"
+            className="caminos-fab-top-right absolute z-20 h-12 w-12 shrink-0 rounded-full border border-white/15 bg-ink-950/85 text-white shadow-lg"
           >
             <GearIcon className="h-5 w-5" />
           </Button>
@@ -269,13 +270,13 @@ export function PlannerScreen({
         <Chip
           variant="soft"
           size="sm"
-          className="pointer-events-none absolute bottom-12 left-3 z-10 bg-ink-950/70 px-2 py-0.5 text-[9px] leading-tight text-white/55"
+          className="caminos-safe-left pointer-events-none absolute bottom-12 z-10 bg-ink-950/70 px-2 py-0.5 text-[9px] leading-tight text-white/55"
         >
           {style.attribution}
         </Chip>
       </section>
 
-      <section className="relative z-10 -mt-5 flex max-h-[62dvh] shrink-0 flex-col overflow-hidden rounded-t-[28px] border-t border-ink-line bg-ink-900 shadow-panel max-lg:landscape:mt-0 max-lg:landscape:h-full max-lg:landscape:max-h-full max-lg:landscape:w-[min(400px,46%)] max-lg:landscape:rounded-tr-none max-lg:landscape:rounded-bl-[28px] max-lg:landscape:border-l max-lg:landscape:border-t-0 lg:m-0 lg:h-full lg:max-h-full lg:rounded-none lg:border-l lg:border-t-0">
+      <section className={`relative z-10 -mt-5 flex shrink-0 flex-col transition-[max-height] duration-300 ease-out ${sheetExpanded ? "max-h-[88dvh]" : "max-h-[62dvh]"} overflow-hidden rounded-t-[28px] border-t border-ink-line bg-ink-900 shadow-panel max-lg:landscape:mt-0 max-lg:landscape:h-full max-lg:landscape:max-h-full max-lg:landscape:w-[min(400px,46%)] max-lg:landscape:rounded-tr-none max-lg:landscape:rounded-bl-[28px] max-lg:landscape:border-l max-lg:landscape:border-t-0 lg:m-0 lg:h-full lg:max-h-full lg:rounded-none lg:border-l lg:border-t-0`}>
         {showSettings ? (
           <div className="flex min-h-0 flex-1 flex-col">
             <SettingsScreen
@@ -288,7 +289,19 @@ export function PlannerScreen({
           </div>
         ) : (
           <>
-            <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-5 pb-4 lg:px-7 lg:pt-7 lg:pb-6">
+            <button
+              type="button"
+              onClick={() => setSheetExpanded((value) => !value)}
+              aria-expanded={sheetExpanded}
+              aria-label={sheetExpanded ? "Contraer panel" : "Expandir panel"}
+              className="flex h-9 shrink-0 touch-manipulation items-center justify-center landscape:hidden lg:hidden"
+            >
+              <span
+                aria-hidden="true"
+                className={`h-1.5 w-10 rounded-full bg-white/25 transition-transform duration-300 ${sheetExpanded ? "scale-x-75" : ""}`}
+              />
+            </button>
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-1 pb-4 max-lg:landscape:pt-5 lg:px-7 lg:pt-3 lg:pb-6">
         {resume ? (
           <Card
             className="mt-4 border-neon/35 bg-neon/[0.06] shadow-neon/10"
@@ -378,7 +391,7 @@ export function PlannerScreen({
               ) : null}
             </div>
 
-            <div className="relative z-20 -mt-[11px] flex h-0 justify-end pr-1">
+            <div className="relative z-20 -mt-[14px] flex h-0 justify-end pr-1">
               <Button
                 type="button"
                 variant="ghost"
@@ -386,7 +399,7 @@ export function PlannerScreen({
                 onPress={handleSwap}
                 isDisabled={!origin && !destination}
                 aria-label="Intercambiar origen y destino"
-                className="h-9 w-9 shrink-0 rounded-full border border-ink-line bg-ink-800 text-neon"
+                className="h-11 w-11 shrink-0 rounded-full border border-ink-line bg-ink-800 text-neon"
               >
                 <SwapIcon className="h-[18px] w-[18px]" />
               </Button>
@@ -506,7 +519,7 @@ export function PlannerScreen({
                 variant="ghost"
                 size="sm"
                 aria-label="Cerrar aviso"
-                className="shrink-0 text-xs font-bold"
+                className="shrink-0 min-h-[44px] px-3 text-xs font-bold"
               >
                 Cerrar
               </Button>
@@ -558,7 +571,7 @@ export function PlannerScreen({
 
       {showMapConfirm && mapSelection && pendingSelection ? (
         <div className="fixed inset-0 z-40 pointer-events-none">
-          <div className="absolute left-4 right-4 top-20 md:left-1/2 md:top-24 md:-translate-x-1/2 md:w-[90%] md:max-w-md pointer-events-auto">
+          <div className="absolute left-4 right-4 top-20 md:left-1/2 md:top-24 md:-translate-x-1/2 md:w-[90%] md:max-w-md pointer-events-auto max-h-[calc(100dvh-6rem)] overflow-y-auto">
             <Card className="border-neon/40 bg-ink-950/95 shadow-panel">
               <div className="p-4">
                 <div className="flex items-center justify-between gap-2 mb-3">
@@ -571,7 +584,7 @@ export function PlannerScreen({
                     variant="ghost"
                     size="sm"
                     aria-label="Cancelar"
-                    className="h-8 w-8 rounded-lg text-muted hover:text-white hover:bg-white/10"
+                    className="h-11 w-11 shrink-0 rounded-lg text-muted hover:text-white hover:bg-white/10"
                   >
                     <XIcon className="h-5 w-5" />
                   </Button>

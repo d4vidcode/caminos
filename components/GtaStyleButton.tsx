@@ -14,7 +14,7 @@ export function GtaStyleButton({ className = "" }: { className?: string }) {
       onClick={() => setMapStyle(active ? "esri-dark" : "gta6-leonida")}
       aria-pressed={active}
       aria-label={active ? "Desactivar estilo GTA 6" : "Activar estilo GTA 6"}
-      className={`flex h-11 items-center gap-1.5 rounded-full border px-3.5 text-[12px] font-bold shadow-lg transition-colors ${
+      className={`flex h-12 items-center gap-1.5 rounded-full border px-3.5 text-[12px] font-bold shadow-lg transition-colors ${
         active
           ? "border-[#ff69b4] bg-[#1a1a2e]/90 text-[#ffb6c1]"
           : "border-white/15 bg-ink-950/85 text-white"

@@ -34,7 +34,7 @@ export function RouteCards({
       <div
         role="radiogroup"
         aria-label="Elige tu ruta"
-        className={`grid gap-2 ${
+        className={`grid gap-1.5 min-[400px]:gap-2 ${
           plans.length === 1
             ? "grid-cols-1"
             : plans.length === 2
@@ -85,7 +85,7 @@ export function RouteCards({
                   />
                 </svg>
               </span>
-              <span className="whitespace-nowrap text-[16px] font-black leading-none tracking-tight text-white">
+              <span className="whitespace-nowrap text-[15px] font-black leading-none tracking-tight text-white min-[400px]:text-[16px]">
                 {formatDurationCompact(plan.durationSeconds)}
               </span>
               <span className="truncate text-[11px] font-bold leading-none text-muted">
