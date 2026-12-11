@@ -123,6 +123,11 @@ input[type="search"]::-webkit-search-cancel-button {
   will-change: auto;
 }
 
+/* Vice City: cartel tropical (turquesa/neón) sobre las teselas de Esri Streets. */
+html[data-map-style="vice-city"] .leaflet-tile-pane {
+  filter: saturate(1.55) hue-rotate(-10deg) brightness(1.06) contrast(1.06);
+}
+
 .caminos-div-icon {
   background: transparent;
   border: 0;

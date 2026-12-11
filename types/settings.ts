@@ -4,6 +4,7 @@ export type MapStyleId =
   | "esri-imagery"
   | "esri-topo"
   | "esri-street"
+  | "vice-city"
   | "osm-standard"
   | "opentopo"
   | "cyclosm"
@@ -121,6 +122,16 @@ export const MAP_STYLES: MapStyle[] = [
     maxNativeZoom: 19,
     maxZoom: 19,
     previewColor: "#eee9df",
+  },
+  {
+    id: "vice-city",
+    name: "Vice City",
+    description: "Cartel de Miami: turquesa y colores intensos sobre Esri Streets (filtro CSS).",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    attribution: ESRI_ATTRIBUTION,
+    maxNativeZoom: 19,
+    maxZoom: 19,
+    previewColor: "#37c8c0",
   },
   {
     id: "osm-standard",
