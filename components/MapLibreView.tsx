@@ -6,6 +6,7 @@ import {
   LngLatBounds,
   Map as MapLibreMap,
   Marker,
+  setWorkerUrl,
   type GeoJSONSource,
   type LayerSpecification,
   type MapMouseEvent,
@@ -15,6 +16,14 @@ import { useEffect, useRef, useState } from "react";
 import type { MapViewProps } from "@/types/map";
 import type { LatLng, RoutePlan, TravelMode } from "@/types/navigation";
 import MapViewInner from "./MapViewInner";
+
+// Turbopack no incrusta el worker de MapLibre: se sirve como asset estático.
+setWorkerUrl(
+  new URL(
+    "../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs",
+    import.meta.url,
+  ).toString(),
+);
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 const DEFAULT_CENTER: LatLng = { lat: 40.4168, lng: -3.7038 };
@@ -337,6 +346,20 @@ export default function MapLibreView(props: MapViewProps) {
     };
     map.on("dragstart", dragHandler);
 
+    const errorHandler = (event: { error?: { message?: string } }) => {
+      const message = String(event.error?.message ?? "");
+      if (/worker/i.test(message)) {
+        try {
+          map.remove();
+        } catch {
+          // El mapa ya estaba destruido.
+        }
+        mapRef.current = null;
+        setFailed(true);
+      }
+    };
+    map.on("error", errorHandler);
+
     const observer = new ResizeObserver(() => map.resize());
     observer.observe(container);
 
@@ -345,6 +368,7 @@ export default function MapLibreView(props: MapViewProps) {
       map.off("style.load", onStyleLoad);
       map.off("click", clickHandler);
       map.off("dragstart", dragHandler);
+      map.off("error", errorHandler);
       for (const marker of Object.values(markersRef.current)) {
         marker?.remove();
       }
@@ -354,7 +378,11 @@ export default function MapLibreView(props: MapViewProps) {
         destination: null,
         selection: null,
       };
-      map.remove();
+      try {
+        map.remove();
+      } catch {
+        // El mapa ya estaba destruido (p. ej. fallo del worker).
+      }
       mapRef.current = null;
     };
   }, []);
