@@ -5,6 +5,7 @@ export type MapStyleId =
   | "esri-topo"
   | "esri-street"
   | "vice-city"
+  | "tresd"
   | "osm-standard"
   | "opentopo"
   | "cyclosm"
@@ -132,6 +133,18 @@ export const MAP_STYLES: MapStyle[] = [
     maxNativeZoom: 19,
     maxZoom: 19,
     previewColor: "#37c8c0",
+  },
+  {
+    id: "tresd",
+    name: "3D edificios",
+    description: "Edificios en 3D con MapLibre/OpenFreeMap (WebGL). Sin WebGL usa Esri Streets.",
+    // La vista 3D (MapLibreView) ignora esta URL y carga teselas vectoriales de
+    // OpenFreeMap; la URL ráster solo se usa si el dispositivo no tiene WebGL.
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    attribution: ESRI_ATTRIBUTION,
+    maxNativeZoom: 19,
+    maxZoom: 19,
+    previewColor: "#7dd3fc",
   },
   {
     id: "osm-standard",
