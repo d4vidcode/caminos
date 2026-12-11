@@ -218,12 +218,6 @@ function PlanningCamera({
   ].join(",");
 
   useEffect(() => {
-    map.invalidateSize();
-    const timer = window.setTimeout(() => map.invalidateSize(), 200);
-    return () => window.clearTimeout(timer);
-  }, [map]);
-
-  useEffect(() => {
     if (selected) {
       const bounds = L.latLngBounds([]);
       for (const route of routes) {
@@ -274,6 +268,30 @@ function MapZoomLimits({ maxNativeZoom }: { maxNativeZoom: number }) {
   return null;
 }
 
+function MapSizeKeeper() {
+  const map = useMap();
+
+  useEffect(() => {
+    map.invalidateSize({ animate: false });
+    const container = map.getContainer();
+    let raf = 0;
+    const observer = new ResizeObserver(() => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        map.invalidateSize({ animate: false, pan: true });
+      });
+    });
+    observer.observe(container);
+    return () => {
+      observer.disconnect();
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [map]);
+
+  return null;
+}
+
 function NavigationCamera({
   center,
   zoom,
@@ -298,11 +316,6 @@ function NavigationCamera({
   const durationRef = useRef(0);
   const lastCenterAtRef = useRef(0);
   const rafRef = useRef(0);
-
-  useEffect(() => {
-    map.invalidateSize();
-    return undefined;
-  }, [map]);
 
   const beginGlide = (from: LatLng, to: LatLng, duration: number) => {
     fromRef.current = from;
@@ -669,6 +682,7 @@ export default function MapViewInner({
           inertia={!isNavigation}
         >
           <MapZoomLimits maxNativeZoom={style.maxNativeZoom} />
+          <MapSizeKeeper />
           <TileLayer
             key={style.id}
             url={style.url}
