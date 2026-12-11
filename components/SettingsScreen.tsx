@@ -94,11 +94,11 @@ export function SettingsScreen({
       aria-labelledby="settings-title"
       className={
         variant === "panel"
-          ? "fixed inset-0 z-50 flex flex-col bg-ink-900 text-white lg:relative lg:inset-auto lg:z-auto lg:h-full"
-          : "fixed inset-0 z-50 flex flex-col bg-ink-900 text-white"
+          ? "fixed inset-x-0 top-0 z-50 flex h-dvh flex-col bg-ink-900 text-white lg:relative lg:inset-auto lg:z-auto lg:h-full lg:max-h-full"
+          : "fixed inset-x-0 top-0 z-50 flex h-dvh flex-col bg-ink-900 text-white"
       }
     >
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-ink-line bg-ink-900/95 px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))] sticky top-0 z-10">
+      <header className="relative z-10 flex shrink-0 items-center justify-between gap-3 border-b border-ink-line bg-ink-900/95 px-4 pb-3 pt-[max(12px,env(safe-area-inset-top))]">
         <h1 id="settings-title" className="text-xl font-black tracking-tight text-white">
           Configuración
         </h1>
@@ -130,7 +130,7 @@ export function SettingsScreen({
           ))}
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 [&>div]:mx-auto [&>div]:w-full [&>div]:max-w-3xl">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 [&>div]:mx-auto [&>div]:w-full [&>div]:max-w-3xl">
           {activeTab === "map" ? (
             <div className="space-y-6 animate-fade-up">
                 <section className="space-y-3">
