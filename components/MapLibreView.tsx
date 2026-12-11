@@ -434,6 +434,7 @@ export default function MapLibreView(props: MapViewProps) {
     selectionPoint,
     followUser = true,
     recenterSignal,
+    onRecenter,
     traveledPath,
   } = props;
   const isNavigation = mode === "navigation";
@@ -886,11 +887,24 @@ export default function MapLibreView(props: MapViewProps) {
     }
     const center = userLocation ?? selected?.origin ?? null;
     if (!center) return;
-    map.jumpTo({
+    const current = map.getCenter();
+    const leapMeters = Math.hypot(
+      (center.lat - current.lat) * 111_320,
+      (center.lng - current.lng) * 111_320,
+    );
+    // Vuelta animada (450–1000 ms) a tu posición; el efecto de seguimiento
+    // anterior ya pidió la misma cámara y esta easeTo, posterior en el
+    // mismo commit, la sustituye y continúa la animación de navegación.
+    const duration =
+      leapMeters < 2
+        ? 1
+        : Math.min(1_000, Math.max(450, leapMeters * 0.6));
+    map.easeTo({
       center: toLngLat(center),
       zoom,
       bearing: normalizedHeading,
       pitch: NAV_PITCH,
+      duration,
     });
     // Solo al cambiar la señal: el centro/rumbo se leen en ese instante.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -945,19 +959,37 @@ export default function MapLibreView(props: MapViewProps) {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,transparent_35%,rgba(2,5,9,0.35)_100%)]" />
       ) : null}
       {offscreen ? (
-        <div
-          aria-hidden="true"
-          className="caminos-offscreen-arrow pointer-events-none absolute z-20"
-          style={{
-            left: offscreen.x,
-            top: offscreen.y,
-            transform: `translate(-50%, -50%) rotate(${offscreen.angle}deg)`,
-          }}
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 3 19 19 12 15.2 5 19Z" fill="#ffffff" />
-          </svg>
-        </div>
+        onRecenter ? (
+          <button
+            type="button"
+            aria-label="Centrar en tu posición"
+            onClick={onRecenter}
+            className="caminos-offscreen-arrow absolute z-20 cursor-pointer"
+            style={{
+              left: offscreen.x,
+              top: offscreen.y,
+              transform: `translate(-50%, -50%) rotate(${offscreen.angle}deg)`,
+            }}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3 19 19 12 15.2 5 19Z" fill="#ffffff" />
+            </svg>
+          </button>
+        ) : (
+          <div
+            aria-hidden="true"
+            className="caminos-offscreen-arrow pointer-events-none absolute z-20"
+            style={{
+              left: offscreen.x,
+              top: offscreen.y,
+              transform: `translate(-50%, -50%) rotate(${offscreen.angle}deg)`,
+            }}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3 19 19 12 15.2 5 19Z" fill="#ffffff" />
+            </svg>
+          </div>
+        )
       ) : null}
       {diag ? (
         <div className="absolute bottom-3 left-3 z-20 max-w-[86%] rounded-xl border border-ink-line bg-ink-900/95 px-3 py-2 shadow-lg">

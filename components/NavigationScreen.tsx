@@ -158,6 +158,7 @@ export function NavigationScreen({
           zoom={snapshot.mapZoom}
           followUser={!freeView}
           recenterSignal={recenterSignal}
+          onRecenter={handleRecenter}
           onUserPan={handleUserPan}
         />
 
@@ -198,25 +199,35 @@ export function NavigationScreen({
           </div>
         </div>
 
-        <Button
+        <button
           type="button"
-          onPress={handleRecenter}
-          isDisabled={!snapshot.position}
+          onClick={handleRecenter}
+          disabled={!snapshot.position}
           aria-label={
             freeView
               ? "Volver a centrar el mapa en tu posición"
               : "Centrar mapa en tu posición"
           }
-          variant="ghost"
-          size="sm"
-          className={`absolute right-3 top-16 z-20 h-11 w-11 shrink-0 rounded-full border ${
+          className={`absolute right-3 top-16 z-20 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border shadow-lg transition-colors ${
             freeView
               ? "border-neon bg-neon text-ink-950"
               : "border-white/15 bg-ink-950/85 text-white"
-          }`}
+          } ${snapshot.position ? "" : "opacity-40"}`}
         >
-          <CrosshairIcon className="h-5 w-5" />
-        </Button>
+          <CrosshairIcon className="h-6 w-6" />
+        </button>
+
+        {freeView ? (
+          <button
+            type="button"
+            onClick={handleRecenter}
+            disabled={!snapshot.position}
+            className="absolute bottom-12 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full bg-neon px-4 py-2.5 text-[13px] font-bold text-ink-950 shadow-xl disabled:opacity-40"
+          >
+            <CrosshairIcon className="h-4 w-4" />
+            Centrar en mi posición
+          </button>
+        ) : null}
 
         {!showSettings ? (
           <Button

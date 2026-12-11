@@ -364,11 +364,24 @@ function NavigationCamera({
       cancelAnimationFrame(rafRef.current);
       rafRef.current = 0;
     }
-    fromRef.current = target;
-    targetRef.current = target;
-    map.setView([target.lat, target.lng], zoomRef.current, {
-      animate: false,
-    });
+    const current = map.getCenter();
+    const leapMeters = Math.hypot(
+      (target.lat - current.lat) * 111_320,
+      (target.lng - current.lng) * 111_320,
+    );
+    if (leapMeters < 2) {
+      fromRef.current = target;
+      targetRef.current = target;
+      map.setView([target.lat, target.lng], zoomRef.current, {
+        animate: false,
+      });
+      return;
+    }
+    // Vuelta animada a tu posición; al terminar, el seguimiento por fixes
+    // (efecto anterior) continúa la animación de navegación con normalidad.
+    const duration = Math.min(1_000, Math.max(450, leapMeters * 0.6));
+    lastCenterAtRef.current = performance.now();
+    beginGlide({ lat: current.lat, lng: current.lng }, target, duration);
   }, [map, recenterSignal, follow]);
 
   useEffect(
@@ -551,6 +564,7 @@ export default function MapViewInner({
   onRouteSelect,
   followUser = true,
   recenterSignal,
+  onRecenter,
   onUserPan,
   traveledPath,
 }: MapViewProps) {
@@ -800,19 +814,37 @@ export default function MapViewInner({
       </div>
 
       {isNavigation && !followUser && offscreen ? (
-        <div
-          aria-hidden="true"
-          className="caminos-offscreen-arrow pointer-events-none absolute z-[600]"
-          style={{
-            left: offscreen.x,
-            top: offscreen.y,
-            transform: `translate(-50%, -50%) rotate(${offscreen.angle}deg)`,
-          }}
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 3 19 19 12 15.2 5 19Z" fill="#ffffff" />
-          </svg>
-        </div>
+        onRecenter ? (
+          <button
+            type="button"
+            aria-label="Centrar en tu posición"
+            onClick={onRecenter}
+            className="caminos-offscreen-arrow absolute z-[600] cursor-pointer"
+            style={{
+              left: offscreen.x,
+              top: offscreen.y,
+              transform: `translate(-50%, -50%) rotate(${offscreen.angle}deg)`,
+            }}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3 19 19 12 15.2 5 19Z" fill="#ffffff" />
+            </svg>
+          </button>
+        ) : (
+          <div
+            aria-hidden="true"
+            className="caminos-offscreen-arrow pointer-events-none absolute z-[600]"
+            style={{
+              left: offscreen.x,
+              top: offscreen.y,
+              transform: `translate(-50%, -50%) rotate(${offscreen.angle}deg)`,
+            }}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3 19 19 12 15.2 5 19Z" fill="#ffffff" />
+            </svg>
+          </div>
+        )
       ) : null}
 
       {!isNavigation ? (

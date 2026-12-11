@@ -18,8 +18,10 @@ export interface MapViewProps {
   onRouteSelect?: (routeId: string) => void;
   /** En navegación: false = modo libre (el usuario paneó el mapa a mano). */
   followUser?: boolean;
-  /** Al cambiar de valor, la cámara salta al instante a la posición del usuario. */
+  /** Al cambiar de valor, la cámara vuelve animada a la posición del usuario. */
   recenterSignal?: number;
+  /** Centra en la posición actual y reanuda el seguimiento (flecha offscreen). */
+  onRecenter?: () => void;
   /** Se invoca cuando el usuario arrastra el mapa durante la navegación. */
   onUserPan?: () => void;
   /** Ruta ya recorrida durante la navegación (breadcrumb GPS). */
