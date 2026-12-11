@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { useSettings } from "@/contexts/SettingsContext";
+import { useWakeLock } from "@/hooks/useWakeLock";
 import { speak } from "@/services/speech";
 import { mapStylePreviewUrl } from "@/types/settings";
 import { formatDistance } from "@/utils/format";
@@ -47,6 +48,7 @@ export function SettingsScreen({
   } = useSettings();
 
   const [activeTab, setActiveTab] = useState<"map" | "voice" | "navigation" | "display" | "about">("map");
+  const { supported: wakeLockSupported } = useWakeLock(false);
   const [testingVoice, setTestingVoice] = useState(false);
   const [resetConfirm, setResetConfirm] = useState(false);
 
@@ -461,7 +463,9 @@ export function SettingsScreen({
                       <div>
                         <p className="font-medium text-white">Mantener pantalla encendida</p>
                         <p className="text-sm text-muted">
-                          Usa Screen Wake Lock API durante la navegación
+                          {wakeLockSupported
+                            ? "Usa Screen Wake Lock API durante la navegación"
+                            : "Tu navegador no lo admite: la pantalla se apagará según tus ajustes del sistema"}
                         </p>
                       </div>
                       <input
