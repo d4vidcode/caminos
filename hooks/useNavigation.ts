@@ -71,6 +71,7 @@ export interface UseNavigationResult {
   dismissDetour: () => void;
   wakeLockHeld: boolean;
   wakeLockSupported: boolean;
+  wakeLockError: string | null;
 }
 
 interface LastFix {
@@ -900,5 +901,6 @@ export function useNavigation({
     dismissDetour,
     wakeLockHeld: wakeLock.held,
     wakeLockSupported: wakeLock.supported,
+    wakeLockError: wakeLock.error,
   };
 }

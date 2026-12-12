@@ -134,8 +134,15 @@ export function NavigationScreen({
     [onRouteUpdate, route.destination, route.destinationLabel, route.mode, showRoutingError, settings.avoidTolls, settings.avoidHighways, settings.avoidFerries],
   );
 
-  const { snapshot, retryLocation, acceptDetour, dismissDetour, wakeLockHeld } =
-    useNavigation({
+  const {
+    snapshot,
+    retryLocation,
+    acceptDetour,
+    dismissDetour,
+    wakeLockHeld,
+    wakeLockSupported,
+    wakeLockError,
+  } = useNavigation({
       route,
       voiceEnabled,
       autoRecalc: settings.autoRecalc,
@@ -367,6 +374,14 @@ export function NavigationScreen({
           <div           className="caminos-safe-left pointer-events-none absolute top-3 z-20 flex items-center gap-1.5 rounded-full border border-white/10 bg-ink-950/85 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-neon">
             <span className="h-1.5 w-1.5 rounded-full bg-neon" />
             Pantalla activa
+          </div>
+        ) : settings.keepScreenOn && wakeLockSupported && wakeLockError ? (
+          <div
+            title={wakeLockError}
+            className="caminos-safe-left pointer-events-none absolute top-3 z-20 flex max-w-[70vw] items-center gap-1.5 rounded-full border border-amber-300/35 bg-ink-950/85 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-amber-300"
+          >
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" />
+            <span className="truncate">Pantalla sin bloquear — toca el mapa</span>
           </div>
         ) : null}
 

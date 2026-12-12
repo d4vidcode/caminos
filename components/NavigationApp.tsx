@@ -9,6 +9,7 @@ import { SettingsProvider } from "@/contexts/SettingsContext";
 import { ToastProvider, useToast } from "@/components/ToastProvider";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { primeAudio } from "@/services/audio";
+import { primeWakeLock } from "@/hooks/useWakeLock";
 import {
   getCurrentPosition,
   geolocationErrorMessage,
@@ -572,6 +573,7 @@ function NavigationAppInner() {
     };
 
     void primeAudio();
+    void primeWakeLock();
     primeSpeech();
     setActiveRoute(active);
     setResume(null);
@@ -582,6 +584,7 @@ function NavigationAppInner() {
   const handleResume = () => {
     if (!resume) return;
     void primeAudio();
+    void primeWakeLock();
     primeSpeech();
     setActiveRoute(resume.plan);
     setResume(null);

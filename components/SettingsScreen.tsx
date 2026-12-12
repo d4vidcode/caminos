@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { useSettings } from "@/contexts/SettingsContext";
 import { OfflineZones } from "@/components/OfflineZones";
-import { useWakeLock } from "@/hooks/useWakeLock";
+import { testWakeLock, useWakeLock } from "@/hooks/useWakeLock";
 import {
   listVoiceOptions,
   onVoicesChanged,
@@ -59,6 +59,19 @@ export function SettingsScreen({
   const [testingVoice, setTestingVoice] = useState(false);
   const [resetConfirm, setResetConfirm] = useState(false);
   const [voiceOptions, setVoiceOptions] = useState<VoiceOption[]>([]);
+  const [wakeTesting, setWakeTesting] = useState(false);
+  const [wakeTest, setWakeTest] = useState<{
+    ok: boolean;
+    message: string;
+  } | null>(null);
+
+  const handleTestWakeLock = async () => {
+    setWakeTesting(true);
+    setWakeTest(null);
+    const result = await testWakeLock();
+    setWakeTest(result);
+    setWakeTesting(false);
+  };
 
   // La lista de voces TTS llega de forma asíncrona: se pide al abrir la
   // pestaña de voz y se refresca cuando el dispositivo las publica.
@@ -605,6 +618,37 @@ export function SettingsScreen({
                         aria-label="Mantener pantalla encendida"
                       />
                     </label>
+
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleTestWakeLock()}
+                      disabled={wakeTesting}
+                      className="min-h-[44px] w-full rounded-xl border border-ink-line bg-ink-850 px-3 text-sm font-bold text-white transition-colors hover:border-neon/40 disabled:opacity-50"
+                    >
+                      {wakeTesting
+                        ? "Comprobando…"
+                        : "Comprobar bloqueo de pantalla"}
+                    </button>
+                    {wakeTest ? (
+                      <p
+                        role="status"
+                        className={`text-xs font-medium leading-snug ${
+                          wakeTest.ok ? "text-neon" : "text-alert"
+                        }`}
+                      >
+                        {wakeTest.message}
+                      </p>
+                    ) : null}
+                    <p className="text-[11px] leading-snug text-muted">
+                      La app lo pide al iniciar la navegación y lo renueva al
+                      volver a la app o tocar la pantalla. Si se deniega, en
+                      Android suele ser el Ahorro de batería: Ajustes →
+                      Aplicaciones → Caminos (o Chrome) → Batería → Sin
+                      restricciones, y sube el tiempo de espera de la pantalla
+                      en los ajustes del sistema.
+                    </p>
+                  </div>
 
 <label className="flex items-center justify-between cursor-pointer">
                       <div>
