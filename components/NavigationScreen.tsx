@@ -270,22 +270,6 @@ export function NavigationScreen({
         </div>
         ) : null}
 
-        <div
-          aria-hidden="true"
-          className="caminos-safe-right pointer-events-none absolute top-3 z-20 flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-ink-950/85"
-        >
-          <div
-            className="relative h-8 w-8"
-            style={{ transform: `rotate(${-heading}deg)` }}
-          >
-            <svg viewBox="0 0 32 32" className="h-8 w-8">
-              <path d="M16 3 L21 22 L16 19 L11 22 Z" fill="#f87171" />
-              <path d="M16 29 L21 22 L16 25 L11 22 Z" fill="#9fb0c0" />
-              <circle cx="16" cy="16" r="2" fill="#09090b" />
-            </svg>
-          </div>
-        </div>
-
         <button
           type="button"
           onClick={handleRecenter}
@@ -295,7 +279,7 @@ export function NavigationScreen({
               ? "Volver a centrar el mapa en tu posición"
               : "Centrar mapa en tu posición"
           }
-          className={`caminos-safe-right absolute top-[68px] z-20 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border shadow-lg transition-colors ${
+          className={`caminos-safe-right absolute top-3 z-20 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border shadow-lg transition-colors ${
             freeView
               ? "border-neon bg-neon text-ink-950"
               : "border-white/15 bg-ink-950/85 text-white"
