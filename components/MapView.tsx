@@ -1,9 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useMemo } from "react";
 
-import { useMapStyle } from "@/contexts/SettingsContext";
 import type { MapViewProps } from "@/types/map";
 
 function MapLoading() {
@@ -22,27 +20,7 @@ const MapViewInner = dynamic(() => import("./MapViewInner"), {
   loading: MapLoading,
 });
 
-// MapLibre (WebGL2) solo se carga con el estilo GTA 6 Leonida.
-const MapLibreView = dynamic(() => import("./MapLibreView"), {
-  ssr: false,
-  loading: MapLoading,
-});
-
-function webgl2Available(): boolean {
-  try {
-    const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2"));
-  } catch {
-    return false;
-  }
-}
-
 export function MapView(props: MapViewProps) {
-  const { style } = useMapStyle();
-  const hasWebGL2 = useMemo(webgl2Available, []);
-  if (style.id === "gta6-leonida" && hasWebGL2) {
-    return <MapLibreView {...props} />;
-  }
   return <MapViewInner {...props} />;
 }
 

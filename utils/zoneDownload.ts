@@ -31,11 +31,9 @@ export const QUALITY_OPTIONS: Array<{
 /**
  * Solo los estilos servidos por Esri (ArcGIS) se ofrecen para descarga de
  * zonas. OpenTopoMap prohíbe copiar/descargar sus teselas para uso offline y
- * la política de tile.openstreetmap.org no permite descarga masiva; tampoco
- * aplica a Leonida (MapLibre vectorial, no usa estas URLs ráster).
+ * la política de tile.openstreetmap.org no permite descarga masiva.
  */
 export function styleAllowsOfflineDownloads(style: MapStyle): boolean {
-  if (style.id === "gta6-leonida") return false;
   try {
     return new URL(style.url).hostname.endsWith("arcgisonline.com");
   } catch {

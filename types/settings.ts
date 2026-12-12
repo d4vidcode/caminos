@@ -6,7 +6,6 @@ export type MapStyleId =
   | "esri-street"
   | "vice-city"
   | "neon-violet"
-  | "gta6-leonida"
   | "osm-standard"
   | "opentopo"
   | "cyclosm"
@@ -160,18 +159,6 @@ export const MAP_STYLES: MapStyle[] = [
     maxNativeZoom: 19,
     maxZoom: 19,
     previewColor: "#7c3aed",
-  },
-  {
-    id: "gta6-leonida",
-    name: "GTA 6 Leonida",
-    description: "Neón rosa y cian estilo GTA VI: edificios 3D (MapLibre/OpenFreeMap, pitch 60°).",
-    // La vista MapLibre aplica el estilo Leonida (fork recoloreado de liberty);
-    // esta URL ráster es la reserva Leaflet (sin WebGL2) y la miniatura.
-    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-    attribution: ESRI_ATTRIBUTION,
-    maxNativeZoom: 19,
-    maxZoom: 19,
-    previewColor: "#1a1a2e",
   },
   {
     id: "osm-standard",

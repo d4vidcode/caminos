@@ -58,9 +58,12 @@ export async function loadSettings(): Promise<Partial<AppSettings> | null> {
     const valid: Partial<AppSettings> = {};
 
     if (typeof parsed.mapStyle === "string") {
-      // "tresd" era el id del mapa 3D anterior; migra a Leonida.
+      // "tresd" era el id del mapa 3D anterior y "gta6-leonida" se retiró
+      // (MapLibre no funcionaba en el dispositivo): ambos migran al oscuro.
       const mapStyle =
-        parsed.mapStyle === "tresd" ? "gta6-leonida" : parsed.mapStyle;
+        parsed.mapStyle === "tresd" || parsed.mapStyle === "gta6-leonida"
+          ? "esri-dark"
+          : parsed.mapStyle;
       if (MAP_STYLE_IDS.has(mapStyle)) {
         valid.mapStyle = mapStyle as MapStyleId;
       }
