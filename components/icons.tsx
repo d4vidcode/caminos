@@ -1,11 +1,14 @@
 import {
   ArrowUpDown,
+  Briefcase,
   Car,
   Check,
   ChevronRight,
   Crosshair,
   Flag,
   Footprints,
+  History,
+  Home,
   MapPin,
   Navigation,
   Palette,
@@ -42,6 +45,9 @@ export const GearIcon = Settings;
 export const SwapIcon = ArrowUpDown;
 export const PaletteIcon = Palette;
 export const XIcon = X;
+export const HomeIcon = Home;
+export const WorkIcon = Briefcase;
+export const HistoryIcon = History;
 
 // Lucide no tiene icono de moto: se conserva el SVG propio con el mismo
 // estilo de trazo (24x24, stroke 2, currentColor).

@@ -32,6 +32,18 @@ import {
 } from "@/utils/storage";
 import { prefetchRouteTiles } from "@/utils/tilePrefetch";
 import { loadSettings } from "@/utils/settingsStorage";
+import {
+  addRecents,
+  loadFavorites,
+  loadRecents,
+  placeKey,
+  saveFavorites,
+  saveRecents,
+  toStoredPlace,
+  type FavoriteSlot,
+  type Favorites,
+  type StoredPlace,
+} from "@/utils/placesStorage";
 import { getMapStyle } from "@/types/settings";
 
 interface SearchOverrides {
@@ -57,6 +69,8 @@ function NavigationAppInner() {
   const [error, setError] = useState<string | null>(null);
   const [activeRoute, setActiveRoute] = useState<RoutePlan | null>(null);
   const [resume, setResume] = useState<CachedRoute | null>(null);
+  const [favorites, setFavorites] = useState<Favorites>(loadFavorites);
+  const [recents, setRecents] = useState<StoredPlace[]>(loadRecents);
 
   const showToast = useToast();
 
@@ -262,6 +276,11 @@ function NavigationAppInner() {
         success: (routes: RoutePlan[]) => {
           setPlans(routes);
           setSelectedRouteId(routes[0].id);
+          setRecents((previous) => {
+            const next = addRecents(previous, [to, from]);
+            if (next !== previous) saveRecents(next);
+            return next;
+          });
           void cacheRouteOptions(key, routes);
           // Poblar la caché de teselas del corredor para navegar sin conexión.
           // NavigationAppInner está fuera del SettingsProvider: se lee el estilo guardado.
@@ -318,6 +337,53 @@ function NavigationAppInner() {
     setDestination(place);
     clearPlans();
     setError(null);
+  };
+
+  const handleApplyStoredPlace = (place: StoredPlace) => {
+    if (origin && placeKey(origin) === placeKey(place)) {
+      showToast("Ese lugar ya es tu origen", {
+        description: "Elige otro destino o intercambia origen y destino.",
+      });
+      return;
+    }
+    handleDestinationSelect({ ...place, source: "search" });
+  };
+
+  const handleAssignFavorite = (slot: FavoriteSlot) => {
+    const slotLabel = slot === "home" ? "Casa" : "Trabajo";
+    const candidate =
+      destination?.source === "search"
+        ? destination
+        : origin?.source === "search"
+          ? origin
+          : null;
+
+    if (!candidate) {
+      showToast("Todavía no hay un destino que guardar", {
+        description: `Busca un destino y luego mantén pulsado ${slotLabel} para guardarlo aquí.`,
+      });
+      return;
+    }
+
+    const next: Favorites = {
+      ...favorites,
+      [slot]: toStoredPlace(candidate),
+    };
+    setFavorites(next);
+    saveFavorites(next);
+    showToast(`${slotLabel} guardado`, {
+      description: candidate.label,
+    });
+  };
+
+  const handleRemoveRecent = (place: StoredPlace) => {
+    setRecents((previous) => {
+      const next = previous.filter(
+        (item) => placeKey(item) !== placeKey(place),
+      );
+      saveRecents(next);
+      return next;
+    });
   };
 
   const handleUseMyLocationForField = async (
@@ -451,6 +517,11 @@ function NavigationAppInner() {
           onUseMyLocationForField={handleUseMyLocationForField}
           onSearchRoutes={() => void searchRoutes()}
           onSelectRoute={setSelectedRouteId}
+          favorites={favorites}
+          recents={recents}
+          onApplyStoredPlace={handleApplyStoredPlace}
+          onAssignFavorite={handleAssignFavorite}
+          onRemoveRecent={handleRemoveRecent}
           onStartNavigation={handleStartNavigation}
           onDismissError={() => setError(null)}
           onResume={handleResume}

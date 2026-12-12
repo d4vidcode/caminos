@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState, useCallback, type ReactNode } from "react";
 
 import type {
   CachedRoute,
@@ -20,10 +20,14 @@ import {
   CloseIcon,
   CrosshairIcon,
   GearIcon,
+  HistoryIcon,
+  HomeIcon,
   NavigationIcon,
   PinIcon,
+  PlusIcon,
   RouteIcon,
   SwapIcon,
+  WorkIcon,
   XIcon,
 } from "@/components/icons";
 import { Button, Card, Spinner, Chip } from "@heroui/react";
@@ -36,6 +40,12 @@ import {
 } from "@/utils/format";
 import { reverseAddress } from "@/services/nominatim";
 import { useMapStyle } from "@/contexts/SettingsContext";
+import {
+  placeKey,
+  type FavoriteSlot,
+  type Favorites,
+  type StoredPlace,
+} from "@/utils/placesStorage";
 
 export type GpsStatus = "idle" | "locating" | "ready" | "error";
 
@@ -62,10 +72,94 @@ interface PlannerScreenProps {
   onUseMyLocationForField: (field: "origin" | "destination") => void;
   onSearchRoutes: () => void;
   onSelectRoute: (routeId: string) => void;
+  favorites: Favorites;
+  recents: StoredPlace[];
+  onApplyStoredPlace: (place: StoredPlace) => void;
+  onAssignFavorite: (slot: FavoriteSlot) => void;
+  onRemoveRecent: (place: StoredPlace) => void;
   onStartNavigation: () => void;
   onDismissError: () => void;
   onResume: () => void;
   onDiscardResume: () => void;
+}
+
+/**
+ * Chip Casa/Trabajo: toque = ir al favorito (o guardar el destino si está
+ * vacío); pulsación larga (450 ms) o clic derecho = (re)guardar el destino
+ * actual en ese hueco.
+ */
+function FavoriteChip({
+  slotLabel,
+  place,
+  icon,
+  onApply,
+  onAssign,
+}: {
+  slotLabel: string;
+  place: StoredPlace | null;
+  icon: ReactNode;
+  onApply: (place: StoredPlace) => void;
+  onAssign: () => void;
+}) {
+  const timerRef = useRef<number | null>(null);
+  const longPressedRef = useRef(false);
+
+  const clearTimer = () => {
+    if (timerRef.current != null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  };
+
+  const startLongPress = () => {
+    longPressedRef.current = false;
+    clearTimer();
+    timerRef.current = window.setTimeout(() => {
+      longPressedRef.current = true;
+      timerRef.current = null;
+      onAssign();
+    }, 450);
+  };
+
+  return (
+    <button
+      type="button"
+      aria-label={
+        place
+          ? `${slotLabel}: ${place.label}. Toca para ir; mantén pulsado para actualizar.`
+          : `Guardar ${slotLabel} desde el destino actual`
+      }
+      className={`flex min-h-[40px] max-w-full touch-manipulation select-none items-center gap-1.5 rounded-full border px-3 text-xs font-bold [-webkit-touch-callout:none] ${
+        place
+          ? "border-neon/30 bg-neon/10 text-white"
+          : "border-dashed border-white/20 bg-transparent text-muted"
+      }`}
+      onPointerDown={startLongPress}
+      onPointerUp={clearTimer}
+      onPointerLeave={clearTimer}
+      onPointerCancel={clearTimer}
+      onContextMenu={(event) => {
+        event.preventDefault();
+        onAssign();
+      }}
+      onClick={() => {
+        if (longPressedRef.current) {
+          longPressedRef.current = false;
+          return;
+        }
+        if (place) onApply(place);
+        else onAssign();
+      }}
+    >
+      <span className={`shrink-0 ${place ? "text-neon" : "text-muted"}`}>
+        {icon}
+      </span>
+      <span className="truncate">
+        {place ? `${slotLabel} · ${place.label}` : slotLabel}
+      </span>
+      {!place ? <PlusIcon className="h-3.5 w-3.5 shrink-0" /> : null}
+    </button>
+  );
 }
 
 export function PlannerScreen({
@@ -91,6 +185,11 @@ export function PlannerScreen({
   onUseMyLocationForField,
   onSearchRoutes,
   onSelectRoute,
+  favorites,
+  recents,
+  onApplyStoredPlace,
+  onAssignFavorite,
+  onRemoveRecent,
   onStartNavigation,
   onDismissError,
   onResume,
@@ -414,6 +513,53 @@ export function PlannerScreen({
               onUseMyLocation={() => onUseMyLocationForField("destination")}
               myLocationDisabled={gpsStatus === "locating"}
             />
+
+            <div className="mt-3">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <FavoriteChip
+                  slotLabel="Casa"
+                  place={favorites.home}
+                  icon={<HomeIcon className="h-4 w-4" />}
+                  onApply={onApplyStoredPlace}
+                  onAssign={() => onAssignFavorite("home")}
+                />
+                <FavoriteChip
+                  slotLabel="Trabajo"
+                  place={favorites.work}
+                  icon={<WorkIcon className="h-4 w-4" />}
+                  onApply={onApplyStoredPlace}
+                  onAssign={() => onAssignFavorite("work")}
+                />
+                {recents.map((place) => (
+                  <span
+                    key={placeKey(place)}
+                    className="flex max-w-full items-center gap-0.5 rounded-full border border-ink-line bg-ink-800 py-0.5 pl-3 pr-1 text-xs font-semibold text-white/85"
+                  >
+                    <button
+                      type="button"
+                      className="flex min-h-[36px] min-w-0 touch-manipulation items-center gap-1.5"
+                      onClick={() => onApplyStoredPlace(place)}
+                      aria-label={`Ir a ${place.label}`}
+                    >
+                      <HistoryIcon className="h-3.5 w-3.5 shrink-0 text-muted" />
+                      <span className="truncate">{place.label}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="flex h-8 w-8 shrink-0 touch-manipulation items-center justify-center rounded-full text-muted"
+                      onClick={() => onRemoveRecent(place)}
+                      aria-label={`Quitar ${place.label} de recientes`}
+                    >
+                      <CloseIcon className="h-3.5 w-3.5" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+              <p className="mt-1.5 text-[10px] leading-snug text-muted">
+                Toca un favorito o reciente para ir. Mantén pulsado Casa o
+                Trabajo para guardar el destino actual.
+              </p>
+            </div>
           </div>
         </Card>
 
