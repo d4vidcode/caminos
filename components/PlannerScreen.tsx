@@ -666,32 +666,6 @@ export function PlannerScreen({
         </Card>
         ) : null}
 
-        <Button
-          type="button"
-          onPress={onSearchRoutes}
-          isDisabled={!canSearch}
-          variant="primary"
-          className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-xl text-[16px] font-extrabold lg:min-h-[60px] lg:rounded-2xl lg:text-[17px]"
-        >
-          {loading ? (
-            <>
-              <span className="h-5 w-5 animate-spin rounded-full border-2 border-ink-950/30 border-t-ink-950" />
-              Calculando ruta…
-            </>
-          ) : (
-            <>
-              <RouteIcon className="h-5 w-5" />
-              {plans.length > 0 ? "Volver a calcular" : "Calcular ruta"}
-            </>
-          )}
-        </Button>
-
-        {!online ? (
-          <Chip variant="soft" size="sm" className="mx-auto bg-amber-500/15 text-amber-300 border-amber-500/30">
-            Sin conexión: se intentará usar la última ruta guardada.
-          </Chip>
-        ) : null}
-
         {error ? (
           <Card className="border-alert/35 bg-alert/[0.08]">
             <div className="flex items-start gap-3 p-3.5">
@@ -726,6 +700,42 @@ export function PlannerScreen({
             <RouteStops plan={selectedPlan} onSelectStop={onSearchRouteVia} />
           </Card>
         ) : null}
+            </div>
+
+            <div
+              className={`shrink-0 border-t border-ink-line bg-ink-900 px-3 pt-2 lg:px-7 ${
+                selectedPlan
+                  ? "pb-2 lg:pb-3"
+                  : "pb-[max(12px,env(safe-area-inset-bottom))] lg:pb-4"
+              }`}
+            >
+              <div className="flex flex-col items-center gap-2">
+                <Button
+                  type="button"
+                  onPress={onSearchRoutes}
+                  isDisabled={!canSearch}
+                  variant="primary"
+                  className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-xl text-[16px] font-extrabold lg:min-h-[60px] lg:rounded-2xl lg:text-[17px]"
+                >
+                  {loading ? (
+                    <>
+                      <span className="h-5 w-5 animate-spin rounded-full border-2 border-ink-950/30 border-t-ink-950" />
+                      Calculando ruta…
+                    </>
+                  ) : (
+                    <>
+                      <RouteIcon className="h-5 w-5" />
+                      {plans.length > 0 ? "Volver a calcular" : "Calcular ruta"}
+                    </>
+                  )}
+                </Button>
+
+                {!online ? (
+                  <Chip variant="soft" size="sm" className="bg-amber-500/15 text-amber-300 border-amber-500/30">
+                    Sin conexión: se intentará usar la última ruta guardada.
+                  </Chip>
+                ) : null}
+              </div>
             </div>
 
             {selectedPlan ? (

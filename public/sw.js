@@ -1,5 +1,5 @@
 /* Caminos service worker: app shell y teselas del mapa en caché. */
-const VERSION = "caminos-v39";
+const VERSION = "caminos-v40";
 const STATIC_CACHE = `${VERSION}-static`;
 const TILE_CACHE = "caminos-tiles-v3";
 // Incluye las zonas offline descargadas por el usuario (Ajustes → Mapa);
