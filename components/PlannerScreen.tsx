@@ -26,6 +26,7 @@ import {
   PinIcon,
   PlusIcon,
   RouteIcon,
+  ShareIcon,
   SwapIcon,
   WorkIcon,
   XIcon,
@@ -46,6 +47,8 @@ import {
   type Favorites,
   type StoredPlace,
 } from "@/utils/placesStorage";
+import { buildShareUrl } from "@/utils/shareLink";
+import { useToast } from "@/components/ToastProvider";
 
 export type GpsStatus = "idle" | "locating" | "ready" | "error";
 
@@ -204,6 +207,37 @@ export function PlannerScreen({
     onOriginSelect(destination);
     onDestinationSelect(origin);
   };
+
+  const handleShareRoute = async () => {
+    if (!origin || !destination) return;
+    const baseUrl = `${window.location.origin}${window.location.pathname}`;
+    const url = buildShareUrl(origin, destination, mode, baseUrl);
+    const text = `Ruta en Caminos: ${origin.label} → ${destination.label}`;
+
+    const copyLink = async () => {
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Enlace copiado", {
+          description: "Ábrelo en otro móvil para ver la ruta ya preparada.",
+        });
+      } catch {
+        showToast("Comparte este enlace", { description: url });
+      }
+    };
+
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: "Caminos — ruta", text, url });
+      } catch (shareError) {
+        // AbortError = el usuario canceló la hoja de compartir.
+        if ((shareError as Error)?.name !== "AbortError") {
+          await copyLink();
+        }
+      }
+    } else {
+      await copyLink();
+    }
+  };
   const [showSettings, setShowSettings] = useState(false);
   const [sheetExpanded, setSheetExpanded] = useState(false);
   const [showMapConfirm, setShowMapConfirm] = useState(false);
@@ -213,6 +247,7 @@ export function PlannerScreen({
   const mapSectionRef = useRef<HTMLElement | null>(null);
   const reverseTokenRef = useRef(0);
   const { style } = useMapStyle();
+  const showToast = useToast();
 
   const handleMapClick = useCallback((latlng: LatLng) => {
     setMapSelection(latlng);
@@ -691,9 +726,19 @@ export function PlannerScreen({
                       {formatDurationCompact(selectedPlan.durationSeconds)}
                     </p>
                   </div>
-                  <span className="shrink-0 text-sm font-extrabold text-neon">
-                    {formatDistance(selectedPlan.distanceMeters)}
-                  </span>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleShareRoute()}
+                      aria-label="Compartir ruta"
+                      className="flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border border-ink-line bg-ink-800 text-neon"
+                    >
+                      <ShareIcon className="h-5 w-5" />
+                    </button>
+                    <span className="text-sm font-extrabold text-neon">
+                      {formatDistance(selectedPlan.distanceMeters)}
+                    </span>
+                  </div>
                 </div>
                 <SlideToConfirm
                   label="Desliza para iniciar navegación"

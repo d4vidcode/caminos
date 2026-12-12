@@ -32,6 +32,7 @@ import {
 } from "@/utils/storage";
 import { prefetchRouteTiles } from "@/utils/tilePrefetch";
 import { loadSettings } from "@/utils/settingsStorage";
+import { parseShareParams } from "@/utils/shareLink";
 import {
   addRecents,
   loadFavorites,
@@ -211,6 +212,18 @@ function NavigationAppInner() {
     },
     [showToast],
   );
+
+  // Enlace compartido (?o=…&d=…&m=…): deja el planificador preparado.
+  // Va antes de la localización automática para que el origen compartido
+  // (source "search") no lo pise el fix GPS al resolverse.
+  useEffect(() => {
+    const shared = parseShareParams(window.location.search);
+    if (!shared) return;
+    setOrigin(shared.origin);
+    setDestination(shared.destination);
+    if (shared.mode) setMode(shared.mode);
+    window.history.replaceState(null, "", window.location.pathname);
+  }, []);
 
   useEffect(() => {
     if (autoLocatedRef.current) return;
