@@ -482,7 +482,7 @@ export default function MapLibreView(props: MapViewProps) {
         maxZoom: 20,
         maxPitch: 85,
         fadeDuration: 0,
-        attributionControl: { compact: true },
+        attributionControl: false,
       });
     } catch {
       setFailed(true);
