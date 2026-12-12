@@ -237,6 +237,14 @@ html[data-map-style="neon-violet"] .leaflet-tile-pane {
   transition: transform 260ms linear;
 }
 
+/* Mapa Inter (MapLibre): iconos "de suelo" (vehículo, punto de usuario,
+   origen). El JS les aplica scaleY(cos(pitch)) para que se escorcen con el
+   plano inclinado del terreno en vez de flotar como rótulos 2D verticales. */
+.caminos-ml-ground {
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
 .caminos-offscreen-arrow {
   width: 44px;
   height: 44px;

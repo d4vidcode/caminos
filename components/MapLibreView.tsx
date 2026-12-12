@@ -118,7 +118,10 @@ function circleFeature(center: LatLng, radiusMeters: number): GeoData {
 
 function vehicleMarkerHtml(mode: TravelMode): string {
   const html = vehicleIcons[mode].options.html;
-  return typeof html === "string" ? html : '<div class="caminos-user-dot"></div>';
+  const inner =
+    typeof html === "string" ? html : '<div class="caminos-user-dot"></div>';
+  // Envueltos en .caminos-ml-ground: se escorzan con el pitch (ver globals.css).
+  return `<div class="caminos-ml-ground">${inner}</div>`;
 }
 
 /**
@@ -440,6 +443,7 @@ export default function MapLibreView(props: MapViewProps) {
   const basemapSourceRef = useRef<string | null>(null);
   const offscreenKeyRef = useRef("none");
   const updateOffscreenRef = useRef<() => void>(() => {});
+  const updateGroundTiltRef = useRef<() => void>(() => {});
 
   const selected =
     routes.find((route) => route.id === selectedRouteId) ?? routes[0] ?? null;
@@ -505,11 +509,15 @@ export default function MapLibreView(props: MapViewProps) {
         }),
       },
       userGeneric: new MarkerCtor({
-        element: divMarker('<div class="caminos-user-dot"></div>'),
+        element: divMarker(
+          '<div class="caminos-ml-ground"><div class="caminos-user-dot"></div></div>',
+        ),
         anchor: "center",
       }),
       origin: new MarkerCtor({
-        element: divMarker('<div class="caminos-origin-dot"></div>'),
+        element: divMarker(
+          '<div class="caminos-ml-ground"><div class="caminos-origin-dot"></div></div>',
+        ),
         anchor: "center",
       }),
       destination: new MarkerCtor({
@@ -554,6 +562,20 @@ export default function MapLibreView(props: MapViewProps) {
       setOffscreen({ x, y, angle });
     };
     updateOffscreenRef.current = computeOffscreen;
+
+    // Escorzo de los iconos de suelo: MapLibre pinta los markers siempre
+    // verticales (billboard); con el terreno inclinado deben tumbarse con
+    // el plano: scaleY(cos(pitch)) simula la perspectiva del suelo.
+    const applyGroundTilt = () => {
+      const pitchRad = (map.getPitch() * Math.PI) / 180;
+      const squash = Math.cos(pitchRad).toFixed(3);
+      container
+        .querySelectorAll<HTMLElement>(".caminos-ml-ground")
+        .forEach((element) => {
+          element.style.transform = `scaleY(${squash})`;
+        });
+    };
+    updateGroundTiltRef.current = applyGroundTilt;
 
     const onStyleLoad = () => {
       if (!mapRef.current) return;
@@ -637,6 +659,7 @@ export default function MapLibreView(props: MapViewProps) {
     };
     map.on("sourcedata", sourceDataHandler);
     map.on("move", computeOffscreen);
+    map.on("move", applyGroundTilt);
     map.on("zoom", computeOffscreen);
     map.on("resize", computeOffscreen);
 
@@ -664,6 +687,7 @@ export default function MapLibreView(props: MapViewProps) {
       map.off("error", errorHandler);
       map.off("sourcedata", sourceDataHandler);
       map.off("move", computeOffscreen);
+      map.off("move", applyGroundTilt);
       map.off("zoom", computeOffscreen);
       map.off("resize", computeOffscreen);
       const markers = markersRef.current;
@@ -741,6 +765,7 @@ export default function MapLibreView(props: MapViewProps) {
     if (!isNavigation && selectionPoint) {
       show(markers.selection, selectionPoint);
     } else markers.selection?.remove();
+    updateGroundTiltRef.current();
   }, [
     ready,
     isNavigation,
