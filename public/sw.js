@@ -1,8 +1,10 @@
 /* Caminos service worker: app shell y teselas del mapa en caché. */
-const VERSION = "caminos-v32";
+const VERSION = "caminos-v33";
 const STATIC_CACHE = `${VERSION}-static`;
 const TILE_CACHE = "caminos-tiles-v3";
-const MAX_TILES = 4000;
+// Incluye las zonas offline descargadas por el usuario (Ajustes → Mapa);
+// al superarse, se retiran primero las teselas más antiguas.
+const MAX_TILES = 8000;
 const PRECACHE = [
   "/",
   "/manifest.json",

@@ -12,6 +12,8 @@ interface NominatimSearchResult {
   lat: string;
   lon: string;
   address?: Record<string, string>;
+  /** [minLat, maxLat, minLng, maxLng] como cadenas (respuesta de Nominatim). */
+  boundingbox?: string[];
 }
 
 interface NominatimReverseResult {
@@ -135,6 +137,90 @@ export async function searchAddress(
 
   remember(searchCache, cacheKey, places);
   return places;
+}
+
+export interface PlaceBoundsResult {
+  label: string;
+  detail: string;
+  bounds: { minLat: number; maxLat: number; minLng: number; maxLng: number };
+}
+
+/**
+ * Busca lugares devolviendo su caja envolvente (boundingbox de Nominatim),
+ * para descargar zonas offline. Si un resultado no trajera caja, se usa una
+ * ventana pequeña (±0,05°) alrededor de sus coordenadas.
+ */
+export async function searchPlaceBounds(
+  query: string,
+  signal?: AbortSignal,
+): Promise<PlaceBoundsResult[]> {
+  const trimmed = query.replace(/\s+/g, " ").trim();
+  if (trimmed.length < 3) return [];
+
+  const url = new URL(`${NOMINATIM_BASE}/search`);
+  url.searchParams.set("format", "jsonv2");
+  url.searchParams.set("q", trimmed);
+  url.searchParams.set("limit", "5");
+  url.searchParams.set("addressdetails", "1");
+  url.searchParams.set("accept-language", "es");
+  url.searchParams.set("dedupe", "1");
+
+  let response: Response;
+  try {
+    response = await fetch(url.toString(), {
+      headers: {
+        Accept: "application/json",
+        "Accept-Language": "es",
+      },
+      signal,
+      cache: "no-store",
+    });
+  } catch {
+    if (signal?.aborted) return [];
+    throw new GeocodingError("No hay conexión para buscar la ciudad.");
+  }
+
+  if (!response.ok) {
+    throw new GeocodingError(
+      response.status === 429
+        ? "Demasiadas búsquedas. Espera un momento."
+        : "El buscador no está disponible ahora mismo.",
+    );
+  }
+
+  let data: NominatimSearchResult[];
+  try {
+    data = (await response.json()) as NominatimSearchResult[];
+  } catch {
+    throw new GeocodingError("La respuesta del buscador no es válida.");
+  }
+
+  const results: PlaceBoundsResult[] = [];
+  for (const result of data) {
+    const lat = Number.parseFloat(result.lat);
+    const lng = Number.parseFloat(result.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue;
+
+    let bounds: PlaceBoundsResult["bounds"];
+    const box = result.boundingbox?.map((value) => Number.parseFloat(value));
+    if (box && box.length === 4 && box.every((value) => Number.isFinite(value))) {
+      bounds = { minLat: box[0], maxLat: box[1], minLng: box[2], maxLng: box[3] };
+    } else {
+      bounds = {
+        minLat: lat - 0.05,
+        maxLat: lat + 0.05,
+        minLng: lng - 0.05,
+        maxLng: lng + 0.05,
+      };
+    }
+
+    results.push({
+      label: shortLabel(result),
+      detail: result.display_name,
+      bounds,
+    });
+  }
+  return results;
 }
 
 export async function reverseAddress(

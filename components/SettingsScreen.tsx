@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { useSettings } from "@/contexts/SettingsContext";
+import { OfflineZones } from "@/components/OfflineZones";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import { speak } from "@/services/speech";
 import { mapStylePreviewUrl } from "@/types/settings";
@@ -200,6 +201,8 @@ export function SettingsScreen({
                     </div>
                   </div>
                 </section>
+
+                <OfflineZones />
               </div>
           ) : null}
 
