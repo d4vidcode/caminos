@@ -746,7 +746,7 @@ export default function MapViewInner({
   // plano y la flecha offscreen, calculada en coordenadas del contenedor,
   // sigue siendo exacta).
   const tiltActive = isNeonViolet && isNavigation && followUser;
-  const tiltScale = tiltActive ? 1.4 : 1;
+  const tiltScale = tiltActive ? 1.55 : 1;
   const totalScale = scale * tiltScale;
 
   return (
@@ -757,7 +757,7 @@ export default function MapViewInner({
           {
             transform: isNavigation
               ? tiltActive
-                ? `perspective(850px) rotateX(40deg) rotateZ(${-normalizedHeading}deg) scale(${totalScale})`
+                ? `perspective(850px) rotateX(48deg) rotateZ(${-normalizedHeading}deg) scale(${totalScale})`
                 : `rotate(${followUser ? -normalizedHeading : 0}deg) scale(${scale})`
               : undefined,
             transformOrigin: tiltActive ? "50% 50%" : undefined,
