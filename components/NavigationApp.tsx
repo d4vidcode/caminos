@@ -237,7 +237,16 @@ function NavigationAppInner() {
       setLoading(true);
       setError(null);
 
-      const key = routeCacheKey(from, to, searchMode);
+      // NavigationAppInner está fuera del SettingsProvider: se leen los
+      // evitares guardados igual que el estilo para las teselas.
+      const savedSettings = await loadSettings();
+      const avoids = {
+        tolls: savedSettings?.avoidTolls ?? false,
+        highways: savedSettings?.avoidHighways ?? false,
+        ferries: savedSettings?.avoidFerries ?? false,
+      };
+
+      const key = routeCacheKey(from, to, searchMode, avoids);
 
       if (typeof navigator !== "undefined" && !navigator.onLine) {
         const cached = await getCachedRouteOptions(key);
@@ -265,6 +274,9 @@ function NavigationAppInner() {
         destinationLabel: to.label,
         alternates: 3,
         signal: controller.signal,
+        avoidTolls: avoids.tolls,
+        avoidHighways: avoids.highways,
+        avoidFerries: avoids.ferries,
       }).then((result) => {
         if (controller.signal.aborted) throw new Error("Aborted");
         if (!result.length) throw new Error("Sin rutas");

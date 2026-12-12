@@ -93,6 +93,21 @@ export async function loadSettings(): Promise<Partial<AppSettings> | null> {
       "autoRecalc",
       DEFAULT_SETTINGS.autoRecalc,
     );
+    valid.avoidTolls = readBoolean(
+      parsed,
+      "avoidTolls",
+      DEFAULT_SETTINGS.avoidTolls,
+    );
+    valid.avoidHighways = readBoolean(
+      parsed,
+      "avoidHighways",
+      DEFAULT_SETTINGS.avoidHighways,
+    );
+    valid.avoidFerries = readBoolean(
+      parsed,
+      "avoidFerries",
+      DEFAULT_SETTINGS.avoidFerries,
+    );
     valid.recalcThresholdMeters = Math.round(
       readNumber(
         parsed,

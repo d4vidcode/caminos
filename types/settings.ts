@@ -40,6 +40,12 @@ export interface AppSettings {
   autoRecalc: boolean;
   recalcThresholdMeters: number;
   recalcThresholdDurationMs: number;
+  /** Evitar vías con peaje al calcular rutas (se pasa a Valhalla). */
+  avoidTolls: boolean;
+  /** Evitar autopistas/autovías al calcular rutas (se pasa a Valhalla). */
+  avoidHighways: boolean;
+  /** Evitar ferris al calcular rutas (se pasa a Valhalla). */
+  avoidFerries: boolean;
   showNextCue: boolean;
   zoomOnManeuver: boolean;
   keepScreenOn: boolean;
@@ -60,6 +66,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   autoRecalc: true,
   recalcThresholdMeters: 40,
   recalcThresholdDurationMs: 4000,
+  avoidTolls: false,
+  avoidHighways: false,
+  avoidFerries: false,
   showNextCue: true,
   zoomOnManeuver: true,
   keepScreenOn: true,

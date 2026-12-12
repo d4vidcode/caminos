@@ -343,6 +343,63 @@ export function SettingsScreen({
                   </p>
                 </section>
 
+                <section className="space-y-4 border-t border-ink-line/50 pt-4">
+                  <div>
+                    <h3 className="text-base font-extrabold text-white">Evitar en las rutas</h3>
+                    <p className="text-sm text-muted">
+                      Penaliza estas vías al calcular. Si no hay alternativa, se usan igualmente.
+                    </p>
+                  </div>
+
+                  <label className="flex items-center justify-between cursor-pointer">
+                    <div>
+                      <p className="font-medium text-white">Evitar peajes</p>
+                      <p className="text-sm text-muted">
+                        Busca rutas sin vías de peaje
+                      </p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={settings.avoidTolls}
+                      onChange={(e) => setBoolean("avoidTolls", e.target.checked)}
+                      className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#3ecf8e] cursor-pointer"
+                      aria-label="Evitar peajes"
+                    />
+                  </label>
+
+                  <label className="flex items-center justify-between cursor-pointer">
+                    <div>
+                      <p className="font-medium text-white">Evitar autopistas</p>
+                      <p className="text-sm text-muted">
+                        Prioriza carreteras convencionales y calles
+                      </p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={settings.avoidHighways}
+                      onChange={(e) => setBoolean("avoidHighways", e.target.checked)}
+                      className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#3ecf8e] cursor-pointer"
+                      aria-label="Evitar autopistas"
+                    />
+                  </label>
+
+                  <label className="flex items-center justify-between cursor-pointer">
+                    <div>
+                      <p className="font-medium text-white">Evitar ferris</p>
+                      <p className="text-sm text-muted">
+                        Evita cruces en ferry cuando haya otra vía
+                      </p>
+                    </div>
+                    <input
+                      type="checkbox"
+                      checked={settings.avoidFerries}
+                      onChange={(e) => setBoolean("avoidFerries", e.target.checked)}
+                      className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#3ecf8e] cursor-pointer"
+                      aria-label="Evitar ferris"
+                    />
+                  </label>
+                </section>
+
                 <section className="space-y-4">
                   <label className="flex items-center justify-between cursor-pointer">
                     <div>

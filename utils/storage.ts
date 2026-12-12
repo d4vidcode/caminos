@@ -137,11 +137,14 @@ export function routeCacheKey(
   origin: LatLng,
   destination: LatLng,
   mode: TravelMode,
+  avoids?: { tolls?: boolean; highways?: boolean; ferries?: boolean },
 ): string {
   const round = (value: number) => value.toFixed(3);
-  return `${mode}:${round(origin.lat)},${round(origin.lng)}>${round(
+  const base = `${mode}:${round(origin.lat)},${round(origin.lng)}>${round(
     destination.lat,
   )},${round(destination.lng)}`;
+  if (!avoids?.tolls && !avoids?.highways && !avoids?.ferries) return base;
+  return `${base}|evita:t${avoids.tolls ? 1 : 0}h${avoids.highways ? 1 : 0}f${avoids.ferries ? 1 : 0}`;
 }
 
 export async function saveActiveRoute(plan: RoutePlan): Promise<void> {

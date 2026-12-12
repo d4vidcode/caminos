@@ -75,6 +75,9 @@ export function NavigationScreen({
           destinationLabel: route.destinationLabel,
           alternates: 0,
           heading,
+          avoidTolls: settings.avoidTolls,
+          avoidHighways: settings.avoidHighways,
+          avoidFerries: settings.avoidFerries,
         });
 
         const next = plans[0];
@@ -92,7 +95,7 @@ export function NavigationScreen({
         return null;
       }
     },
-    [onRouteUpdate, route.destination, route.destinationLabel, route.mode, showRoutingError],
+    [onRouteUpdate, route.destination, route.destinationLabel, route.mode, showRoutingError, settings.avoidTolls, settings.avoidHighways, settings.avoidFerries],
   );
 
   const handleDetour = useCallback(
@@ -109,6 +112,9 @@ export function NavigationScreen({
           destinationLabel: route.destinationLabel,
           heading,
           maxDurationSeconds: Math.max(60, adjustedRemainingSeconds - 90),
+          avoidTolls: settings.avoidTolls,
+          avoidHighways: settings.avoidHighways,
+          avoidFerries: settings.avoidFerries,
         });
 
         if (!plan) return null;
@@ -125,7 +131,7 @@ export function NavigationScreen({
         return null;
       }
     },
-    [onRouteUpdate, route.destination, route.destinationLabel, route.mode, showRoutingError],
+    [onRouteUpdate, route.destination, route.destinationLabel, route.mode, showRoutingError, settings.avoidTolls, settings.avoidHighways, settings.avoidFerries],
   );
 
   const { snapshot, retryLocation, acceptDetour, dismissDetour, wakeLockHeld } =

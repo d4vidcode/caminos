@@ -33,12 +33,19 @@ export interface FetchRoutesOptions {
   signal?: AbortSignal;
   /** Punto de paso intermedio (break) para forzar un corredor distinto. */
   viaPoint?: LatLng;
+  /** Penalizar vías de peaje (use_tolls = 0 en Valhalla). */
+  avoidTolls?: boolean;
+  /** Penalizar autopistas/autovías (use_highways = 0 en Valhalla). */
+  avoidHighways?: boolean;
+  /** Penalizar ferris (use_ferry = 0 en Valhalla). */
+  avoidFerries?: boolean;
 }
 
 function buildRouteRequest(
   locations: ValhallaRouteRequest["locations"],
   mode: TravelMode,
   alternates: number,
+  avoids?: { tolls?: boolean; highways?: boolean; ferries?: boolean },
 ): ValhallaRouteRequest {
   const request: ValhallaRouteRequest = {
     locations,
@@ -47,6 +54,16 @@ function buildRouteRequest(
     alternates: Math.max(0, Math.min(3, alternates)),
   };
 
+  // Evitar peajes/autopistas/ferris: en Valhalla son pesos 0..1 (0 = evitar
+  // con fuerza); no son prohibiciones, así que si no hay otra ruta se usan
+  // igualmente. Peajes/autopistas no aplican a peatón; el ferry sí.
+  const avoidOptions: Record<string, number> = {};
+  if (mode !== "pedestrian") {
+    if (avoids?.tolls) avoidOptions.use_tolls = 0;
+    if (avoids?.highways) avoidOptions.use_highways = 0;
+  }
+  if (avoids?.ferries) avoidOptions.use_ferry = 0;
+
   if (mode === "motorcycle") {
     // La moto puede ir por calles y autopistas (donde no esté prohibida);
     // solo se evitan los caminos de tierra (trails). Penalizar autopistas
@@ -54,7 +71,12 @@ function buildRouteRequest(
     request.costing_options = {
       motorcycle: {
         use_trails: 0.0,
+        ...avoidOptions,
       },
+    };
+  } else if (Object.keys(avoidOptions).length > 0) {
+    request.costing_options = {
+      [mode]: avoidOptions,
     };
   }
 
@@ -159,6 +181,9 @@ export async function fetchRoutes({
   heading,
   signal,
   viaPoint,
+  avoidTolls,
+  avoidHighways,
+  avoidFerries,
 }: FetchRoutesOptions): Promise<RoutePlan[]> {
   const endpoint =
     process.env.NEXT_PUBLIC_VALHALLA_URL?.trim() || DEFAULT_VALHALLA_URL;
@@ -184,6 +209,7 @@ export async function fetchRoutes({
     ],
     mode,
     alternates,
+    { tolls: avoidTolls, highways: avoidHighways, ferries: avoidFerries },
   );
 
   const data = await postValhalla(endpoint, request, signal);
@@ -271,6 +297,11 @@ export async function fetchRoutes({
               ],
               mode,
               0,
+              {
+                tolls: avoidTolls,
+                highways: avoidHighways,
+                ferries: avoidFerries,
+              },
             ),
             signal,
           );
@@ -342,6 +373,9 @@ export interface FetchDetourOptions {
   heading?: number;
   /** Duración máxima aceptable: la alternativa debe batir al ETA con tráfico. */
   maxDurationSeconds: number;
+  avoidTolls?: boolean;
+  avoidHighways?: boolean;
+  avoidFerries?: boolean;
 }
 
 /**
@@ -356,6 +390,9 @@ export async function fetchDetourRoute({
   destinationLabel,
   heading,
   maxDurationSeconds,
+  avoidTolls,
+  avoidHighways,
+  avoidFerries,
 }: FetchDetourOptions): Promise<RoutePlan | null> {
   let best: RoutePlan | null = null;
 
@@ -370,6 +407,9 @@ export async function fetchDetourRoute({
         alternates: 0,
         heading,
         viaPoint: via,
+        avoidTolls,
+        avoidHighways,
+        avoidFerries,
       });
       const plan = plans[0];
       if (!plan) continue;
