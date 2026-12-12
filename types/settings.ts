@@ -31,6 +31,8 @@ export interface VoiceSettings {
   pitch: number;
   volume: number;
   language: "es-ES" | "es-MX" | "es-419";
+  /** Voz concreta elegida por el usuario (voiceURI); null = automática. */
+  voiceURI: string | null;
 }
 
 export interface AppSettings {
@@ -51,6 +53,8 @@ export interface AppSettings {
   keepScreenOn: boolean;
   reduceMotion: boolean;
   highContrast: boolean;
+  /** Texto grande (escala la interfaz un 25 % vía font-size raíz). */
+  largeText: boolean;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -61,6 +65,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
     pitch: 1,
     volume: 1,
     language: "es-ES",
+    voiceURI: null,
   },
   units: "metric",
   autoRecalc: true,
@@ -74,6 +79,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   keepScreenOn: true,
   reduceMotion: false,
   highContrast: false,
+  largeText: false,
 };
 
 const ESRI_ATTRIBUTION = "© Esri, HERE, Garmin, © OpenStreetMap contributors";

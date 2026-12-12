@@ -100,6 +100,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     root.dataset.reduceMotion = state.reduceMotion ? "true" : "false";
     root.dataset.highContrast = state.highContrast ? "true" : "false";
+    root.dataset.largeText = state.largeText ? "true" : "false";
     root.dataset.mapStyle = state.mapStyle;
   }, [state]);
 

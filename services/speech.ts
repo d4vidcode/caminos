@@ -42,9 +42,21 @@ function loadVoices(): void {
   if (!synth) return;
 
   cachedVoices = synth.getVoices();
-  let bestScore = -1;
   preferredVoice = null;
 
+  // La voz concreta elegida por el usuario manda sobre la puntuación
+  // automática; si no existe en este dispositivo, se puntúa como siempre.
+  if (config.voiceURI) {
+    const chosen = cachedVoices.find(
+      (voice) => voice.voiceURI === config.voiceURI,
+    );
+    if (chosen) {
+      preferredVoice = chosen;
+      return;
+    }
+  }
+
+  let bestScore = -1;
   for (const voice of cachedVoices) {
     const score = scoreVoice(voice);
     if (score > bestScore) {
@@ -61,6 +73,7 @@ function loadVoices(): void {
  */
 export function configureSpeech(next: Partial<VoiceSettings>): void {
   const previousLanguage = config.language;
+  const previousVoiceURI = config.voiceURI;
   const previousEnabled = config.enabled;
   config = { ...config, ...next };
 
@@ -68,7 +81,11 @@ export function configureSpeech(next: Partial<VoiceSettings>): void {
     stopSpeech();
   }
 
-  if (initialized && config.language !== previousLanguage) {
+  if (
+    initialized &&
+    (config.language !== previousLanguage ||
+      config.voiceURI !== previousVoiceURI)
+  ) {
     loadVoices();
   }
 }
@@ -104,6 +121,43 @@ export function primeSpeech(): void {
 
 export function speechSupported(): boolean {
   return getSynth() !== null;
+}
+
+export interface VoiceOption {
+  name: string;
+  lang: string;
+  voiceURI: string;
+  localService: boolean;
+}
+
+/** Voces instaladas en el dispositivo (sin duplicados por voiceURI). */
+export function listVoiceOptions(): VoiceOption[] {
+  const synth = getSynth();
+  if (!synth) return [];
+
+  const seen = new Set<string>();
+  const options: VoiceOption[] = [];
+  for (const voice of synth.getVoices()) {
+    if (!voice.voiceURI || seen.has(voice.voiceURI)) continue;
+    seen.add(voice.voiceURI);
+    options.push({
+      name: voice.name,
+      lang: voice.lang,
+      voiceURI: voice.voiceURI,
+      localService: voice.localService,
+    });
+  }
+  return options;
+}
+
+/** Suscripción a la llegada asíncrona de la lista de voces; devuelve la baja. */
+export function onVoicesChanged(callback: () => void): () => void {
+  const synth = getSynth();
+  if (!synth || typeof synth.addEventListener !== "function") {
+    return () => undefined;
+  }
+  synth.addEventListener("voiceschanged", callback);
+  return () => synth.removeEventListener("voiceschanged", callback);
 }
 
 export interface SpeakOptions {

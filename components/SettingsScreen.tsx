@@ -1,11 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useSettings } from "@/contexts/SettingsContext";
 import { OfflineZones } from "@/components/OfflineZones";
 import { useWakeLock } from "@/hooks/useWakeLock";
-import { speak } from "@/services/speech";
+import {
+  listVoiceOptions,
+  onVoicesChanged,
+  primeSpeech,
+  speak,
+  type VoiceOption,
+} from "@/services/speech";
 import { mapStylePreviewUrl } from "@/types/settings";
 import { formatDistance } from "@/utils/format";
 import {
@@ -52,6 +58,30 @@ export function SettingsScreen({
   const { supported: wakeLockSupported } = useWakeLock(false);
   const [testingVoice, setTestingVoice] = useState(false);
   const [resetConfirm, setResetConfirm] = useState(false);
+  const [voiceOptions, setVoiceOptions] = useState<VoiceOption[]>([]);
+
+  // La lista de voces TTS llega de forma asíncrona: se pide al abrir la
+  // pestaña de voz y se refresca cuando el dispositivo las publica.
+  useEffect(() => {
+    if (activeTab !== "voice") return;
+    primeSpeech();
+    const refresh = () => setVoiceOptions(listVoiceOptions());
+    refresh();
+    const unsubscribe = onVoicesChanged(refresh);
+    const retry = window.setTimeout(refresh, 800);
+    return () => {
+      unsubscribe();
+      window.clearTimeout(retry);
+    };
+  }, [activeTab]);
+
+  const spanishVoices = voiceOptions.filter((voice) =>
+    voice.lang.toLowerCase().startsWith("es"),
+  );
+  const storedVoiceURI = settings.voice.voiceURI;
+  const storedVoiceMissing =
+    storedVoiceURI != null &&
+    !voiceOptions.some((voice) => voice.voiceURI === storedVoiceURI);
 
   const tabs = [
     { id: "map", label: "Mapa", icon: RouteIcon },
@@ -318,6 +348,45 @@ export function SettingsScreen({
                     </label>
                   </div>
 
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="voice-concrete"
+                      className="block font-medium text-white"
+                    >
+                      Voz concreta
+                    </label>
+                    <select
+                      id="voice-concrete"
+                      value={settings.voice.voiceURI ?? ""}
+                      onChange={(e) =>
+                        setVoice({
+                          voiceURI: e.target.value || null,
+                        })
+                      }
+                      className="min-h-[44px] w-full rounded-xl border border-ink-line bg-ink-850 px-3 py-2 text-sm font-medium text-white focus:border-neon focus:outline-none"
+                    >
+                      <option value="">Automática (recomendada)</option>
+                      {storedVoiceMissing && storedVoiceURI ? (
+                        <option value={storedVoiceURI}>
+                          {storedVoiceURI} (guardada, no disponible aquí)
+                        </option>
+                      ) : null}
+                      {spanishVoices.map((voice) => (
+                        <option key={voice.voiceURI} value={voice.voiceURI}>
+                          {voice.name} · {voice.lang}
+                          {voice.localService ? " · en el dispositivo" : ""}
+                        </option>
+                      ))}
+                    </select>
+                    <p className="text-[11px] leading-snug text-muted">
+                      {voiceOptions.length === 0
+                        ? "Cargando las voces de tu dispositivo…"
+                        : spanishVoices.length === 0
+                          ? "Este dispositivo no ofrece voces en español: se usará la voz automática."
+                          : "Elige una voz concreta o deja la automática, que selecciona la mejor voz en español de tu dispositivo. Pulsa «Probar voz» para escucharla."}
+                    </p>
+                  </div>
+
                   <button
                     type="button"
                     onClick={testVoice}
@@ -566,6 +635,22 @@ export function SettingsScreen({
                         onChange={(e) => setBoolean("highContrast", e.target.checked)}
                         className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#3ecf8e] cursor-pointer"
                         aria-label="Alto contraste forzado"
+                      />
+                    </label>
+
+<label className="flex items-center justify-between cursor-pointer">
+                      <div>
+                        <p className="font-medium text-white">Texto grande</p>
+                        <p className="text-sm text-muted">
+                          Agranda todos los textos de la interfaz un 25 %
+                        </p>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={settings.largeText}
+                        onChange={(e) => setBoolean("largeText", e.target.checked)}
+                        className="h-5 w-5 shrink-0 rounded border-ink-line bg-ink-850 accent-[#3ecf8e] cursor-pointer"
+                        aria-label="Texto grande"
                       />
                     </label>
 

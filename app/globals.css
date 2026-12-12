@@ -297,3 +297,9 @@ html[data-high-contrast="true"] .bg-ink-900,
 html[data-high-contrast="true"] .bg-ink-950 {
   background-color: #000000;
 }
+
+/* Texto grande (accesibilidad): Tailwind v4 deriva tamaños y espaciados de
+   rem, así que subir el font-size raíz escala la interfaz ~25 %. */
+html[data-large-text="true"] {
+  font-size: 125%;
+}

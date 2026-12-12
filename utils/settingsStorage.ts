@@ -81,6 +81,11 @@ export async function loadSettings(): Promise<Partial<AppSettings> | null> {
         pitch: readNumber(storedVoice, "pitch", fallback.pitch, 0.5, 2),
         volume: readNumber(storedVoice, "volume", fallback.volume, 0, 1),
         language,
+        voiceURI:
+          typeof storedVoice.voiceURI === "string" &&
+          storedVoice.voiceURI.length > 0
+            ? storedVoice.voiceURI
+            : null,
       };
     }
 
@@ -151,6 +156,11 @@ export async function loadSettings(): Promise<Partial<AppSettings> | null> {
       parsed,
       "highContrast",
       DEFAULT_SETTINGS.highContrast,
+    );
+    valid.largeText = readBoolean(
+      parsed,
+      "largeText",
+      DEFAULT_SETTINGS.largeText,
     );
 
     return valid;

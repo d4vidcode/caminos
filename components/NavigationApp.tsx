@@ -77,6 +77,12 @@ function NavigationAppInner() {
   const [resume, setResume] = useState<CachedRoute | null>(null);
   const [favorites, setFavorites] = useState<Favorites>(loadFavorites);
   const [recents, setRecents] = useState<StoredPlace[]>(loadRecents);
+  // Atajo PWA («Ir a casa» / «Ir al trabajo» del icono): slot pendiente de
+  // aplicar cuando el favorito y el origen (GPS) estén disponibles.
+  const [shortcutGo, setShortcutGo] = useState<FavoriteSlot | null>(null);
+  const shortcutAppliedRef = useRef(false);
+  const shortcutSearchedRef = useRef(false);
+  const shortcutWarnedRef = useRef(false);
 
   const showToast = useToast();
 
@@ -222,8 +228,24 @@ function NavigationAppInner() {
   // Va antes de la localización automática para que el origen compartido
   // (source "search") no lo pise el fix GPS al resolverse.
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const go = params.get("go");
+    if (go === "home" || go === "work") {
+      setShortcutGo(go);
+    } else if (go != null) {
+      // Valor desconocido: se ignora y se limpia de la URL.
+      window.history.replaceState(null, "", window.location.pathname);
+      return;
+    }
+
     const shared = parseShareParams(window.location.search);
-    if (!shared) return;
+    if (!shared) {
+      // Sin enlace compartido, el parámetro del atajo ya se consumió arriba.
+      if (go === "home" || go === "work") {
+        window.history.replaceState(null, "", window.location.pathname);
+      }
+      return;
+    }
     setOrigin(shared.origin);
     setDestination(shared.destination);
     if (shared.mode) setMode(shared.mode);
@@ -360,6 +382,46 @@ function NavigationAppInner() {
     },
     [destination, mode, origin, showToast],
   );
+
+  // Atajo PWA: aplica el favorito como destino y, en cuanto haya origen
+  // (normalmente el GPS automático), calcula la ruta directamente.
+  useEffect(() => {
+    if (!shortcutGo) return;
+
+    const slotLabel = shortcutGo === "home" ? "Casa" : "Trabajo";
+    const favorite = favorites[shortcutGo];
+
+    if (!favorite) {
+      if (!shortcutWarnedRef.current) {
+        shortcutWarnedRef.current = true;
+        showToast(`Todavía no tienes guardado ${slotLabel}`, {
+          description: `Escribe el destino una vez y mantén pulsado el chip ${slotLabel} para guardarlo.`,
+        });
+      }
+      setShortcutGo(null);
+      return;
+    }
+
+    const favoritePlace: Place = { ...favorite, source: "search" };
+
+    if (!destination || placeKey(destination) !== placeKey(favoritePlace)) {
+      if (!shortcutAppliedRef.current) {
+        shortcutAppliedRef.current = true;
+        setDestination(favoritePlace);
+      } else {
+        // El usuario cambió el destino a mano mientras llegaba el origen:
+        // el atajo deja de mandar.
+        setShortcutGo(null);
+      }
+      return;
+    }
+
+    if (origin && !shortcutSearchedRef.current) {
+      shortcutSearchedRef.current = true;
+      setShortcutGo(null);
+      void searchRoutes({ origin, destination: favoritePlace });
+    }
+  }, [shortcutGo, favorites, destination, origin, searchRoutes, showToast]);
 
   const handleModeChange = (nextMode: TravelMode) => {
     if (nextMode === mode) return;

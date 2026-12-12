@@ -36,6 +36,32 @@
   ],
   "shortcuts": [
     {
+      "name": "Ir a casa",
+      "short_name": "Casa",
+      "description": "Calcular la ruta hasta tu casa guardada",
+      "url": "/?go=home",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Ir al trabajo",
+      "short_name": "Trabajo",
+      "description": "Calcular la ruta hasta tu trabajo guardado",
+      "url": "/?go=work",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
       "name": "Planificar ruta",
       "short_name": "Ruta",
       "description": "Abrir la planificación de una nueva ruta",
