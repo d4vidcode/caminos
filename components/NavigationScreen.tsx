@@ -279,13 +279,13 @@ export function NavigationScreen({
               ? "Volver a centrar el mapa en tu posición"
               : "Centrar mapa en tu posición"
           }
-          className={`caminos-safe-right absolute top-3 z-20 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border shadow-lg transition-colors ${
+          className={`caminos-safe-right absolute top-3 z-20 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border shadow-lg transition-colors lg:h-12 lg:w-12 ${
             freeView
               ? "border-neon bg-neon text-ink-950"
               : "border-white/15 bg-ink-950/85 text-white"
           } ${snapshot.position ? "" : "opacity-40"}`}
         >
-          <CrosshairIcon className="h-6 w-6" />
+          <CrosshairIcon className="h-5 w-5 lg:h-6 lg:w-6" />
         </button>
 
         {snapshot.detourOffer && !snapshot.recalculating ? (
@@ -329,18 +329,6 @@ export function NavigationScreen({
           </div>
         ) : null}
 
-        {freeView && !snapshot.detourOffer ? (
-          <button
-            type="button"
-            onClick={handleRecenter}
-            disabled={!snapshot.position}
-            className="absolute bottom-12 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full bg-neon px-4 py-2.5 text-[13px] font-bold text-ink-950 shadow-xl disabled:opacity-40"
-          >
-            <CrosshairIcon className="h-4 w-4" />
-            Centrar en mi posición
-          </button>
-        ) : null}
-
         {!showSettings ? (
           <Button
             type="button"
@@ -348,7 +336,7 @@ export function NavigationScreen({
             variant="ghost"
             size="sm"
             aria-label="Abrir configuración"
-            className="caminos-safe-left absolute top-12 z-20 h-12 w-12 shrink-0 rounded-full border border-white/15 bg-ink-950/85 text-white shadow-lg"
+            className="caminos-safe-left absolute top-12 z-20 h-10 w-10 shrink-0 rounded-full border border-white/15 bg-ink-950/85 text-white shadow-lg lg:h-12 lg:w-12"
           >
             <GearIcon className="h-5 w-5" />
           </Button>
