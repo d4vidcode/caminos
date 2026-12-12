@@ -8,7 +8,13 @@ import { MapView } from "@/components/MapView";
 import { NavigationBanner } from "@/components/NavigationBanner";
 import { NavigationBottomBar } from "@/components/NavigationBottomBar";
 import { SettingsScreen } from "@/components/SettingsScreen";
-import { AlertIcon, CrosshairIcon, GearIcon } from "@/components/icons";
+import {
+  AlertIcon,
+  CrosshairIcon,
+  GearIcon,
+  MotorcycleIcon,
+  WalkIcon,
+} from "@/components/icons";
 import { useMapStyle, useSettings } from "@/contexts/SettingsContext";
 import { useNavigation } from "@/hooks/useNavigation";
 import { primeSpeech, speak, stopSpeech } from "@/services/speech";
@@ -29,6 +35,99 @@ interface NavigationScreenProps {
   onFinish: () => void;
 }
 
+/**
+ * Coche visto desde arriba con sombreado pseudo-3D (gradientes laterales,
+ * lunas oscuras, techo claro, sombra en el suelo). El frente apunta arriba:
+ * al escorzarlo con el pitch del mapa inclinado parece tumbado sobre el plano.
+ * Los ids de gradiente son únicos porque el icono se monta una sola vez.
+ */
+function CarTopViewIcon() {
+  return (
+    <svg
+      viewBox="0 0 48 48"
+      className="h-[54px] w-[54px]"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <linearGradient id="caminos-car-body" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#8cebbd" />
+          <stop offset="0.45" stopColor="#3ecf8e" />
+          <stop offset="1" stopColor="#17915c" />
+        </linearGradient>
+        <linearGradient id="caminos-car-roof" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#a9f3cd" />
+          <stop offset="0.5" stopColor="#55dc9f" />
+          <stop offset="1" stopColor="#25a96e" />
+        </linearGradient>
+        <linearGradient id="caminos-car-glass" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#cfe8ff" />
+          <stop offset="0.55" stopColor="#5b7fa3" />
+          <stop offset="1" stopColor="#2c4258" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="24" cy="26.5" rx="14.5" ry="19" fill="#000000" opacity="0.35" />
+      <g fill="#0b0e13">
+        <rect x="9.5" y="11" width="4.5" height="9" rx="2" />
+        <rect x="34" y="11" width="4.5" height="9" rx="2" />
+        <rect x="9.5" y="28" width="4.5" height="9" rx="2" />
+        <rect x="34" y="28" width="4.5" height="9" rx="2" />
+      </g>
+      <rect
+        x="12"
+        y="6"
+        width="24"
+        height="36"
+        rx="7"
+        fill="url(#caminos-car-body)"
+        stroke="#07402b"
+        strokeWidth="1.2"
+      />
+      <path
+        d="M15.5 15h17l1.5 6h-20Z"
+        fill="url(#caminos-car-glass)"
+        stroke="#16283c"
+        strokeWidth="0.8"
+      />
+      <rect
+        x="16"
+        y="22"
+        width="16"
+        height="10"
+        rx="3"
+        fill="url(#caminos-car-roof)"
+        stroke="#07402b"
+        strokeWidth="0.8"
+      />
+      <path
+        d="M16.5 33.5h15l1 4.5h-17Z"
+        fill="url(#caminos-car-glass)"
+        stroke="#16283c"
+        strokeWidth="0.8"
+      />
+      <g fill="#25a96e" stroke="#07402b" strokeWidth="0.7">
+        <rect x="10.2" y="18.5" width="3" height="4" rx="1.2" />
+        <rect x="34.8" y="18.5" width="3" height="4" rx="1.2" />
+      </g>
+      <g fill="#fff3b0" stroke="#c9a93f" strokeWidth="0.7">
+        <ellipse cx="16" cy="8.6" rx="2.4" ry="1.6" />
+        <ellipse cx="32" cy="8.6" rx="2.4" ry="1.6" />
+      </g>
+      <g fill="#ff6b6b">
+        <rect x="13.8" y="39.6" width="4.6" height="1.9" rx="0.9" />
+        <rect x="29.6" y="39.6" width="4.6" height="1.9" rx="0.9" />
+      </g>
+      <path
+        d="M15.5 10v27"
+        stroke="#ffffff"
+        strokeOpacity="0.4"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function NavigationScreen({
   route,
   online,
@@ -45,9 +144,9 @@ export function NavigationScreen({
   const recalcErrorTimer = useRef<number | null>(null);
   const { settings, setVoice } = useSettings();
   const { style } = useMapStyle();
-  // La flecha centrada se escorza como los iconos de suelo en los mapas
-  // inclinados: tilt CSS de Neón Violeta (48°) o pitch de Mapa Inter (65°,
-  // solo si MapLibre está activo con WebGL2; si no, Leaflet plano).
+  // El distintivo centrado (coche/moto/peatón) se escorza como los iconos de
+  // suelo en los mapas inclinados: tilt CSS de Neón Violeta (48°) o pitch de
+  // Mapa Inter (65°, solo si MapLibre está activo con WebGL2; si no, plano).
   const hasWebGL2 = useMemo(() => {
     try {
       return Boolean(document.createElement("canvas").getContext("webgl2"));
@@ -55,7 +154,7 @@ export function NavigationScreen({
       return false;
     }
   }, []);
-  const arrowSquash =
+  const badgeSquash =
     style.id === "neon-violet"
       ? Math.cos((48 * Math.PI) / 180)
       : style.id === "mapa-inter" && hasWebGL2
@@ -269,22 +368,15 @@ export function NavigationScreen({
         <div className="pointer-events-none absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2">
           <div
             className="flex h-[62px] w-[62px] items-center justify-center rounded-full border border-white/15 bg-ink-950/55 transition-transform duration-300"
-            style={{ transform: `scaleY(${arrowSquash.toFixed(3)})` }}
+            style={{ transform: `scaleY(${badgeSquash.toFixed(3)})` }}
           >
-            <svg
-              viewBox="0 0 44 44"
-              className="h-9 w-9"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path
-                d="M22 4 L36 38 L22 31.5 L8 38 Z"
-                fill="#3ecf8e"
-                stroke="#09090b"
-                strokeWidth="3"
-                strokeLinejoin="round"
-              />
-            </svg>
+            {route.mode === "auto" ? (
+              <CarTopViewIcon />
+            ) : route.mode === "motorcycle" ? (
+              <MotorcycleIcon className="h-11 w-11 text-[#3ecf8e]" />
+            ) : (
+              <WalkIcon className="h-11 w-11 text-[#3ecf8e]" />
+            )}
           </div>
         </div>
         ) : null}
