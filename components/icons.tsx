@@ -7,17 +7,20 @@ import {
   Crosshair,
   Flag,
   Footprints,
+  Fuel,
   History,
   Home,
   MapPin,
   Navigation,
   Palette,
+  Pill,
   Plus,
   RefreshCw,
   Route,
   Search,
   Settings,
   Share2,
+  SquareParking,
   TriangleAlert,
   Volume2,
   VolumeX,
@@ -50,6 +53,9 @@ export const HomeIcon = Home;
 export const WorkIcon = Briefcase;
 export const HistoryIcon = History;
 export const ShareIcon = Share2;
+export const FuelIcon = Fuel;
+export const PillIcon = Pill;
+export const ParkingIcon = SquareParking;
 
 // Lucide no tiene icono de moto: se conserva el SVG propio con el mismo
 // estilo de trazo (24x24, stroke 2, currentColor).

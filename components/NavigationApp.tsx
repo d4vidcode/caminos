@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { NavigationScreen } from "@/components/NavigationScreen";
 import { PlannerScreen, type GpsStatus } from "@/components/PlannerScreen";
+import type { StopViaPoint } from "@/components/RouteStops";
 import { SettingsProvider } from "@/contexts/SettingsContext";
 import { ToastProvider, useToast } from "@/components/ToastProvider";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
@@ -18,6 +19,7 @@ import { primeSpeech, speak } from "@/services/speech";
 import { fetchRoutes, routingErrorMessage } from "@/services/valhalla";
 import type {
   CachedRoute,
+  LatLng,
   Place,
   RoutePlan,
   TravelMode,
@@ -51,6 +53,9 @@ interface SearchOverrides {
   origin?: Place;
   destination?: Place;
   mode?: TravelMode;
+  /** Punto de paso intermedio (parada elegida): fuerza la ruta por ahí. */
+  viaPoint?: LatLng;
+  viaLabel?: string;
 }
 
 function NavigationAppInner() {
@@ -262,6 +267,16 @@ function NavigationAppInner() {
       const key = routeCacheKey(from, to, searchMode, avoids);
 
       if (typeof navigator !== "undefined" && !navigator.onLine) {
+        if (overrides.viaPoint) {
+          // Con parada no vale la ruta directa cacheada: mostrar otra ruta
+          // etiquetada como “con parada” sería engañoso. Error explícito.
+          setError(
+            "Sin conexión: no se puede recalcular pasando por la parada.",
+          );
+          setLoading(false);
+          return;
+        }
+
         const cached = await getCachedRouteOptions(key);
         if (controller.signal.aborted) return;
 
@@ -285,7 +300,8 @@ function NavigationAppInner() {
         destination: to,
         mode: searchMode,
         destinationLabel: to.label,
-        alternates: 3,
+        alternates: overrides.viaPoint ? 0 : 3,
+        viaPoint: overrides.viaPoint,
         signal: controller.signal,
         avoidTolls: avoids.tolls,
         avoidHighways: avoids.highways,
@@ -301,12 +317,16 @@ function NavigationAppInner() {
         success: (routes: RoutePlan[]) => {
           setPlans(routes);
           setSelectedRouteId(routes[0].id);
-          setRecents((previous) => {
-            const next = addRecents(previous, [to, from]);
-            if (next !== previous) saveRecents(next);
-            return next;
-          });
-          void cacheRouteOptions(key, routes);
+          if (!overrides.viaPoint) {
+            // Una ruta con parada no debe contaminar la caché de la ruta
+            // directa A→B ni los recientes: se guardaría como si fuera directa.
+            setRecents((previous) => {
+              const next = addRecents(previous, [to, from]);
+              if (next !== previous) saveRecents(next);
+              return next;
+            });
+            void cacheRouteOptions(key, routes);
+          }
           // Poblar la caché de teselas del corredor para navegar sin conexión.
           // NavigationAppInner está fuera del SettingsProvider: se lee el estilo guardado.
           void loadSettings()
@@ -318,6 +338,12 @@ function NavigationAppInner() {
             )
             .catch(() => undefined);
           setLoading(false);
+          if (overrides.viaPoint) {
+            return [
+              "Ruta con parada calculada",
+              overrides.viaLabel ?? "Pasando por la parada elegida",
+            ];
+          }
           return [
             "Ruta calculada",
             `${routes.length} alternativa${routes.length > 1 ? "s" : ""} encontrada${routes.length > 1 ? "s" : ""}`,
@@ -345,6 +371,14 @@ function NavigationAppInner() {
       setSelectedRouteId(null);
       void searchRoutes({ mode: nextMode });
     }
+  };
+
+  const handleSearchRouteVia = (stop: StopViaPoint) => {
+    if (!origin || !destination) return;
+    void searchRoutes({
+      viaPoint: { lat: stop.lat, lng: stop.lng },
+      viaLabel: stop.label,
+    });
   };
 
   const clearPlans = () => {
@@ -542,6 +576,7 @@ function NavigationAppInner() {
           onUseMyLocationForField={handleUseMyLocationForField}
           onSearchRoutes={() => void searchRoutes()}
           onSelectRoute={setSelectedRouteId}
+          onSearchRouteVia={handleSearchRouteVia}
           favorites={favorites}
           recents={recents}
           onApplyStoredPlace={handleApplyStoredPlace}

@@ -11,6 +11,7 @@ import type {
 } from "@/types/navigation";
 import { MapView } from "@/components/MapView";
 import { RouteCards } from "@/components/RouteCards";
+import { RouteStops, type StopViaPoint } from "@/components/RouteStops";
 import { SearchBox } from "@/components/SearchBox";
 import { SettingsScreen } from "@/components/SettingsScreen";
 import { TransportPicker } from "@/components/TransportPicker";
@@ -75,6 +76,8 @@ interface PlannerScreenProps {
   onUseMyLocationForField: (field: "origin" | "destination") => void;
   onSearchRoutes: () => void;
   onSelectRoute: (routeId: string) => void;
+  /** Recalcula la ruta pasando por la parada elegida (Overpass). */
+  onSearchRouteVia?: (stop: StopViaPoint) => void;
   favorites: Favorites;
   recents: StoredPlace[];
   onApplyStoredPlace: (place: StoredPlace) => void;
@@ -188,6 +191,7 @@ export function PlannerScreen({
   onUseMyLocationForField,
   onSearchRoutes,
   onSelectRoute,
+  onSearchRouteVia,
   favorites,
   recents,
   onApplyStoredPlace,
@@ -710,6 +714,12 @@ export function PlannerScreen({
               selectedRouteId={selectedPlan?.id ?? null}
               onSelect={onSelectRoute}
             />
+          </Card>
+        ) : null}
+
+        {selectedPlan && onSearchRouteVia ? (
+          <Card className="border-ink-line/50 bg-ink-850/50 p-3">
+            <RouteStops plan={selectedPlan} onSelectStop={onSearchRouteVia} />
           </Card>
         ) : null}
             </div>
