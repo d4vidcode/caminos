@@ -43,10 +43,12 @@ const DEFAULT_CENTER: LatLng = { lat: 40.4168, lng: -3.7038 };
 const ROUTE_ACCENT = "#3ecf8e";
 const ROUTE_ALT = "#aeb9c9";
 const ROUTE_ALT_CASING = "#0b0e13";
-/** Línea rosa neón del estilo Neón Violeta: tubo con halo y centro claro. */
+/** Línea rosa neón del estilo Neón Violeta: color sólido, sin bordes. */
 const ROUTE_NEON = "#ff2fb3";
-const ROUTE_NEON_HIGHLIGHT = "#ffe0f5";
-const ROUTE_NEON_CASING = "#20082f";
+/** Alternativas en Neón Violeta: sólido apagado, distinguible de la principal. */
+const ROUTE_NEON_ALT = "#c084fc";
+/** Tramo recorrido en Neón Violeta: sólido claro sobre la ruta. */
+const ROUTE_NEON_TRAVELED = "#ffe0f5";
 /** Cada modo se dibuja con un patrón reconocible: coche continua, moto guiones, a pie punteada. */
 const MODE_DASH: Record<TravelMode, string | undefined> = {
   auto: undefined,
@@ -163,6 +165,35 @@ const RoutePolyline = memo(function RoutePolyline({
 
   if (!selected) {
     const interactive = Boolean(onSelect);
+    const clickHandlers = interactive
+      ? {
+          click: (event: L.LeafletMouseEvent) => {
+            L.DomEvent.stopPropagation(event.originalEvent);
+            onSelect?.();
+          },
+        }
+      : undefined;
+
+    // Neón Violeta: alternativa en color sólido, sin casing.
+    if (neon) {
+      return (
+        <Polyline
+          positions={positions}
+          pathOptions={{
+            color: ROUTE_NEON_ALT,
+            weight: 5,
+            opacity: 0.9,
+            dashArray,
+            lineCap: "round",
+            lineJoin: "round",
+            interactive,
+          }}
+          smoothFactor={1.4}
+          interactive={interactive}
+          eventHandlers={clickHandlers}
+        />
+      );
+    }
 
     return (
       <>
@@ -193,16 +224,7 @@ const RoutePolyline = memo(function RoutePolyline({
           }}
           smoothFactor={1.4}
           interactive={interactive}
-          eventHandlers={
-            interactive
-              ? {
-                  click: (event: L.LeafletMouseEvent) => {
-                    L.DomEvent.stopPropagation(event.originalEvent);
-                    onSelect?.();
-                  },
-                }
-              : undefined
-          }
+          eventHandlers={clickHandlers}
         />
       </>
     );
@@ -210,27 +232,14 @@ const RoutePolyline = memo(function RoutePolyline({
 
   return (
     <>
-      <Polyline
-        positions={positions}
-        pathOptions={{
-          color: neon ? ROUTE_NEON_CASING : "#04160d",
-          weight: 14,
-          opacity: 0.9,
-          dashArray,
-          lineCap: "round",
-          lineJoin: "round",
-          interactive: false,
-        }}
-        smoothFactor={1.2}
-        interactive={false}
-      />
-      {neon ? (
+      {/* Neón Violeta: sin casing, halo ni centro claro; solo el sólido. */}
+      {neon ? null : (
         <Polyline
           positions={positions}
           pathOptions={{
-            color: ROUTE_NEON,
-            weight: 17,
-            opacity: 0.32,
+            color: "#04160d",
+            weight: 14,
+            opacity: 0.9,
             dashArray,
             lineCap: "round",
             lineJoin: "round",
@@ -239,7 +248,7 @@ const RoutePolyline = memo(function RoutePolyline({
           smoothFactor={1.2}
           interactive={false}
         />
-      ) : null}
+      )}
       <Polyline
         positions={positions}
         pathOptions={{
@@ -254,22 +263,6 @@ const RoutePolyline = memo(function RoutePolyline({
         smoothFactor={1.2}
         interactive={false}
       />
-      {neon ? (
-        <Polyline
-          positions={positions}
-          pathOptions={{
-            color: ROUTE_NEON_HIGHLIGHT,
-            weight: 3,
-            opacity: 0.85,
-            dashArray,
-            lineCap: "round",
-            lineJoin: "round",
-            interactive: false,
-          }}
-          smoothFactor={1.2}
-          interactive={false}
-        />
-      ) : null}
       {pacePolylines.map((line, index) => (
         <Polyline
           key={index}
@@ -837,6 +830,21 @@ export default function MapViewInner({
           {isNavigation &&
           traveledPositions.length > 1 &&
           !(paceSegments && paceSegments.length > 0) ? (
+            isNeonViolet ? (
+              <Polyline
+                positions={traveledPositions}
+                pathOptions={{
+                  color: ROUTE_NEON_TRAVELED,
+                  weight: 5,
+                  opacity: 0.95,
+                  lineCap: "round",
+                  lineJoin: "round",
+                  interactive: false,
+                }}
+                smoothFactor={1.2}
+                interactive={false}
+              />
+            ) : (
             <>
               <Polyline
                 positions={traveledPositions}
@@ -865,6 +873,7 @@ export default function MapViewInner({
                 interactive={false}
               />
             </>
+            )
           ) : null}
 
           {userLocation ? (
