@@ -45,6 +45,22 @@ export function NavigationScreen({
   const recalcErrorTimer = useRef<number | null>(null);
   const { settings, setVoice } = useSettings();
   const { style } = useMapStyle();
+  // La flecha centrada se escorza como los iconos de suelo en los mapas
+  // inclinados: tilt CSS de Neón Violeta (48°) o pitch de Mapa Inter (65°,
+  // solo si MapLibre está activo con WebGL2; si no, Leaflet plano).
+  const hasWebGL2 = useMemo(() => {
+    try {
+      return Boolean(document.createElement("canvas").getContext("webgl2"));
+    } catch {
+      return false;
+    }
+  }, []);
+  const arrowSquash =
+    style.id === "neon-violet"
+      ? Math.cos((48 * Math.PI) / 180)
+      : style.id === "mapa-inter" && hasWebGL2
+        ? Math.cos((65 * Math.PI) / 180)
+        : 1;
   const voiceEnabled = settings.voice.enabled;
 
   const handleUserPan = useCallback(() => setFreeView(true), []);
@@ -251,7 +267,10 @@ export function NavigationScreen({
 
         {!freeView ? (
         <div className="pointer-events-none absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2">
-          <div className="flex h-[62px] w-[62px] items-center justify-center rounded-full border border-white/15 bg-ink-950/55">
+          <div
+            className="flex h-[62px] w-[62px] items-center justify-center rounded-full border border-white/15 bg-ink-950/55 transition-transform duration-300"
+            style={{ transform: `scaleY(${arrowSquash.toFixed(3)})` }}
+          >
             <svg
               viewBox="0 0 44 44"
               className="h-9 w-9"
