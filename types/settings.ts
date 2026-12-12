@@ -6,6 +6,7 @@ export type MapStyleId =
   | "esri-street"
   | "vice-city"
   | "neon-violet"
+  | "mapa-inter"
   | "osm-standard"
   | "opentopo"
   | "cyclosm"
@@ -159,6 +160,19 @@ export const MAP_STYLES: MapStyle[] = [
     maxNativeZoom: 19,
     maxZoom: 19,
     previewColor: "#7c3aed",
+  },
+  {
+    id: "mapa-inter",
+    name: "Mapa Inter",
+    description: "Terreno 3D real con sombras (MapLibre + Mapterhorn, estilo Liberty).",
+    // La vista MapLibre (CDN) aplica Liberty + terreno; esta URL ráster es la
+    // reserva Leaflet (sin WebGL2 o si el CDN falla) y la miniatura.
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+    attribution:
+      "© OpenFreeMap | © OpenStreetMap contributors | Terreno: Mapterhorn",
+    maxNativeZoom: 19,
+    maxZoom: 19,
+    previewColor: "#e8eae4",
   },
   {
     id: "osm-standard",

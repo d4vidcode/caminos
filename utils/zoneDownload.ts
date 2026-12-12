@@ -31,9 +31,11 @@ export const QUALITY_OPTIONS: Array<{
 /**
  * Solo los estilos servidos por Esri (ArcGIS) se ofrecen para descarga de
  * zonas. OpenTopoMap prohíbe copiar/descargar sus teselas para uso offline y
- * la política de tile.openstreetmap.org no permite descarga masiva.
+ * la política de tile.openstreetmap.org no permite descarga masiva; Mapa
+ * Inter es vectorial (MapLibre), así que tampoco aplica.
  */
 export function styleAllowsOfflineDownloads(style: MapStyle): boolean {
+  if (style.id === "mapa-inter") return false;
   try {
     return new URL(style.url).hostname.endsWith("arcgisonline.com");
   } catch {
