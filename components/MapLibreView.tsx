@@ -16,16 +16,16 @@ import type {
 } from "maplibre-gl";
 import MapViewInner, { PACE_COLORS, vehicleIcons } from "./MapViewInner";
 
-// Mapa Inter carga MapLibre desde CDN (módulo ESM de unpkg), igual que el
-// ejemplo oficial de terreno de MapLibre: así el bundle de la app no incluye
-// ~1 MB de WebGL y el worker de módulo se sirve con CORS desde unpkg. El
+// Mapa Inter carga MapLibre desde CDN (módulo ESM de unpkg), igual que los
+// ejemplos oficiales de MapLibre: así el bundle de la app no incluye ~1 MB
+// de WebGL y el módulo resuelve su propio worker junto al .mjs servido por
+// unpkg (NO se llama setWorkerUrl: forzar la URL cross-origin del worker
+// rompe su creación en algunos navegadores y el mapa queda negro). El
 // paquete `maplibre-gl` está solo como devDependency para los tipos TS.
 const MAPLIBRE_CDN =
   "https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl.mjs";
 const MAPLIBRE_CSS_CDN =
   "https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl.css";
-const MAPLIBRE_WORKER_CDN =
-  "https://unpkg.com/maplibre-gl@6.22.0/dist/maplibre-gl-worker.mjs";
 
 type MapLibreModule = typeof import("maplibre-gl");
 type MapLibreMap = InstanceType<MapLibreModule["Map"]>;
@@ -43,18 +43,11 @@ function loadMapLibre(): Promise<MapLibreModule> {
       document.head.appendChild(link);
     }
     const cdnUrl: string = MAPLIBRE_CDN;
+    // Sin setWorkerUrl: el módulo de unpkg resuelve su worker junto al .mjs,
+    // igual que en el snippet oficial que funciona en el navegador.
     maplibrePromise = import(
       /* webpackIgnore: true */ cdnUrl
-    ).then((mod) => {
-      const ml = mod as MapLibreModule;
-      try {
-        ml.setWorkerUrl?.(MAPLIBRE_WORKER_CDN);
-      } catch {
-        // El módulo ya resuelve su worker junto al .mjs; si setWorkerUrl
-        // no existe en esta versión, no pasa nada.
-      }
-      return ml;
-    });
+    ) as Promise<MapLibreModule>;
   }
   return maplibrePromise;
 }
