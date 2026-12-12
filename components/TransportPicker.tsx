@@ -31,7 +31,7 @@ export function TransportPicker({ mode, onChange }: TransportPickerProps) {
     <div
       role="radiogroup"
       aria-label="Modo de transporte"
-      className="grid grid-cols-3 gap-2"
+      className="grid grid-cols-3 gap-1.5 lg:gap-2"
     >
       {MODES.map(({ id, label, detail, Icon }) => {
         const selected = mode === id;
@@ -44,14 +44,14 @@ export function TransportPicker({ mode, onChange }: TransportPickerProps) {
             aria-label={`${label}: ${detail}`}
             title={detail}
             onClick={() => onChange(id)}
-            className={`flex h-12 items-center justify-center gap-1.5 rounded-xl border px-2 py-1.5 transition-colors active:scale-[0.98] cursor-pointer ${
+            className={`flex h-10 items-center justify-center gap-1 rounded-lg border px-1.5 py-1 transition-colors active:scale-[0.98] cursor-pointer lg:h-12 lg:gap-1.5 lg:rounded-xl lg:px-2 lg:py-1.5 ${
               selected
                 ? "border-neon bg-neon text-ink-950 shadow-neon"
                 : "border-ink-line bg-ink-850 text-white hover:border-white/25"
             }`}
           >
-            <Icon className={`h-5 w-5 shrink-0 ${selected ? "text-ink-950" : "text-white"}`} />
-            <span className="text-[13px] font-extrabold leading-none">{label}</span>
+            <Icon className={`h-[18px] w-[18px] shrink-0 lg:h-5 lg:w-5 ${selected ? "text-ink-950" : "text-white"}`} />
+            <span className="text-[12px] font-extrabold leading-none lg:text-[13px]">{label}</span>
           </button>
         );
       })}

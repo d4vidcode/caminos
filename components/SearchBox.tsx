@@ -183,12 +183,12 @@ export function SearchBox({
 
   return (
     <div ref={rootRef} className="relative">
-      <div className="mb-1.5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-muted">
+      <div className="mb-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-muted lg:mb-1.5 lg:gap-2">
         <PinIcon className="h-3.5 w-3.5" />
         {label}
       </div>
 
-      <div className={`flex min-h-[58px] items-center gap-1.5 rounded-2xl border border-ink-line bg-ink-850 px-3 transition-colors focus-within:border-neon/70 ${disabled ? "opacity-60" : ""}`}>
+      <div className={`flex min-h-[48px] items-center gap-1 rounded-xl border border-ink-line bg-ink-850 pl-2.5 pr-1 transition-colors focus-within:border-neon/70 lg:min-h-[58px] lg:gap-1.5 lg:rounded-2xl lg:px-3 ${disabled ? "opacity-60" : ""}`}>
         <input
           ref={inputRef}
           inputMode="search"
@@ -211,7 +211,7 @@ export function SearchBox({
             // Delay to allow click on listbox item
             setTimeout(() => setOpen(false), 200);
           }}
-          className="h-[56px] min-w-0 flex-1 bg-transparent text-[16px] font-medium text-white outline-none placeholder:text-muted/70"
+          className="h-[46px] min-w-0 flex-1 bg-transparent text-[16px] font-medium text-white outline-none placeholder:text-muted/70 lg:h-[56px]"
         />
 
         {loading ? (
@@ -225,7 +225,7 @@ export function SearchBox({
             disabled={myLocationDisabled}
             aria-label={`Usar mi ubicación actual como ${label.toLowerCase()}`}
             title="Usar mi ubicación actual"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-neon transition-colors hover:bg-neon/10 active:scale-95 disabled:opacity-40"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-neon transition-colors hover:bg-neon/10 active:scale-95 disabled:opacity-40 lg:h-11 lg:w-11"
           >
             <CrosshairIcon className="h-5 w-5" />
           </button>
@@ -236,7 +236,7 @@ export function SearchBox({
             type="button"
             onClick={onPickOnMap}
             aria-label={`Seleccionar ${label.toLowerCase()} en el mapa`}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-neon transition-colors hover:bg-neon/10 active:scale-95"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-neon transition-colors hover:bg-neon/10 active:scale-95 lg:h-11 lg:w-11"
           >
             <PinIcon className="h-5 w-5" />
           </button>
@@ -247,7 +247,7 @@ export function SearchBox({
             type="button"
             onClick={clear}
             aria-label={`Borrar ${label.toLowerCase()}`}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-white/10 hover:text-white"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-white/10 hover:text-white lg:h-11 lg:w-11"
           >
             <CloseIcon className="h-4 w-4" />
           </button>

@@ -427,19 +427,19 @@ export function PlannerScreen({
               onClick={() => setSheetExpanded((value) => !value)}
               aria-expanded={sheetExpanded}
               aria-label={sheetExpanded ? "Contraer panel" : "Expandir panel"}
-              className="flex h-9 shrink-0 touch-manipulation items-center justify-center landscape:hidden lg:hidden"
+              className="flex h-7 shrink-0 touch-manipulation items-center justify-center landscape:hidden lg:h-9 lg:hidden"
             >
               <span
                 aria-hidden="true"
                 className={`h-1.5 w-10 rounded-full bg-white/25 transition-transform duration-300 ${sheetExpanded ? "scale-x-75" : ""}`}
               />
             </button>
-            <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 pb-3 max-lg:landscape:pt-5 lg:px-7 lg:pt-3 lg:pb-6">
+            <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pb-3 pt-2 max-lg:landscape:pt-5 lg:space-y-3 lg:px-7 lg:pt-3 lg:pb-6">
         {resume ? (
           <Card
             className="border-neon/35 bg-neon/[0.06] shadow-neon/10"
           >
-            <div className="flex items-start gap-3 p-4">
+            <div className="flex items-start gap-3 p-3 lg:p-4">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-neon/15 text-neon">
                 <NavigationIcon className="h-5 w-5" />
               </div>
@@ -478,18 +478,18 @@ export function PlannerScreen({
           </Card>
         ) : null}
 
-        <Card className="mt-3 border-ink-line/50 bg-ink-850/50">
-          <div className="p-3">
-            <div className="mb-1.5">
-              <h2 className="text-xs font-extrabold uppercase tracking-wide text-muted">Modo de transporte</h2>
+        <Card className="border-ink-line/50 bg-ink-850/50">
+          <div className="p-2 lg:p-3">
+            <div className="lg:mb-1.5">
+              <h2 className="text-xs font-extrabold uppercase tracking-wide text-muted sr-only lg:not-sr-only">Modo de transporte</h2>
             </div>
             <TransportPicker mode={mode} onChange={onModeChange} />
           </div>
         </Card>
 
         <Card className="border-ink-line/50 bg-ink-850/50">
-          <div className="p-3">
-            <div className="mb-3">
+          <div className="p-2 lg:p-3">
+            <div className="mb-2 lg:mb-3">
               <SearchBox
                 label="Origen"
                 placeholder="Calle, ciudad o lugar de salida"
@@ -524,7 +524,7 @@ export function PlannerScreen({
               ) : null}
             </div>
 
-            <div className="relative z-20 -mt-[14px] flex h-0 justify-end pr-1">
+            <div className="relative z-20 mt-1 flex h-0 justify-end pr-1">
               <Button
                 type="button"
                 variant="ghost"
@@ -532,12 +532,13 @@ export function PlannerScreen({
                 onPress={handleSwap}
                 isDisabled={!origin && !destination}
                 aria-label="Intercambiar origen y destino"
-                className="h-11 w-11 shrink-0 rounded-full border border-ink-line bg-ink-800 text-neon"
+                className="h-10 w-10 shrink-0 rounded-full border border-ink-line bg-ink-800 text-neon lg:h-11 lg:w-11"
               >
                 <SwapIcon className="h-[18px] w-[18px]" />
               </Button>
             </div>
 
+            <div className="mt-7">
             <SearchBox
               label="Destino"
               placeholder="¿A dónde quieres ir?"
@@ -552,8 +553,9 @@ export function PlannerScreen({
               onUseMyLocation={() => onUseMyLocationForField("destination")}
               myLocationDisabled={gpsStatus === "locating"}
             />
+            </div>
 
-            <div className="mt-3">
+            <div className="mt-2 lg:mt-3">
               <div className="flex flex-wrap items-center gap-1.5">
                 <FavoriteChip
                   slotLabel="Casa"
@@ -594,7 +596,7 @@ export function PlannerScreen({
                   </span>
                 ))}
               </div>
-              <p className="mt-1.5 text-[10px] leading-snug text-muted">
+              <p className="mt-1.5 hidden text-[10px] leading-snug text-muted min-[400px]:block">
                 Toca un favorito o reciente para ir. Mantén pulsado Casa o
                 Trabajo para guardar el destino actual.
               </p>
@@ -602,7 +604,8 @@ export function PlannerScreen({
           </div>
         </Card>
 
-        <Card className="border-ink-line/50 bg-ink-850/50 p-3">
+        {!(gpsStatus === "ready" && origin?.source === "gps") ? (
+        <Card className="border-ink-line/50 bg-ink-850/50 p-2 lg:p-3">
           <div
             aria-live="polite"
             className={`flex items-start gap-2 rounded-xl px-1 text-xs font-medium transition-colors ${
@@ -661,13 +664,14 @@ export function PlannerScreen({
             )}
           </div>
         </Card>
+        ) : null}
 
         <Button
           type="button"
           onPress={onSearchRoutes}
           isDisabled={!canSearch}
           variant="primary"
-          className="flex min-h-[60px] w-full items-center justify-center gap-2.5 rounded-2xl text-[17px] font-extrabold"
+          className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-xl text-[16px] font-extrabold lg:min-h-[60px] lg:rounded-2xl lg:text-[17px]"
         >
           {loading ? (
             <>
@@ -708,7 +712,7 @@ export function PlannerScreen({
         ) : null}
 
         {plans.length > 0 ? (
-          <Card className="border-ink-line/50 bg-ink-850/50">
+          <Card className="border-ink-line/50 bg-ink-850/50 p-2 lg:p-3">
             <RouteCards
               plans={plans}
               selectedRouteId={selectedPlan?.id ?? null}
@@ -718,7 +722,7 @@ export function PlannerScreen({
         ) : null}
 
         {selectedPlan && onSearchRouteVia ? (
-          <Card className="border-ink-line/50 bg-ink-850/50 p-3">
+          <Card className="border-ink-line/50 bg-ink-850/50 p-2 lg:p-3">
             <RouteStops plan={selectedPlan} onSelectStop={onSearchRouteVia} />
           </Card>
         ) : null}
