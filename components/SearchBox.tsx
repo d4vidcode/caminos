@@ -183,7 +183,7 @@ export function SearchBox({
 
   return (
     <div ref={rootRef} className="relative">
-      <div className="mb-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-muted lg:mb-1.5 lg:gap-2">
+      <div className="mb-0.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-muted lg:mb-1.5 lg:gap-2 lg:text-[11px]">
         <PinIcon className="h-3.5 w-3.5" />
         {label}
       </div>

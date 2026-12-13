@@ -140,7 +140,7 @@ function FavoriteChip({
               ? `${slotLabel}: ${place.label}. Toca para ir; mantén pulsado para actualizar.`
               : `Guardar ${slotLabel} desde el destino actual`
         }
-        className={`flex min-h-[40px] max-w-full touch-manipulation select-none items-center gap-1.5 rounded-full border px-3 text-xs font-bold [-webkit-touch-callout:none] ${
+        className={`flex min-h-[36px] max-w-full touch-manipulation select-none items-center gap-1.5 rounded-full border px-2.5 text-xs font-bold [-webkit-touch-callout:none] lg:min-h-[40px] lg:px-3 ${
           place
             ? "border-neon/30 bg-neon/10 text-white"
             : "border-dashed border-white/20 bg-transparent text-muted"
@@ -446,19 +446,19 @@ export function PlannerScreen({
               onClick={() => setSheetExpanded((value) => !value)}
               aria-expanded={sheetExpanded}
               aria-label={sheetExpanded ? "Contraer panel" : "Expandir panel"}
-              className="flex h-7 shrink-0 touch-manipulation items-center justify-center landscape:hidden lg:h-9 lg:hidden"
+              className="flex h-6 shrink-0 touch-manipulation items-center justify-center landscape:hidden lg:h-9 lg:hidden"
             >
               <span
                 aria-hidden="true"
                 className={`h-1.5 w-10 rounded-full bg-white/25 transition-transform duration-300 ${sheetExpanded ? "scale-x-75" : ""}`}
               />
             </button>
-            <div className="min-h-0 flex-1 space-y-2 overflow-y-auto px-3 pb-3 pt-2 max-lg:landscape:pt-5 lg:space-y-3 lg:px-7 lg:pt-3 lg:pb-6">
+            <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto px-2 pb-2 pt-1 max-lg:landscape:pt-5 lg:space-y-3 lg:px-7 lg:pt-3 lg:pb-6">
         {resume ? (
           <Card
             className="border-neon/35 bg-neon/[0.06] shadow-neon/10"
           >
-            <div className="flex items-start gap-3 p-3 lg:p-4">
+            <div className="flex items-start gap-2 p-2 lg:p-4">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-neon/15 text-neon">
                 <NavigationIcon className="h-5 w-5" />
               </div>
@@ -498,8 +498,8 @@ export function PlannerScreen({
         ) : null}
 
         <Card className="border-ink-line/50 bg-ink-850/50">
-          <div className="p-2 lg:p-3">
-            <div className="mb-2 lg:mb-3">
+          <div className="p-1.5 lg:p-3">
+            <div className="mb-1 lg:mb-3">
               <SearchBox
                 label="Origen"
                 placeholder="Calle, ciudad o lugar de salida"
@@ -516,7 +516,7 @@ export function PlannerScreen({
                 myLocationDisabled={gpsStatus === "locating"}
               />
               {origin?.source === "gps" ? (
-                <Card className="mt-1.5 border-neon/20 bg-neon/[0.04] p-2">
+                <Card className="mt-1 border-neon/20 bg-neon/[0.04] px-1.5 py-1 lg:p-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="flex min-w-0 items-center gap-1.5 text-[11px] font-medium text-muted">
                       <CrosshairIcon className="h-3.5 w-3.5 shrink-0 text-neon" />
@@ -565,7 +565,7 @@ export function PlannerScreen({
             />
             </div>
 
-            <div className="mt-2 lg:mt-3">
+            <div className="mt-1.5 lg:mt-3">
               <div className="flex flex-wrap items-center gap-1.5">
                 <FavoriteChip
                   slotLabel="Casa"
@@ -588,11 +588,11 @@ export function PlannerScreen({
                 {recents.map((place) => (
                   <span
                     key={placeKey(place)}
-                    className="flex max-w-full items-center gap-0.5 rounded-full border border-ink-line bg-ink-800 py-0.5 pl-3 pr-1 text-xs font-semibold text-white/85"
+                    className="flex max-w-full items-center gap-0.5 rounded-full border border-ink-line bg-ink-800 py-0.5 pl-2.5 pr-1 text-xs font-semibold text-white/85 lg:pl-3"
                   >
                     <button
                       type="button"
-                      className="flex min-h-[36px] min-w-0 touch-manipulation items-center gap-1.5"
+                      className="flex min-h-[32px] min-w-0 touch-manipulation items-center gap-1.5 lg:min-h-[36px]"
                       onClick={() => onApplyStoredPlace(place)}
                       aria-label={`Ir a ${place.label}`}
                     >
@@ -633,7 +633,7 @@ export function PlannerScreen({
                 ))}
                 <button
                   type="button"
-                  className={`flex min-h-[36px] shrink-0 touch-manipulation items-center rounded-full border px-3 text-xs font-bold ${
+                  className={`flex min-h-[32px] shrink-0 touch-manipulation items-center rounded-full border px-2.5 text-xs font-bold lg:min-h-[36px] lg:px-3 ${
                     placesEditing
                       ? "border-neon bg-neon text-ink-950"
                       : "border-ink-line bg-ink-800 text-white/85"
@@ -644,7 +644,7 @@ export function PlannerScreen({
                   {placesEditing ? "Listo" : "Editar"}
                 </button>
               </div>
-              <p className="mt-1.5 hidden text-[10px] leading-snug text-muted min-[400px]:block">
+              <p className="mt-1 hidden text-[10px] leading-snug text-muted min-[400px]:block">
                 {placesEditing
                   ? "Editando: toca Casa o Trabajo para guardar el destino actual, la ✕ roja lo borra y los iconos guardan un reciente como favorito."
                   : "Toca un favorito o reciente para ir. Mantén pulsado Casa o Trabajo para guardar el destino actual; Editar borra y asigna favoritos."}
@@ -654,7 +654,7 @@ export function PlannerScreen({
         </Card>
 
         {!(gpsStatus === "ready" && origin?.source === "gps") ? (
-        <Card className="border-ink-line/50 bg-ink-850/50 p-2 lg:p-3">
+        <Card className="border-ink-line/50 bg-ink-850/50 px-1.5 py-1.5 lg:p-3">
           <div
             aria-live="polite"
             className={`flex items-start gap-2 rounded-xl px-1 text-xs font-medium transition-colors ${
@@ -717,7 +717,7 @@ export function PlannerScreen({
 
         {error ? (
           <Card className="border-alert/35 bg-alert/[0.08]">
-            <div className="flex items-start gap-3 p-3.5">
+            <div className="flex items-start gap-2 p-2 lg:p-3.5">
               <AlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-alert" />
               <span className="min-w-0 flex-1 leading-snug text-sm text-white">{error}</span>
               <Button
@@ -735,7 +735,7 @@ export function PlannerScreen({
         ) : null}
 
         {plans.length > 0 ? (
-          <Card className="border-ink-line/50 bg-ink-850/50 p-2 lg:p-3">
+          <Card className="border-ink-line/50 bg-ink-850/50 px-1.5 py-1.5 lg:p-3">
             <RouteCards
               plans={plans}
               selectedRouteId={selectedPlan?.id ?? null}
@@ -745,14 +745,14 @@ export function PlannerScreen({
         ) : null}
 
         {selectedPlan && onSearchRouteVia ? (
-          <Card className="border-ink-line/50 bg-ink-850/50 p-2 lg:p-3">
+          <Card className="border-ink-line/50 bg-ink-850/50 px-1.5 py-1.5 lg:p-3">
             <RouteStops plan={selectedPlan} onSelectStop={onSearchRouteVia} />
           </Card>
         ) : null}
             </div>
 
             <div
-              className={`shrink-0 border-t border-ink-line bg-ink-900 px-3 pt-2 lg:px-7 ${
+              className={`shrink-0 border-t border-ink-line bg-ink-900 px-2 pt-1.5 lg:px-7 lg:pt-2 ${
                 selectedPlan
                   ? "pb-2 lg:pb-3"
                   : "pb-[max(12px,env(safe-area-inset-bottom))] lg:pb-4"
@@ -764,7 +764,7 @@ export function PlannerScreen({
                   onPress={onSearchRoutes}
                   isDisabled={!canSearch}
                   variant="primary"
-                  className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-xl text-[16px] font-extrabold lg:min-h-[60px] lg:rounded-2xl lg:text-[17px]"
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-xl text-[16px] font-extrabold lg:min-h-[60px] lg:rounded-2xl lg:text-[17px]"
                 >
                   {loading ? (
                     <>
@@ -788,7 +788,7 @@ export function PlannerScreen({
             </div>
 
             {selectedPlan ? (
-              <div className="shrink-0 border-t border-ink-line bg-ink-900 px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] lg:px-7">
+              <div className="shrink-0 border-t border-ink-line bg-ink-900 px-2 pt-2 pb-[max(12px,env(safe-area-inset-bottom))] lg:px-7 lg:pt-3">
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">
