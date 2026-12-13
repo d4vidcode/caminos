@@ -511,7 +511,7 @@ function NavigationAppInner() {
 
     if (!candidate) {
       showToast("Todavía no hay un destino que guardar", {
-        description: `Busca un destino y luego mantén pulsado ${slotLabel} para guardarlo aquí.`,
+        description: `Busca un destino y luego toca ${slotLabel} en modo Editar para guardarlo aquí.`,
       });
       return;
     }
@@ -525,6 +525,25 @@ function NavigationAppInner() {
     showToast(`${slotLabel} guardado`, {
       description: candidate.label,
     });
+  };
+
+  const handleClearFavorite = (slot: FavoriteSlot) => {
+    const slotLabel = slot === "home" ? "Casa" : "Trabajo";
+    const removed = favorites[slot];
+    const next: Favorites = { ...favorites, [slot]: null };
+    setFavorites(next);
+    saveFavorites(next);
+    showToast(`${slotLabel} borrado`, {
+      description: removed?.label ?? "Favorito vacío",
+    });
+  };
+
+  const handleAssignFavoritePlace = (slot: FavoriteSlot, place: StoredPlace) => {
+    const slotLabel = slot === "home" ? "Casa" : "Trabajo";
+    const next: Favorites = { ...favorites, [slot]: place };
+    setFavorites(next);
+    saveFavorites(next);
+    showToast(`${slotLabel} guardado`, { description: place.label });
   };
 
   const handleRemoveRecent = (place: StoredPlace) => {
@@ -673,6 +692,8 @@ function NavigationAppInner() {
           recents={recents}
           onApplyStoredPlace={handleApplyStoredPlace}
           onAssignFavorite={handleAssignFavorite}
+          onClearFavorite={handleClearFavorite}
+          onAssignFavoritePlace={handleAssignFavoritePlace}
           onRemoveRecent={handleRemoveRecent}
           onStartNavigation={handleStartNavigation}
           onDismissError={() => setError(null)}

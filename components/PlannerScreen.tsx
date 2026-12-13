@@ -78,6 +78,8 @@ interface PlannerScreenProps {
   recents: StoredPlace[];
   onApplyStoredPlace: (place: StoredPlace) => void;
   onAssignFavorite: (slot: FavoriteSlot) => void;
+  onClearFavorite: (slot: FavoriteSlot) => void;
+  onAssignFavoritePlace: (slot: FavoriteSlot, place: StoredPlace) => void;
   onRemoveRecent: (place: StoredPlace) => void;
   onStartNavigation: () => void;
   onDismissError: () => void;
@@ -94,14 +96,18 @@ function FavoriteChip({
   slotLabel,
   place,
   icon,
+  editing,
   onApply,
   onAssign,
+  onClear,
 }: {
   slotLabel: string;
   place: StoredPlace | null;
   icon: ReactNode;
+  editing: boolean;
   onApply: (place: StoredPlace) => void;
   onAssign: () => void;
+  onClear: () => void;
 }) {
   const timerRef = useRef<number | null>(null);
   const longPressedRef = useRef(false);
@@ -124,43 +130,58 @@ function FavoriteChip({
   };
 
   return (
-    <button
-      type="button"
-      aria-label={
-        place
-          ? `${slotLabel}: ${place.label}. Toca para ir; mantén pulsado para actualizar.`
-          : `Guardar ${slotLabel} desde el destino actual`
-      }
-      className={`flex min-h-[40px] max-w-full touch-manipulation select-none items-center gap-1.5 rounded-full border px-3 text-xs font-bold [-webkit-touch-callout:none] ${
-        place
-          ? "border-neon/30 bg-neon/10 text-white"
-          : "border-dashed border-white/20 bg-transparent text-muted"
-      }`}
-      onPointerDown={startLongPress}
-      onPointerUp={clearTimer}
-      onPointerLeave={clearTimer}
-      onPointerCancel={clearTimer}
-      onContextMenu={(event) => {
-        event.preventDefault();
-        onAssign();
-      }}
-      onClick={() => {
-        if (longPressedRef.current) {
-          longPressedRef.current = false;
-          return;
+    <span className="flex max-w-full items-center gap-0.5">
+      <button
+        type="button"
+        aria-label={
+          editing
+            ? `Guardar el destino actual como ${slotLabel}`
+            : place
+              ? `${slotLabel}: ${place.label}. Toca para ir; mantén pulsado para actualizar.`
+              : `Guardar ${slotLabel} desde el destino actual`
         }
-        if (place) onApply(place);
-        else onAssign();
-      }}
-    >
-      <span className={`shrink-0 ${place ? "text-neon" : "text-muted"}`}>
-        {icon}
-      </span>
-      <span className="truncate">
-        {place ? `${slotLabel} · ${place.label}` : slotLabel}
-      </span>
-      {!place ? <PlusIcon className="h-3.5 w-3.5 shrink-0" /> : null}
-    </button>
+        className={`flex min-h-[40px] max-w-full touch-manipulation select-none items-center gap-1.5 rounded-full border px-3 text-xs font-bold [-webkit-touch-callout:none] ${
+          place
+            ? "border-neon/30 bg-neon/10 text-white"
+            : "border-dashed border-white/20 bg-transparent text-muted"
+        }`}
+        onPointerDown={startLongPress}
+        onPointerUp={clearTimer}
+        onPointerLeave={clearTimer}
+        onPointerCancel={clearTimer}
+        onContextMenu={(event) => {
+          event.preventDefault();
+          onAssign();
+        }}
+        onClick={() => {
+          if (longPressedRef.current) {
+            longPressedRef.current = false;
+            return;
+          }
+          if (editing) onAssign();
+          else if (place) onApply(place);
+          else onAssign();
+        }}
+      >
+        <span className={`shrink-0 ${place ? "text-neon" : "text-muted"}`}>
+          {icon}
+        </span>
+        <span className="truncate">
+          {place ? `${slotLabel} · ${place.label}` : slotLabel}
+        </span>
+        {!place ? <PlusIcon className="h-3.5 w-3.5 shrink-0" /> : null}
+      </button>
+      {editing && place ? (
+        <button
+          type="button"
+          className="flex h-8 w-8 shrink-0 touch-manipulation items-center justify-center rounded-full border border-red-300/30 bg-red-500/10 text-red-200"
+          onClick={onClear}
+          aria-label={`Borrar ${slotLabel}: ${place.label}`}
+        >
+          <CloseIcon className="h-3.5 w-3.5" />
+        </button>
+      ) : null}
+    </span>
   );
 }
 
@@ -190,6 +211,8 @@ export function PlannerScreen({
   recents,
   onApplyStoredPlace,
   onAssignFavorite,
+  onClearFavorite,
+  onAssignFavoritePlace,
   onRemoveRecent,
   onStartNavigation,
   onDismissError,
@@ -237,6 +260,7 @@ export function PlannerScreen({
     }
   };
   const [showSettings, setShowSettings] = useState(false);
+  const [placesEditing, setPlacesEditing] = useState(false);
   const [sheetExpanded, setSheetExpanded] = useState(false);
   const [showMapConfirm, setShowMapConfirm] = useState(false);
   const [pendingSelection, setPendingSelection] = useState<"origin" | "destination" | null>(null);
@@ -547,15 +571,19 @@ export function PlannerScreen({
                   slotLabel="Casa"
                   place={favorites.home}
                   icon={<HomeIcon className="h-4 w-4" />}
+                  editing={placesEditing}
                   onApply={onApplyStoredPlace}
                   onAssign={() => onAssignFavorite("home")}
+                  onClear={() => onClearFavorite("home")}
                 />
                 <FavoriteChip
                   slotLabel="Trabajo"
                   place={favorites.work}
                   icon={<WorkIcon className="h-4 w-4" />}
+                  editing={placesEditing}
                   onApply={onApplyStoredPlace}
                   onAssign={() => onAssignFavorite("work")}
+                  onClear={() => onClearFavorite("work")}
                 />
                 {recents.map((place) => (
                   <span
@@ -579,12 +607,47 @@ export function PlannerScreen({
                     >
                       <CloseIcon className="h-3.5 w-3.5" />
                     </button>
+                    {placesEditing ? (
+                      <>
+                        <button
+                          type="button"
+                          className="flex h-8 w-8 shrink-0 touch-manipulation items-center justify-center rounded-full border border-neon/30 bg-neon/10 text-neon"
+                          onClick={() => onAssignFavoritePlace("home", place)}
+                          aria-label={`Guardar ${place.label} como Casa`}
+                          title="Guardar como Casa"
+                        >
+                          <HomeIcon className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          className="flex h-8 w-8 shrink-0 touch-manipulation items-center justify-center rounded-full border border-neon/30 bg-neon/10 text-neon"
+                          onClick={() => onAssignFavoritePlace("work", place)}
+                          aria-label={`Guardar ${place.label} como Trabajo`}
+                          title="Guardar como Trabajo"
+                        >
+                          <WorkIcon className="h-3.5 w-3.5" />
+                        </button>
+                      </>
+                    ) : null}
                   </span>
                 ))}
+                <button
+                  type="button"
+                  className={`flex min-h-[36px] shrink-0 touch-manipulation items-center rounded-full border px-3 text-xs font-bold ${
+                    placesEditing
+                      ? "border-neon bg-neon text-ink-950"
+                      : "border-ink-line bg-ink-800 text-white/85"
+                  }`}
+                  onClick={() => setPlacesEditing((value) => !value)}
+                  aria-pressed={placesEditing}
+                >
+                  {placesEditing ? "Listo" : "Editar"}
+                </button>
               </div>
               <p className="mt-1.5 hidden text-[10px] leading-snug text-muted min-[400px]:block">
-                Toca un favorito o reciente para ir. Mantén pulsado Casa o
-                Trabajo para guardar el destino actual.
+                {placesEditing
+                  ? "Editando: toca Casa o Trabajo para guardar el destino actual, la ✕ roja lo borra y los iconos guardan un reciente como favorito."
+                  : "Toca un favorito o reciente para ir. Mantén pulsado Casa o Trabajo para guardar el destino actual; Editar borra y asigna favoritos."}
               </p>
             </div>
           </div>
