@@ -136,10 +136,12 @@ async function downloadWithConcurrency(urls: string[]): Promise<void> {
  * las URLs ya cacheadas se saltan. No bloquea la UI.
  */
 export async function prefetchRouteTiles(
-  shape: LatLng[],
+  shape: LatLng[] | LatLng[][],
   style: MapStyle,
 ): Promise<void> {
-  if (shouldSkipPrefetch() || shape.length < 2) return;
+  const shapes = Array.isArray(shape[0]) ? (shape as LatLng[][]) : [shape as LatLng[]];
+  const usable = shapes.filter((item) => item.length >= 2);
+  if (shouldSkipPrefetch() || usable.length === 0) return;
 
   let alreadyCached = new Set<string>();
   try {
@@ -149,10 +151,18 @@ export async function prefetchRouteTiles(
     // Sin Cache Storage disponible: se descarga igualmente vía SW/red.
   }
 
-  const wanted = [
-    ...collectTiles(style, shape, CORRIDOR_ZOOMS, true),
-    ...collectTiles(style, shape, ROUTE_ZOOMS, false),
-  ].filter((url) => !alreadyCached.has(url));
+  // La primera forma (ruta principal) manda en el orden; el tope global
+  // recorta primero el corredor de las alternativas.
+  const wantedSet = new Set<string>();
+  for (const item of usable) {
+    for (const url of collectTiles(style, item, CORRIDOR_ZOOMS, true)) {
+      wantedSet.add(url);
+    }
+    for (const url of collectTiles(style, item, ROUTE_ZOOMS, false)) {
+      wantedSet.add(url);
+    }
+  }
+  const wanted = [...wantedSet].filter((url) => !alreadyCached.has(url));
 
   if (wanted.length === 0) return;
   await downloadWithConcurrency(wanted.slice(0, MAX_PREFETCH_TILES));

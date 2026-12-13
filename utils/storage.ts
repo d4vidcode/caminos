@@ -11,8 +11,16 @@ const DB_VERSION = 1;
 const STORE = "navigation";
 const ACTIVE_KEY = "active";
 const ROUTE_CACHE_KEY = "last-route-options";
+const ROUTE_CACHE_STORE_KEY = "route-cache-v2";
 const ACTIVE_TTL_MS = 6 * 60 * 60 * 1000;
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+/** 7 días: una ruta habitual (casa/trabajo) sigue sirviendo offline una semana. */
+const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+/** Trayectos distintos que se conservan (el más reciente primero). */
+const MAX_CACHED_ROUTE_SETS = 6;
+/** Origen GPS a ±750 m sigue siendo «el mismo trayecto» buscando offline. */
+const NEAREST_ORIGIN_METERS = 750;
+/** Destino a ±300 m (suele ser el mismo pin de favorito/reciente). */
+const NEAREST_DESTINATION_METERS = 300;
 
 let dbPromise: Promise<IDBDatabase | null> | null = null;
 
@@ -173,30 +181,158 @@ export async function clearActiveRoute(): Promise<void> {
   lsDelete(ACTIVE_KEY);
 }
 
+interface StoredRouteCacheEntry {
+  key: string;
+  plans: RoutePlan[];
+  savedAt: number;
+  origin: LatLng;
+  destination: LatLng;
+  mode: TravelMode;
+  avoids: { tolls: boolean; highways: boolean; ferries: boolean };
+}
+
+function parseAvoidsFromKey(key: string) {
+  const match = /\|evita:t([01])h([01])f([01])/.exec(key);
+  return {
+    tolls: match?.[1] === "1",
+    highways: match?.[2] === "1",
+    ferries: match?.[3] === "1",
+  };
+}
+
+function haversineMeters(a: LatLng, b: LatLng): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 6_371_000 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+}
+
+function isUsableEntry(entry: StoredRouteCacheEntry): boolean {
+  return Boolean(
+    entry &&
+      entry.key &&
+      entry.plans?.length &&
+      entry.plans.every(isValidPlan) &&
+      entry.origin &&
+      entry.destination &&
+      Date.now() - entry.savedAt <= CACHE_TTL_MS,
+  );
+}
+
+/** Entradas guardadas; migra la entrada única antigua si aún existe. */
+async function loadRouteCacheEntries(): Promise<StoredRouteCacheEntry[]> {
+  const stored =
+    (await idbGet<StoredRouteCacheEntry[]>(ROUTE_CACHE_STORE_KEY)) ??
+    lsGet<StoredRouteCacheEntry[]>(ROUTE_CACHE_STORE_KEY);
+  if (Array.isArray(stored)) {
+    return stored.filter(isUsableEntry).slice(0, MAX_CACHED_ROUTE_SETS);
+  }
+
+  const legacy =
+    (await idbGet<RouteCacheEntry & { key: string }>(ROUTE_CACHE_KEY)) ??
+    lsGet<RouteCacheEntry & { key: string }>(ROUTE_CACHE_KEY);
+  if (!legacy?.key || !legacy.plans?.length || !legacy.plans.every(isValidPlan)) {
+    return [];
+  }
+  const first = legacy.plans[0];
+  return [
+    {
+      key: legacy.key,
+      plans: legacy.plans,
+      savedAt: legacy.savedAt,
+      origin: first.origin,
+      destination: first.destination,
+      mode: first.mode,
+      avoids: parseAvoidsFromKey(legacy.key),
+    },
+  ].filter(isUsableEntry);
+}
+
+async function saveRouteCacheEntries(
+  entries: StoredRouteCacheEntry[],
+): Promise<void> {
+  const saved = await idbSet(ROUTE_CACHE_STORE_KEY, entries);
+  if (!saved) lsSet(ROUTE_CACHE_STORE_KEY, entries);
+}
+
 export async function cacheRouteOptions(
   key: string,
   plans: RoutePlan[],
 ): Promise<void> {
   if (!plans.length) return;
-  const value: RouteCacheEntry & { key: string } = {
+  const first = plans[0];
+  const entry: StoredRouteCacheEntry = {
     key,
     plans,
     savedAt: Date.now(),
+    origin: first.origin,
+    destination: first.destination,
+    mode: first.mode,
+    avoids: parseAvoidsFromKey(key),
   };
-  const saved = await idbSet(ROUTE_CACHE_KEY, value);
-  if (!saved) lsSet(ROUTE_CACHE_KEY, value);
+  const existing = (await loadRouteCacheEntries()).filter(
+    (item) => item.key !== key,
+  );
+  await saveRouteCacheEntries([entry, ...existing].slice(0, MAX_CACHED_ROUTE_SETS));
 }
 
 export async function getCachedRouteOptions(
   key: string,
 ): Promise<RouteCacheEntry | null> {
-  const stored =
-    (await idbGet<RouteCacheEntry & { key: string }>(ROUTE_CACHE_KEY)) ??
-    lsGet<RouteCacheEntry & { key: string }>(ROUTE_CACHE_KEY);
+  const entries = await loadRouteCacheEntries();
+  const found = entries.find((entry) => entry.key === key);
+  return found ? { plans: found.plans, savedAt: found.savedAt } : null;
+}
 
-  if (!stored || stored.key !== key) return null;
-  if (Date.now() - stored.savedAt > CACHE_TTL_MS) return null;
-  if (!stored.plans?.length || !stored.plans.every(isValidPlan)) return null;
+/**
+ * Fallback offline por cercanía: el origen GPS nunca coincide al metro con la
+ * vez anterior, así que la clave exacta (redondeo a ~100 m) falla a menudo.
+ * Exige mismo modo y mismos evitares, origen a ≤750 m y destino a ≤300 m.
+ */
+export async function getNearestCachedRouteOptions(
+  origin: LatLng,
+  destination: LatLng,
+  mode: TravelMode,
+  avoids?: { tolls?: boolean; highways?: boolean; ferries?: boolean },
+): Promise<RouteCacheEntry | null> {
+  const entries = await loadRouteCacheEntries();
+  let best: { entry: StoredRouteCacheEntry; score: number } | null = null;
 
-  return { plans: stored.plans, savedAt: stored.savedAt };
+  for (const entry of entries) {
+    if (entry.mode !== mode) continue;
+    if (
+      avoids &&
+      (entry.avoids.tolls !== Boolean(avoids.tolls) ||
+        entry.avoids.highways !== Boolean(avoids.highways) ||
+        entry.avoids.ferries !== Boolean(avoids.ferries))
+    ) {
+      continue;
+    }
+    const originDist = haversineMeters(origin, entry.origin);
+    const destinationDist = haversineMeters(destination, entry.destination);
+    if (
+      originDist > NEAREST_ORIGIN_METERS ||
+      destinationDist > NEAREST_DESTINATION_METERS
+    ) {
+      continue;
+    }
+    const score = originDist + destinationDist * 2;
+    if (!best || score < best.score) best = { entry, score };
+  }
+
+  return best ? { plans: best.entry.plans, savedAt: best.entry.savedAt } : null;
+}
+
+/** Pide almacenamiento persistente para que Android no expulse zonas/cachés. */
+export async function requestPersistentStorage(): Promise<void> {
+  try {
+    if (typeof navigator !== "undefined" && navigator.storage?.persist) {
+      await navigator.storage.persist();
+    }
+  } catch {
+    // Sin efecto: la caché sigue funcionando mientras el sistema la tolere.
+  }
 }

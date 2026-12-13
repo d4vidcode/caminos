@@ -17,7 +17,11 @@ import {
 } from "@/services/geolocation";
 import { reverseAddress } from "@/services/nominatim";
 import { primeSpeech, speak } from "@/services/speech";
-import { fetchRoutes, routingErrorMessage } from "@/services/valhalla";
+import {
+  fetchRoutes,
+  RoutingError,
+  routingErrorMessage,
+} from "@/services/valhalla";
 import type {
   CachedRoute,
   LatLng,
@@ -29,7 +33,9 @@ import {
   cacheRouteOptions,
   clearActiveRoute,
   getCachedRouteOptions,
+  getNearestCachedRouteOptions,
   loadActiveRoute,
+  requestPersistentStorage,
   routeCacheKey,
   saveActiveRoute,
 } from "@/utils/storage";
@@ -92,6 +98,7 @@ function NavigationAppInner() {
 
   useEffect(() => {
     let cancelled = false;
+    void requestPersistentStorage();
     loadActiveRoute()
       .then((entry) => {
         if (!cancelled && entry) setResume(entry);
@@ -300,7 +307,9 @@ function NavigationAppInner() {
           return;
         }
 
-        const cached = await getCachedRouteOptions(key);
+        const cached =
+          (await getCachedRouteOptions(key)) ??
+          (await getNearestCachedRouteOptions(from, to, searchMode, avoids));
         if (controller.signal.aborted) return;
 
         if (cached) {
@@ -318,6 +327,9 @@ function NavigationAppInner() {
         return;
       }
 
+      // Si la petición falla por red/timeout (túnel, sin datos) aunque
+      // navigator.onLine diga que hay conexión, se sirve la ruta guardada.
+      let servedFromCache = false;
       const promise = fetchRoutes({
         origin: from,
         destination: to,
@@ -329,18 +341,32 @@ function NavigationAppInner() {
         avoidTolls: avoids.tolls,
         avoidHighways: avoids.highways,
         avoidFerries: avoids.ferries,
-      }).then((result) => {
-        if (controller.signal.aborted) throw new Error("Aborted");
-        if (!result.length) throw new Error("Sin rutas");
-        return result;
-      });
+      })
+        .then((result) => {
+          if (controller.signal.aborted) throw new Error("Aborted");
+          if (!result.length) throw new Error("Sin rutas");
+          return result;
+        })
+        .catch(async (error: unknown) => {
+          if (overrides.viaPoint || controller.signal.aborted) throw error;
+          const offlineCapable =
+            error instanceof RoutingError &&
+            (error.code === "network" || error.code === "timeout");
+          if (!offlineCapable) throw error;
+          const cached =
+            (await getCachedRouteOptions(key)) ??
+            (await getNearestCachedRouteOptions(from, to, searchMode, avoids));
+          if (!cached || controller.signal.aborted) throw error;
+          servedFromCache = true;
+          return cached.plans;
+        });
 
       showToast.promise(promise, {
         loading: "Calculando ruta",
         success: (routes: RoutePlan[]) => {
           setPlans(routes);
           setSelectedRouteId(routes[0].id);
-          if (!overrides.viaPoint) {
+          if (!overrides.viaPoint && !servedFromCache) {
             // Una ruta con parada no debe contaminar la caché de la ruta
             // directa A→B ni los recientes: se guardaría como si fuera directa.
             setRecents((previous) => {
@@ -350,17 +376,26 @@ function NavigationAppInner() {
             });
             void cacheRouteOptions(key, routes);
           }
-          // Poblar la caché de teselas del corredor para navegar sin conexión.
+          // Poblar la caché de teselas del corredor de TODAS las alternativas
+          // para navegar sin conexión elija la que elija el usuario.
           // NavigationAppInner está fuera del SettingsProvider: se lee el estilo guardado.
-          void loadSettings()
-            .then((saved) =>
-              prefetchRouteTiles(
-                routes[0].shape,
-                getMapStyle(saved?.mapStyle ?? "esri-dark"),
-              ),
-            )
-            .catch(() => undefined);
+          if (!servedFromCache) {
+            void loadSettings()
+              .then((saved) =>
+                prefetchRouteTiles(
+                  routes.map((plan) => plan.shape),
+                  getMapStyle(saved?.mapStyle ?? "esri-dark"),
+                ),
+              )
+              .catch(() => undefined);
+          }
           setLoading(false);
+          if (servedFromCache) {
+            return [
+              "Sin conexión con el servidor de rutas",
+              "Mostrando la ruta guardada para este trayecto",
+            ];
+          }
           if (overrides.viaPoint) {
             return [
               "Ruta con parada calculada",
