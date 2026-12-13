@@ -11,7 +11,7 @@ import type {
 import { MapView } from "@/components/MapView";
 import { RouteCards } from "@/components/RouteCards";
 import { RouteStops, type StopViaPoint } from "@/components/RouteStops";
-import { SearchBox } from "@/components/SearchBox";
+import { SearchBox, type StoredSearchPlace } from "@/components/SearchBox";
 import { SettingsScreen } from "@/components/SettingsScreen";
 import {
   AlertIcon,
@@ -221,6 +221,22 @@ export function PlannerScreen({
 }: PlannerScreenProps) {
   const selectedPlan =
     plans.find((plan) => plan.id === selectedRouteId) ?? plans[0] ?? null;
+  // Favoritos + recientes para el desplegable de búsqueda (también offline).
+  const storedPlaces: StoredSearchPlace[] = [
+    ...(favorites.home
+      ? [{ place: favorites.home, kind: "home" as const }]
+      : []),
+    ...(favorites.work
+      ? [{ place: favorites.work, kind: "work" as const }]
+      : []),
+    ...recents
+      .filter(
+        (place) =>
+          (!favorites.home || placeKey(place) !== placeKey(favorites.home)) &&
+          (!favorites.work || placeKey(place) !== placeKey(favorites.work)),
+      )
+      .map((place) => ({ place, kind: "recent" as const })),
+  ];
   const canSearch = Boolean(origin && destination) && !loading;
 
   const handleSwap = () => {
@@ -514,6 +530,7 @@ export function PlannerScreen({
                 variant="origin"
                 onUseMyLocation={() => onUseMyLocationForField("origin")}
                 myLocationDisabled={gpsStatus === "locating"}
+                storedPlaces={storedPlaces}
               />
               {origin?.source === "gps" ? (
                 <Card className="mt-1 border-neon/20 bg-neon/[0.04] px-1.5 py-1 lg:p-2">
@@ -562,6 +579,7 @@ export function PlannerScreen({
               near={userLocation ?? (origin ? { lat: origin.lat, lng: origin.lng } : null)}
               onUseMyLocation={() => onUseMyLocationForField("destination")}
               myLocationDisabled={gpsStatus === "locating"}
+              storedPlaces={storedPlaces}
             />
             </div>
 
