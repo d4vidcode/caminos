@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import { useSettings } from "@/contexts/SettingsContext";
 import { OfflineZones } from "@/components/OfflineZones";
+import { TransportPicker } from "@/components/TransportPicker";
 import { testWakeLock, useWakeLock } from "@/hooks/useWakeLock";
 import {
   listVoiceOptions,
@@ -46,6 +47,7 @@ export function SettingsScreen({
     settings,
     availableStyles,
     setMapStyle,
+    setTravelMode,
     setVoice,
     setUnits,
     setBoolean,
@@ -426,6 +428,19 @@ export function SettingsScreen({
                   <p className="text-sm text-muted">
                     Ajusta cómo reacciona la app a desvíos y recálculos de ruta.
                   </p>
+                </section>
+
+                <section className="space-y-3 border-t border-ink-line/50 pt-4">
+                  <div>
+                    <h3 className="text-base font-extrabold text-white">Modo de transporte</h3>
+                    <p className="text-sm text-muted">
+                      Se usa al calcular rutas en el planificador.
+                    </p>
+                  </div>
+                  <TransportPicker
+                    mode={settings.travelMode}
+                    onChange={setTravelMode}
+                  />
                 </section>
 
                 <section className="space-y-4 border-t border-ink-line/50 pt-4">

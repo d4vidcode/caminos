@@ -4,6 +4,7 @@ import { DEFAULT_SETTINGS, MAP_STYLES } from "@/types/settings";
 const STORAGE_KEY = "caminos:settings";
 
 const MAP_STYLE_IDS = new Set<string>(MAP_STYLES.map((style) => style.id));
+const TRAVEL_MODES = new Set(["auto", "motorcycle", "pedestrian"]);
 const LANGUAGES = new Set(["es-ES", "es-MX", "es-419"]);
 
 function isBrowser(): boolean {
@@ -90,6 +91,13 @@ export async function loadSettings(): Promise<Partial<AppSettings> | null> {
             ? storedVoice.voiceURI
             : null,
       };
+    }
+
+    if (
+      typeof parsed.travelMode === "string" &&
+      TRAVEL_MODES.has(parsed.travelMode)
+    ) {
+      valid.travelMode = parsed.travelMode as AppSettings["travelMode"];
     }
 
     if (parsed.units === "metric" || parsed.units === "imperial") {

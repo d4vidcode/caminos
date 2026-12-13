@@ -68,7 +68,6 @@ interface SearchOverrides {
 function NavigationAppInner() {
   const online = useOnlineStatus();
 
-  const [mode, setMode] = useState<TravelMode>("auto");
   const [origin, setOrigin] = useState<Place | null>(null);
   const [destination, setDestination] = useState<Place | null>(null);
   const [userLocation, setUserLocation] = useState<Place | null>(null);
@@ -90,6 +89,8 @@ function NavigationAppInner() {
   const shortcutAppliedRef = useRef(false);
   const shortcutSearchedRef = useRef(false);
   const shortcutWarnedRef = useRef(false);
+  // Modo de un enlace compartido: manda sobre el de Ajustes en esta sesión.
+  const sharedModeRef = useRef<TravelMode | null>(null);
 
   const showToast = useToast();
 
@@ -256,7 +257,7 @@ function NavigationAppInner() {
     }
     setOrigin(shared.origin);
     setDestination(shared.destination);
-    if (shared.mode) setMode(shared.mode);
+    if (shared.mode) sharedModeRef.current = shared.mode;
     window.history.replaceState(null, "", window.location.pathname);
   }, []);
 
@@ -271,7 +272,6 @@ function NavigationAppInner() {
     async (overrides: SearchOverrides = {}) => {
       const from = overrides.origin ?? origin;
       const to = overrides.destination ?? destination;
-      const searchMode = overrides.mode ?? mode;
 
       if (!from || !to) {
         setError("Necesitas un origen y un destino para calcular la ruta.");
@@ -293,6 +293,12 @@ function NavigationAppInner() {
         highways: savedSettings?.avoidHighways ?? false,
         ferries: savedSettings?.avoidFerries ?? false,
       };
+      // Modo: override explícito > enlace compartido > Ajustes > auto.
+      const searchMode: TravelMode =
+        overrides.mode ??
+        sharedModeRef.current ??
+        savedSettings?.travelMode ??
+        "auto";
 
       const key = routeCacheKey(from, to, searchMode, avoids);
 
@@ -416,7 +422,7 @@ function NavigationAppInner() {
         },
       });
     },
-    [destination, mode, origin, showToast],
+    [destination, origin, showToast],
   );
 
   // Atajo PWA: aplica el favorito como destino y, en cuanto haya origen
@@ -458,18 +464,6 @@ function NavigationAppInner() {
       void searchRoutes({ origin, destination: favoritePlace });
     }
   }, [shortcutGo, favorites, destination, origin, searchRoutes, showToast]);
-
-  const handleModeChange = (nextMode: TravelMode) => {
-    if (nextMode === mode) return;
-    setMode(nextMode);
-    setError(null);
-
-    if (plans.length > 0 && origin && destination) {
-      setPlans([]);
-      setSelectedRouteId(null);
-      void searchRoutes({ mode: nextMode });
-    }
-  };
 
   const handleSearchRouteVia = (stop: StopViaPoint) => {
     if (!origin || !destination) return;
@@ -655,7 +649,6 @@ function NavigationAppInner() {
       ) : (
         <PlannerScreen
           online={online}
-          mode={mode}
           origin={origin}
           destination={destination}
           userLocation={userLocation}
@@ -667,7 +660,6 @@ function NavigationAppInner() {
           loading={loading}
           error={error}
           resume={resume}
-          onModeChange={handleModeChange}
           onOriginSelect={handleOriginSelect}
           onDestinationSelect={handleDestinationSelect}
           onClearOrigin={handleClearOrigin}

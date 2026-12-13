@@ -7,14 +7,12 @@ import type {
   LatLng,
   Place,
   RoutePlan,
-  TravelMode,
 } from "@/types/navigation";
 import { MapView } from "@/components/MapView";
 import { RouteCards } from "@/components/RouteCards";
 import { RouteStops, type StopViaPoint } from "@/components/RouteStops";
 import { SearchBox } from "@/components/SearchBox";
 import { SettingsScreen } from "@/components/SettingsScreen";
-import { TransportPicker } from "@/components/TransportPicker";
 import {
   AlertIcon,
   CheckIcon,
@@ -41,7 +39,7 @@ import {
   formatRelativeTime,
 } from "@/utils/format";
 import { reverseAddress } from "@/services/nominatim";
-import { useMapStyle } from "@/contexts/SettingsContext";
+import { useMapStyle, useSettings } from "@/contexts/SettingsContext";
 import {
   placeKey,
   type FavoriteSlot,
@@ -55,7 +53,6 @@ export type GpsStatus = "idle" | "locating" | "ready" | "error";
 
 interface PlannerScreenProps {
   online: boolean;
-  mode: TravelMode;
   origin: Place | null;
   destination: Place | null;
   userLocation: LatLng | null;
@@ -67,7 +64,6 @@ interface PlannerScreenProps {
   loading: boolean;
   error: string | null;
   resume: CachedRoute | null;
-  onModeChange: (mode: TravelMode) => void;
   onOriginSelect: (place: Place | null) => void;
   onDestinationSelect: (place: Place | null) => void;
   onClearOrigin: () => void;
@@ -170,7 +166,6 @@ function FavoriteChip({
 
 export function PlannerScreen({
   online,
-  mode,
   origin,
   destination,
   userLocation,
@@ -182,7 +177,6 @@ export function PlannerScreen({
   loading,
   error,
   resume,
-  onModeChange,
   onOriginSelect,
   onDestinationSelect,
   onClearOrigin,
@@ -215,7 +209,7 @@ export function PlannerScreen({
   const handleShareRoute = async () => {
     if (!origin || !destination) return;
     const baseUrl = `${window.location.origin}${window.location.pathname}`;
-    const url = buildShareUrl(origin, destination, mode, baseUrl);
+    const url = buildShareUrl(origin, destination, settings.travelMode, baseUrl);
     const text = `Ruta en Caminos: ${origin.label} → ${destination.label}`;
 
     const copyLink = async () => {
@@ -251,6 +245,7 @@ export function PlannerScreen({
   const mapSectionRef = useRef<HTMLElement | null>(null);
   const reverseTokenRef = useRef(0);
   const { style } = useMapStyle();
+  const { settings } = useSettings();
   const showToast = useToast();
 
   const handleMapClick = useCallback((latlng: LatLng) => {
@@ -477,15 +472,6 @@ export function PlannerScreen({
             </div>
           </Card>
         ) : null}
-
-        <Card className="border-ink-line/50 bg-ink-850/50">
-          <div className="p-2 lg:p-3">
-            <div className="lg:mb-1.5">
-              <h2 className="text-xs font-extrabold uppercase tracking-wide text-muted sr-only lg:not-sr-only">Modo de transporte</h2>
-            </div>
-            <TransportPicker mode={mode} onChange={onModeChange} />
-          </div>
-        </Card>
 
         <Card className="border-ink-line/50 bg-ink-850/50">
           <div className="p-2 lg:p-3">

@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import type { AppSettings, MapStyleId } from "@/types/settings";
+import type { TravelMode } from "@/types/navigation";
 import { DEFAULT_SETTINGS, MAP_STYLES } from "@/types/settings";
 import { configureSpeech } from "@/services/speech";
 import { configureUnits } from "@/utils/format";
@@ -19,9 +20,10 @@ import { saveSettings, loadSettings } from "@/utils/settingsStorage";
 type Action =
   | { type: "INIT"; payload: Partial<AppSettings> }
   | { type: "SET_MAP_STYLE"; payload: MapStyleId }
+  | { type: "SET_TRAVEL_MODE"; payload: TravelMode }
   | { type: "SET_VOICE"; payload: Partial<AppSettings["voice"]> }
   | { type: "SET_UNITS"; payload: AppSettings["units"] }
-  | { type: "SET_BOOL"; payload: { key: keyof Omit<AppSettings, "mapStyle" | "voice" | "units">; value: boolean } }
+  | { type: "SET_BOOL"; payload: { key: keyof Omit<AppSettings, "mapStyle" | "travelMode" | "voice" | "units">; value: boolean } }
   | { type: "SET_NUMBER"; payload: { key: "recalcThresholdMeters" | "recalcThresholdDurationMs"; value: number } }
   | { type: "RESET" };
 
@@ -35,6 +37,8 @@ function reducer(state: AppSettings, action: Action): AppSettings {
       };
     case "SET_MAP_STYLE":
       return { ...state, mapStyle: action.payload };
+    case "SET_TRAVEL_MODE":
+      return { ...state, travelMode: action.payload };
     case "SET_VOICE":
       return { ...state, voice: { ...state.voice, ...action.payload } };
     case "SET_UNITS":
@@ -54,9 +58,10 @@ interface SettingsContextValue {
   settings: AppSettings;
   availableStyles: typeof MAP_STYLES;
   setMapStyle: (id: MapStyleId) => void;
+  setTravelMode: (mode: TravelMode) => void;
   setVoice: (voice: Partial<AppSettings["voice"]>) => void;
   setUnits: (units: AppSettings["units"]) => void;
-  setBoolean: (key: keyof Omit<AppSettings, "mapStyle" | "voice" | "units">, value: boolean) => void;
+  setBoolean: (key: keyof Omit<AppSettings, "mapStyle" | "travelMode" | "voice" | "units">, value: boolean) => void;
   setNumber: (key: "recalcThresholdMeters" | "recalcThresholdDurationMs", value: number) => void;
   reset: () => void;
   ready: boolean;
@@ -105,9 +110,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, [state]);
 
   const setMapStyle = (id: MapStyleId) => dispatch({ type: "SET_MAP_STYLE", payload: id });
+  const setTravelMode = (mode: TravelMode) => dispatch({ type: "SET_TRAVEL_MODE", payload: mode });
   const setVoice = (voice: Partial<AppSettings["voice"]>) => dispatch({ type: "SET_VOICE", payload: voice });
   const setUnits = (units: AppSettings["units"]) => dispatch({ type: "SET_UNITS", payload: units });
-  const setBoolean = (key: keyof Omit<AppSettings, "mapStyle" | "voice" | "units">, value: boolean) =>
+  const setBoolean = (key: keyof Omit<AppSettings, "mapStyle" | "travelMode" | "voice" | "units">, value: boolean) =>
     dispatch({ type: "SET_BOOL", payload: { key, value } });
   const setNumber = (key: "recalcThresholdMeters" | "recalcThresholdDurationMs", value: number) =>
     dispatch({ type: "SET_NUMBER", payload: { key, value } });
@@ -118,6 +124,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       settings: state,
       availableStyles: MAP_STYLES,
       setMapStyle,
+      setTravelMode,
       setVoice,
       setUnits,
       setBoolean,

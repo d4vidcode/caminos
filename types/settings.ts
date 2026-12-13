@@ -1,3 +1,5 @@
+import type { TravelMode } from "@/types/navigation";
+
 export type MapStyleId =
   | "esri-dark"
   | "esri-light"
@@ -37,6 +39,8 @@ export interface VoiceSettings {
 
 export interface AppSettings {
   mapStyle: MapStyleId;
+  /** Modo de transporte para calcular rutas (se elige en Ajustes). */
+  travelMode: TravelMode;
   voice: VoiceSettings;
   units: "metric" | "imperial";
   autoRecalc: boolean;
@@ -59,6 +63,7 @@ export interface AppSettings {
 
 export const DEFAULT_SETTINGS: AppSettings = {
   mapStyle: "esri-dark",
+  travelMode: "auto",
   voice: {
     enabled: true,
     rate: 1.03,
