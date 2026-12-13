@@ -1,5 +1,5 @@
 /* Caminos service worker: app shell y teselas del mapa en caché. */
-const VERSION = "caminos-v54";
+const VERSION = "caminos-v55";
 const STATIC_CACHE = `${VERSION}-static`;
 const TILE_CACHE = "caminos-tiles-v3";
 // Incluye las zonas offline descargadas por el usuario (Ajustes → Mapa);
@@ -37,9 +37,17 @@ self.addEventListener("install", (event) => {
           cache.add(new Request(url, { cache: "reload" })).catch(() => undefined),
         ),
       );
-      await self.skipWaiting();
+      // Sin skipWaiting: la página muestra «Nueva versión — Recargar» y el
+      // usuario decide cuándo saltar (ver ServiceWorkerRegister).
     })(),
   );
+});
+
+// La página pide el salto a la versión en espera al pulsar «Recargar».
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") {
+    void self.skipWaiting();
+  }
 });
 
 self.addEventListener("activate", (event) => {
