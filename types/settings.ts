@@ -23,6 +23,8 @@ export interface MapStyle {
   name: string;
   description: string;
   url: string;
+  /** URL del estilo MapLibre (OpenFreeMap) si el estilo se renderiza con MapLibre. */
+  maplibreUrl?: string;
   subdomains?: string;
   attribution: string;
   maxNativeZoom: number;
@@ -176,6 +178,7 @@ export const MAP_STYLES: MapStyle[] = [
     // La vista MapLibre (CDN) aplica Liberty + terreno; esta URL ráster es la
     // reserva Leaflet (sin WebGL2 o si el CDN falla) y la miniatura.
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+    maplibreUrl: "https://tiles.openfreemap.org/styles/liberty",
     attribution:
       "© OpenFreeMap | © OpenStreetMap contributors | Terreno: Mapterhorn",
     maxNativeZoom: 19,
@@ -187,6 +190,7 @@ export const MAP_STYLES: MapStyle[] = [
     name: "Inter Bright 3D",
     description: "Claro con edificios en 3D (MapLibre, sin terreno).",
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    maplibreUrl: "https://tiles.openfreemap.org/styles/bright",
     attribution: "© OpenFreeMap | © OpenStreetMap contributors",
     maxNativeZoom: 19,
     maxZoom: 19,
@@ -197,6 +201,7 @@ export const MAP_STYLES: MapStyle[] = [
     name: "Inter Positron",
     description: "Claro y minimalista de MapLibre; deja lucir la ruta.",
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    maplibreUrl: "https://tiles.openfreemap.org/styles/positron",
     attribution: "© OpenFreeMap | © OpenStreetMap contributors",
     maxNativeZoom: 19,
     maxZoom: 19,

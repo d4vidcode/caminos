@@ -16,7 +16,7 @@ import type {
   StyleSpecification,
 } from "maplibre-gl";
 import { useMapStyle } from "@/contexts/SettingsContext";
-import type { MapStyleId } from "@/types/settings";
+import { getMapStyle, type MapStyleId } from "@/types/settings";
 import MapViewInner, { PACE_COLORS, vehicleIcons } from "./MapViewInner";
 
 // Mapa Inter carga MapLibre desde CDN (módulo ESM de unpkg), igual que los
@@ -84,17 +84,21 @@ const SATELLITE_STYLE: StyleSpecification = {
 };
 
 function variantForStyle(id: MapStyleId): MapLibreVariant {
+  // URL del estilo vectorial para esta variante (fuente única en types/settings).
+  const vectorStyle =
+    getMapStyle(id).maplibreUrl ??
+    "https://tiles.openfreemap.org/styles/liberty";
   switch (id) {
     case "inter-bright":
       return {
-        style: "https://tiles.openfreemap.org/styles/bright",
+        style: vectorStyle,
         terrain: false,
         buildings: true,
         watchSource: null,
       };
     case "inter-positron":
       return {
-        style: "https://tiles.openfreemap.org/styles/positron",
+        style: vectorStyle,
         terrain: false,
         buildings: false,
         watchSource: null,
@@ -108,7 +112,7 @@ function variantForStyle(id: MapStyleId): MapLibreVariant {
       };
     default:
       return {
-        style: "https://tiles.openfreemap.org/styles/liberty",
+        style: vectorStyle,
         terrain: true,
         buildings: false,
         watchSource: null,

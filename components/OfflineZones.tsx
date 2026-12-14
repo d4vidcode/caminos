@@ -16,6 +16,7 @@ import {
   getStorageUsage,
   styleAllowsOfflineDownloads,
   tileCountForBounds,
+  zoneZoomsForStyle,
   type ZoneDownloadProgress,
   type ZoneQuality,
 } from "@/utils/zoneDownload";
@@ -64,16 +65,17 @@ export function OfflineZones() {
 
   const zooms = useMemo(
     () =>
-      (QUALITY_OPTIONS.find((option) => option.id === quality)?.zooms ?? []).filter(
-        (zoom) => zoom <= downloadStyle.maxNativeZoom,
+      zoneZoomsForStyle(
+        downloadStyle,
+        QUALITY_OPTIONS.find((option) => option.id === quality)?.zooms ?? [],
       ),
-    [quality, downloadStyle.maxNativeZoom],
+    [quality, downloadStyle],
   );
 
   const totalTiles = selected
     ? tileCountForBounds(selected.bounds, zooms, downloadStyle.maxNativeZoom)
     : 0;
-  const estimatedBytes = estimateZoneBytes(totalTiles);
+  const estimatedBytes = estimateZoneBytes(totalTiles, downloadStyle);
   const tooManyTiles = totalTiles > MAX_ZONE_TILES;
 
   const handleSearch = async () => {
@@ -176,8 +178,8 @@ export function OfflineZones() {
           Descarga los mapas de una ciudad para moverte sin datos en esa zona.
         </p>
         <p className="mt-1 text-xs text-muted">
-          Solo con estilos Esri: otros proveedores (OpenTopoMap, OpenStreetMap)
-          prohíben la descarga masiva de teselas.
+          Estilos Esri e Inter (vectorial, con terreno en Mapa Inter): otros
+          proveedores (OpenTopoMap, OpenStreetMap) prohíben la descarga masiva de teselas.
           {usingFallbackStyle
             ? ` Tu estilo actual (${currentStyle.name}) no lo permite: se descargará con ${downloadStyle.name}.`
             : ""}
