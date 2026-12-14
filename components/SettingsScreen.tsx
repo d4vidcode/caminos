@@ -93,7 +93,12 @@ export function SettingsScreen({
   const spanishVoices = voiceOptions.filter((voice) =>
     voice.lang.toLowerCase().startsWith("es"),
   );
+  const localVoices = spanishVoices.filter((voice) => voice.localService);
+  const networkVoices = spanishVoices.filter((voice) => !voice.localService);
   const storedVoiceURI = settings.voice.voiceURI;
+  const selectedVoice = storedVoiceURI
+    ? voiceOptions.find((voice) => voice.voiceURI === storedVoiceURI)
+    : undefined;
   const storedVoiceMissing =
     storedVoiceURI != null &&
     !voiceOptions.some((voice) => voice.voiceURI === storedVoiceURI);
@@ -386,20 +391,37 @@ export function SettingsScreen({
                           {storedVoiceURI} (guardada, no disponible aquí)
                         </option>
                       ) : null}
-                      {spanishVoices.map((voice) => (
-                        <option key={voice.voiceURI} value={voice.voiceURI}>
-                          {voice.name} · {voice.lang}
-                          {voice.localService ? " · en el dispositivo" : ""}
-                        </option>
-                      ))}
+                      {localVoices.length > 0 ? (
+                        <optgroup label="Locales · sin conexión">
+                          {localVoices.map((voice) => (
+                            <option key={voice.voiceURI} value={voice.voiceURI}>
+                              {voice.name} · {voice.lang} · en el dispositivo
+                            </option>
+                          ))}
+                        </optgroup>
+                      ) : null}
+                      {networkVoices.length > 0 ? (
+                        <optgroup label="De red · necesitan conexión">
+                          {networkVoices.map((voice) => (
+                            <option key={voice.voiceURI} value={voice.voiceURI}>
+                              {voice.name} · {voice.lang} · por red
+                            </option>
+                          ))}
+                        </optgroup>
+                      ) : null}
                     </select>
                     <p className="text-[11px] leading-snug text-muted">
                       {voiceOptions.length === 0
                         ? "Cargando las voces de tu dispositivo…"
                         : spanishVoices.length === 0
                           ? "Este dispositivo no ofrece voces en español: se usará la voz automática."
-                          : "Elige una voz concreta o deja la automática, que selecciona la mejor voz en español de tu dispositivo. Pulsa «Probar voz» para escucharla."}
+                          : "Elige una voz concreta o deja la automática, que prefiere las locales. Las voces locales están en el dispositivo y funcionan sin conexión; las de red se generan online y la necesitan. Pulsa «Probar voz» para escucharla."}
                     </p>
+                    {selectedVoice && !selectedVoice.localService ? (
+                      <p className="text-[11px] leading-snug text-amber-300">
+                        Ojo: la voz elegida es de red; sin conexión no sonará.
+                      </p>
+                    ) : null}
                   </div>
 
                   <button

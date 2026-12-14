@@ -31,6 +31,13 @@ import {
   type RouteMetrics,
 } from "@/utils/geo";
 import { buildVoiceAnnouncement } from "@/utils/maneuvers";
+import {
+  createGpsCadenceState,
+  gpsWatchOptions,
+  nextGpsCadence,
+  type GpsCadence,
+  type GpsCadenceState,
+} from "@/utils/gpsCadence";
 import { formatSpokenDistance } from "@/utils/format";
 
 const VOICE_LEADS = [
@@ -203,6 +210,7 @@ export function useNavigation({
     buildInitialSnapshot(route, metrics),
   );
   const [retryNonce, setRetryNonce] = useState(0);
+  const [gpsCadence, setGpsCadence] = useState<GpsCadence>("normal");
   const wakeLock = useWakeLock(
     keepScreenOn &&
       (snapshot.status === "locating" || snapshot.status === "navigating"),
@@ -231,6 +239,7 @@ export function useNavigation({
 
   const watchIdRef = useRef<number | null>(null);
   const lastFixRef = useRef<LastFix | null>(null);
+  const gpsCadenceStateRef = useRef<GpsCadenceState>(createGpsCadenceState());
   const headingRef = useRef<number>(routeBearingAt(metrics, 0));
   const lastSegmentRef = useRef(0);
   const arrivedRef = useRef(false);
@@ -404,6 +413,12 @@ export function useNavigation({
         speed = previousFix && elapsed > 0 ? moved / elapsed : 0;
       }
       speed = Math.max(0, Math.min(55, speed ?? 0));
+
+      // Cadencia eco del GPS: parado o muy lento de forma sostenida, el watch
+      // se recrea con un maximumAge mayor para espaciar los fixes (batería).
+      const eco = nextGpsCadence(gpsCadenceStateRef.current, speed, now);
+      gpsCadenceStateRef.current = eco.state;
+      if (eco.changed) setGpsCadence(eco.state.cadence);
 
       let heading = fix.heading;
       if (speed > 1.2) {
@@ -822,6 +837,20 @@ export function useNavigation({
     }
   }, [voiceEnabled, cancelQueuedSpeech]);
 
+  // Reinicio explícito (reintentar ubicación): vuelve a la cadencia normal.
+  useEffect(() => {
+    arrivedRef.current = false;
+    lastFixRef.current = null;
+    gpsCadenceStateRef.current = createGpsCadenceState();
+    setGpsCadence("normal");
+    setSnapshot((previous) => ({
+      ...previous,
+      status: "locating",
+      gpsError: null,
+      weakGps: false,
+    }));
+  }, [retryNonce]);
+
   useEffect(() => {
     if (!geolocationSupported()) {
       setSnapshot((previous) => ({
@@ -832,15 +861,6 @@ export function useNavigation({
       }));
       return;
     }
-
-    arrivedRef.current = false;
-    lastFixRef.current = null;
-    setSnapshot((previous) => ({
-      ...previous,
-      status: "locating",
-      gpsError: null,
-      weakGps: false,
-    }));
 
     const watchId = navigator.geolocation.watchPosition(
       handlePosition,
@@ -867,11 +887,7 @@ export function useNavigation({
           gpsError: geolocationErrorMessage(error),
         }));
       },
-      {
-        enableHighAccuracy: true,
-        maximumAge: 1_000,
-        timeout: 20_000,
-      },
+      gpsWatchOptions(gpsCadence),
     );
 
     watchIdRef.current = watchId;
@@ -884,7 +900,7 @@ export function useNavigation({
         watchIdRef.current = null;
       }
     };
-  }, [retryNonce, handlePosition]);
+  }, [retryNonce, handlePosition, gpsCadence]);
 
   useEffect(
     () => () => {
