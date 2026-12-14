@@ -22,6 +22,7 @@ import {
   HistoryIcon,
   HomeIcon,
   NavigationIcon,
+  PencilIcon,
   PinIcon,
   PlusIcon,
   RouteIcon,
@@ -80,6 +81,7 @@ interface PlannerScreenProps {
   onAssignFavorite: (slot: FavoriteSlot) => void;
   onClearFavorite: (slot: FavoriteSlot) => void;
   onAssignFavoritePlace: (slot: FavoriteSlot, place: StoredPlace) => void;
+  onRenameStoredPlace: (place: StoredPlace, newLabel: string) => void;
   onRemoveRecent: (place: StoredPlace) => void;
   onStartNavigation: () => void;
   onDismissError: () => void;
@@ -100,6 +102,7 @@ function FavoriteChip({
   onApply,
   onAssign,
   onClear,
+  onRename,
 }: {
   slotLabel: string;
   place: StoredPlace | null;
@@ -108,6 +111,7 @@ function FavoriteChip({
   onApply: (place: StoredPlace) => void;
   onAssign: () => void;
   onClear: () => void;
+  onRename: () => void;
 }) {
   const timerRef = useRef<number | null>(null);
   const longPressedRef = useRef(false);
@@ -172,14 +176,25 @@ function FavoriteChip({
         {!place ? <PlusIcon className="h-3.5 w-3.5 shrink-0" /> : null}
       </button>
       {editing && place ? (
-        <button
-          type="button"
-          className="flex h-8 w-8 shrink-0 touch-manipulation items-center justify-center rounded-full border border-red-300/30 bg-red-500/10 text-red-200"
-          onClick={onClear}
-          aria-label={`Borrar ${slotLabel}: ${place.label}`}
-        >
-          <CloseIcon className="h-3.5 w-3.5" />
-        </button>
+        <>
+          <button
+            type="button"
+            className="flex h-8 w-8 shrink-0 touch-manipulation items-center justify-center rounded-full border border-neon/30 bg-neon/10 text-neon"
+            onClick={onRename}
+            aria-label={`Renombrar ${slotLabel}: ${place.label}`}
+            title="Renombrar"
+          >
+            <PencilIcon className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            className="flex h-8 w-8 shrink-0 touch-manipulation items-center justify-center rounded-full border border-red-300/30 bg-red-500/10 text-red-200"
+            onClick={onClear}
+            aria-label={`Borrar ${slotLabel}: ${place.label}`}
+          >
+            <CloseIcon className="h-3.5 w-3.5" />
+          </button>
+        </>
       ) : null}
     </span>
   );
@@ -213,6 +228,7 @@ export function PlannerScreen({
   onAssignFavorite,
   onClearFavorite,
   onAssignFavoritePlace,
+  onRenameStoredPlace,
   onRemoveRecent,
   onStartNavigation,
   onDismissError,
@@ -277,6 +293,22 @@ export function PlannerScreen({
   };
   const [showSettings, setShowSettings] = useState(false);
   const [placesEditing, setPlacesEditing] = useState(false);
+  const [renameTarget, setRenameTarget] = useState<StoredPlace | null>(null);
+  const [renameText, setRenameText] = useState("");
+
+  const openRename = (place: StoredPlace) => {
+    setRenameTarget(place);
+    setRenameText(place.label);
+  };
+
+  const saveRename = () => {
+    if (!renameTarget) return;
+    const label = renameText.trim().slice(0, 60);
+    if (label && label !== renameTarget.label) {
+      onRenameStoredPlace(renameTarget, label);
+    }
+    setRenameTarget(null);
+  };
   const [sheetExpanded, setSheetExpanded] = useState(false);
   const [showMapConfirm, setShowMapConfirm] = useState(false);
   const [pendingSelection, setPendingSelection] = useState<"origin" | "destination" | null>(null);
@@ -593,6 +625,9 @@ export function PlannerScreen({
                   onApply={onApplyStoredPlace}
                   onAssign={() => onAssignFavorite("home")}
                   onClear={() => onClearFavorite("home")}
+                  onRename={() => {
+                    if (favorites.home) openRename(favorites.home);
+                  }}
                 />
                 <FavoriteChip
                   slotLabel="Trabajo"
@@ -602,6 +637,9 @@ export function PlannerScreen({
                   onApply={onApplyStoredPlace}
                   onAssign={() => onAssignFavorite("work")}
                   onClear={() => onClearFavorite("work")}
+                  onRename={() => {
+                    if (favorites.work) openRename(favorites.work);
+                  }}
                 />
                 {recents.map((place) => (
                   <span
@@ -627,6 +665,15 @@ export function PlannerScreen({
                     </button>
                     {placesEditing ? (
                       <>
+                        <button
+                          type="button"
+                          className="flex h-8 w-8 shrink-0 touch-manipulation items-center justify-center rounded-full border border-neon/30 bg-neon/10 text-neon"
+                          onClick={() => openRename(place)}
+                          aria-label={`Renombrar ${place.label}`}
+                          title="Renombrar"
+                        >
+                          <PencilIcon className="h-3.5 w-3.5" />
+                        </button>
                         <button
                           type="button"
                           className="flex h-8 w-8 shrink-0 touch-manipulation items-center justify-center rounded-full border border-neon/30 bg-neon/10 text-neon"
@@ -664,7 +711,7 @@ export function PlannerScreen({
               </div>
               <p className="mt-1 hidden text-[10px] leading-snug text-muted min-[400px]:block">
                 {placesEditing
-                  ? "Editando: toca Casa o Trabajo para guardar el destino actual, la ✕ roja lo borra y los iconos guardan un reciente como favorito."
+                  ? "Editando: toca Casa o Trabajo para guardar el destino actual, el lápiz renombra, la ✕ roja lo borra y los iconos guardan un reciente como favorito."
                   : "Toca un favorito o reciente para ir. Mantén pulsado Casa o Trabajo para guardar el destino actual; Editar borra y asigna favoritos."}
               </p>
             </div>
@@ -898,6 +945,76 @@ export function PlannerScreen({
                   </Button>
                 </div>
               </div>
+            </Card>
+          </div>
+        </div>
+      ) : null}
+
+      {renameTarget ? (
+        <div className="fixed inset-0 z-40 pointer-events-none">
+          <div className="absolute left-4 right-4 top-20 md:left-1/2 md:top-24 md:-translate-x-1/2 md:w-[90%] md:max-w-md pointer-events-auto">
+            <Card className="border-neon/40 bg-ink-950/95 shadow-panel">
+              <form
+                className="p-4"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  saveRename();
+                }}
+              >
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <h2 className="text-lg font-extrabold text-white">Renombrar lugar</h2>
+                  <Button
+                    type="button"
+                    onPress={() => setRenameTarget(null)}
+                    variant="ghost"
+                    size="sm"
+                    aria-label="Cancelar renombrar"
+                    className="h-11 w-11 shrink-0 rounded-lg text-muted hover:text-white hover:bg-white/10"
+                  >
+                    <XIcon className="h-5 w-5" />
+                  </Button>
+                </div>
+                <label
+                  htmlFor="caminos-rename-input"
+                  className="mb-1 block text-[11px] font-bold uppercase tracking-[0.18em] text-muted"
+                >
+                  Nombre guardado
+                </label>
+                <input
+                  id="caminos-rename-input"
+                  value={renameText}
+                  onChange={(event) => setRenameText(event.target.value)}
+                  maxLength={60}
+                  autoFocus
+                  autoComplete="off"
+                  className="h-12 w-full rounded-xl border border-ink-line bg-ink-850 px-3 text-[16px] font-medium text-white outline-none focus:border-neon/70"
+                />
+                <p className="mt-1.5 truncate text-xs text-muted">
+                  Antes: {renameTarget.label}
+                </p>
+                <div className="mt-4 flex gap-2">
+                  <Button
+                    type="button"
+                    onPress={() => setRenameTarget(null)}
+                    variant="outline"
+                    className="min-h-[48px] flex-1 rounded-xl font-bold"
+                  >
+                    Cancelar
+                  </Button>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    isDisabled={
+                      !renameText.trim() ||
+                      renameText.trim() === renameTarget.label
+                    }
+                    className="min-h-[48px] flex-1 rounded-xl font-extrabold active:scale-[0.99]"
+                  >
+                    <CheckIcon className="mr-1.5 inline h-5 w-5" />
+                    Guardar
+                  </Button>
+                </div>
+              </form>
             </Card>
           </div>
         </div>

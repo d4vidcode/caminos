@@ -546,6 +546,35 @@ function NavigationAppInner() {
     showToast(`${slotLabel} guardado`, { description: place.label });
   };
 
+  const handleRenameStoredPlace = (place: StoredPlace, newLabel: string) => {
+    const label = newLabel.trim().slice(0, 60);
+    if (!label) return;
+    const key = placeKey(place);
+
+    setFavorites((previous) => {
+      const next: Favorites = {
+        home:
+          previous.home && placeKey(previous.home) === key
+            ? { ...previous.home, label }
+            : previous.home,
+        work:
+          previous.work && placeKey(previous.work) === key
+            ? { ...previous.work, label }
+            : previous.work,
+      };
+      saveFavorites(next);
+      return next;
+    });
+    setRecents((previous) => {
+      const next = previous.map((item) =>
+        placeKey(item) === key ? { ...item, label } : item,
+      );
+      saveRecents(next);
+      return next;
+    });
+    showToast("Lugar renombrado", { description: label });
+  };
+
   const handleRemoveRecent = (place: StoredPlace) => {
     setRecents((previous) => {
       const next = previous.filter(
@@ -694,6 +723,7 @@ function NavigationAppInner() {
           onAssignFavorite={handleAssignFavorite}
           onClearFavorite={handleClearFavorite}
           onAssignFavoritePlace={handleAssignFavoritePlace}
+          onRenameStoredPlace={handleRenameStoredPlace}
           onRemoveRecent={handleRemoveRecent}
           onStartNavigation={handleStartNavigation}
           onDismissError={() => setError(null)}

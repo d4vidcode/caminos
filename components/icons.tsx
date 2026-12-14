@@ -13,6 +13,7 @@ import {
   MapPin,
   Navigation,
   Palette,
+  Pencil,
   Pill,
   Plus,
   RefreshCw,
@@ -56,6 +57,7 @@ export const ShareIcon = Share2;
 export const FuelIcon = Fuel;
 export const PillIcon = Pill;
 export const ParkingIcon = SquareParking;
+export const PencilIcon = Pencil;
 
 // Lucide no tiene icono de moto: se conserva el SVG propio con el mismo
 // estilo de trazo (24x24, stroke 2, currentColor).
