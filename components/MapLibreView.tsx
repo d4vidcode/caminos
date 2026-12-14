@@ -13,7 +13,10 @@ import type {
   GeoJSONSource,
   LayerSpecification,
   MapMouseEvent,
+  StyleSpecification,
 } from "maplibre-gl";
+import { useMapStyle } from "@/contexts/SettingsContext";
+import type { MapStyleId } from "@/types/settings";
 import MapViewInner, { PACE_COLORS, vehicleIcons } from "./MapViewInner";
 
 // Mapa Inter carga MapLibre desde CDN (módulo ESM de unpkg), igual que los
@@ -52,7 +55,66 @@ function loadMapLibre(): Promise<MapLibreModule> {
   return maplibrePromise;
 }
 
-const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
+/**
+ * Variantes Inter sobre MapLibre. Solo Liberty lleva terreno + hillshade;
+ * Bright añade edificios 3D por extrusión (sin terreno, o quedarían
+ * enterrados); Satélite es una capa ráster Esri servida por el propio
+ * MapLibre. `watchSource` fija la fuente que vigila el watchdog de carga.
+ */
+interface MapLibreVariant {
+  style: string | StyleSpecification;
+  terrain: boolean;
+  buildings: boolean;
+  watchSource: string | null;
+}
+
+const SATELLITE_STYLE: StyleSpecification = {
+  version: 8,
+  sources: {
+    "caminos-satellite": {
+      type: "raster",
+      tiles: [
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      ],
+      tileSize: 256,
+      attribution: "Esri, Maxar, Earthstar Geographics",
+    },
+  },
+  layers: [{ id: "caminos-satellite-layer", type: "raster", source: "caminos-satellite" }],
+};
+
+function variantForStyle(id: MapStyleId): MapLibreVariant {
+  switch (id) {
+    case "inter-bright":
+      return {
+        style: "https://tiles.openfreemap.org/styles/bright",
+        terrain: false,
+        buildings: true,
+        watchSource: null,
+      };
+    case "inter-positron":
+      return {
+        style: "https://tiles.openfreemap.org/styles/positron",
+        terrain: false,
+        buildings: false,
+        watchSource: null,
+      };
+    case "inter-satellite":
+      return {
+        style: SATELLITE_STYLE,
+        terrain: false,
+        buildings: false,
+        watchSource: "caminos-satellite",
+      };
+    default:
+      return {
+        style: "https://tiles.openfreemap.org/styles/liberty",
+        terrain: true,
+        buildings: false,
+        watchSource: null,
+      };
+  }
+}
 const TERRAIN_TILEJSON = "https://tiles.mapterhorn.com/tilejson.json";
 const DEFAULT_CENTER: LatLng = { lat: 40.4168, lng: -3.7038 };
 const ROUTE_ACCENT = "#3ecf8e";
@@ -170,6 +232,83 @@ function setupTerrain(map: MapLibreMap): string | null {
     // Sin DEM (red/host caído) el mapa sigue plano con el estilo Liberty.
     return null;
   }
+}
+
+function firstVectorSourceId(map: MapLibreMap): string | null {
+  const style = map.getStyle();
+  if (!style) return null;
+  return (
+    Object.entries(style.sources).find(([, source]) => source.type === "vector")?.[0] ??
+    null
+  );
+}
+
+/** Edificios 3D de Bright: extrusiones OpenMapTiles desde z15, antes de las etiquetas. */
+function addBuildings3D(map: MapLibreMap, sourceId: string): void {
+  try {
+    if (map.getLayer("caminos-buildings-3d")) return;
+    const style = map.getStyle();
+    const firstSymbol = style?.layers.find((layer) => layer.type === "symbol")?.id;
+    map.addLayer(
+      {
+        id: "caminos-buildings-3d",
+        type: "fill-extrusion",
+        source: sourceId,
+        "source-layer": "building",
+        minzoom: 15,
+        filter: ["!==", ["get", "hide_3d"], true],
+        paint: {
+          "fill-extrusion-color": [
+            "interpolate",
+            ["linear"],
+            ["get", "render_height"],
+            0,
+            "#d5dbe3",
+            20,
+            "#8fb3e8",
+            60,
+            "#5b8def",
+          ],
+          "fill-extrusion-height": [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            15,
+            0,
+            15.05,
+            ["get", "render_height"],
+          ],
+          "fill-extrusion-base": [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            15,
+            0,
+            15.05,
+            ["get", "render_min_height"],
+          ],
+          "fill-extrusion-opacity": 0.85,
+        },
+      } as unknown as LayerSpecification,
+      firstSymbol,
+    );
+  } catch {
+    // Sin capa de edificios el mapa Bright sigue siendo usable.
+  }
+}
+
+/** Aplica lo propio de cada variante y devuelve la fuente a vigilar. */
+function setupVariant(map: MapLibreMap, variant: MapLibreVariant): string | null {
+  if (variant.watchSource) return variant.watchSource;
+  if (variant.terrain) return setupTerrain(map);
+  try {
+    map.setTerrain(null);
+  } catch {
+    // Sin terreno previo no hay nada que limpiar.
+  }
+  const basemapId = firstVectorSourceId(map);
+  if (variant.buildings && basemapId) addBuildings3D(map, basemapId);
+  return basemapId;
 }
 
 function addLineLayer(
@@ -412,6 +551,10 @@ export default function MapLibreView(props: MapViewProps) {
   });
   const propsRef = useRef(props);
   propsRef.current = props;
+  const { style: mapStyle } = useMapStyle();
+  const variantRef = useRef(variantForStyle(mapStyle.id));
+  variantRef.current = variantForStyle(mapStyle.id);
+  const appliedVariantIdRef = useRef<MapStyleId>(mapStyle.id);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   // Módulo MapLibre cargado desde CDN; el mapa se crea cuando llega.
@@ -477,7 +620,7 @@ export default function MapLibreView(props: MapViewProps) {
     try {
       map = new MapCtor({
         container,
-        style: STYLE_URL,
+        style: variantRef.current.style,
         center: toLngLat(center0),
         zoom: p0.mode === "navigation" ? (p0.zoom ?? 16) : 15,
         pitch: p0.mode === "navigation" ? NAV_PITCH : PLANNING_PITCH,
@@ -581,7 +724,7 @@ export default function MapLibreView(props: MapViewProps) {
       if (!mapRef.current) return;
       readyRef.current = true;
       if (!basemapSourceRef.current) {
-        basemapSourceRef.current = setupTerrain(map);
+        basemapSourceRef.current = setupVariant(map, variantRef.current);
       }
       if (!sourceLoadedRef.current) {
         setDiag("Estilo cargado, cargando teselas…");
@@ -713,6 +856,23 @@ export default function MapLibreView(props: MapViewProps) {
       mapRef.current = null;
     };
   }, [ml]);
+
+  // Cambio de variante con el mapa ya vivo (p. ej. desde Ajustes en el
+  // planificador): setStyle recarga el fondo y `style.load` reaplica
+  // terreno/edificios y las capas de ruta.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    if (appliedVariantIdRef.current === mapStyle.id) return;
+    appliedVariantIdRef.current = mapStyle.id;
+    basemapSourceRef.current = null;
+    sourceLoadedRef.current = false;
+    try {
+      map.setStyle(variantRef.current.style);
+    } catch {
+      setFailed(true);
+    }
+  }, [mapStyle.id, ready]);
 
   useEffect(() => {
     const map = mapRef.current;

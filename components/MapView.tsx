@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useMemo } from "react";
 
 import { useMapStyle } from "@/contexts/SettingsContext";
+import { isMapLibreStyle } from "@/types/settings";
 import type { MapViewProps } from "@/types/map";
 
 function MapLoading() {
@@ -22,7 +23,7 @@ const MapViewInner = dynamic(() => import("./MapViewInner"), {
   loading: MapLoading,
 });
 
-// Mapa Inter (MapLibre desde CDN, terreno 3D) solo con WebGL2; sin WebGL2
+// Estilos Inter (MapLibre desde CDN) solo con WebGL2; sin WebGL2
 // o si el CDN falla, se usa el mapa ráster Leaflet de reserva.
 const MapLibreView = dynamic(() => import("./MapLibreView"), {
   ssr: false,
@@ -41,7 +42,7 @@ function webgl2Available(): boolean {
 export function MapView(props: MapViewProps) {
   const { style } = useMapStyle();
   const hasWebGL2 = useMemo(webgl2Available, []);
-  if (style.id === "mapa-inter" && hasWebGL2) {
+  if (isMapLibreStyle(style.id) && hasWebGL2) {
     return <MapLibreView {...props} />;
   }
   return <MapViewInner {...props} />;

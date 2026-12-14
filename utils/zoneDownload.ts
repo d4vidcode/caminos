@@ -1,4 +1,4 @@
-import type { MapStyle } from "@/types/settings";
+import { isMapLibreStyle, type MapStyle } from "@/types/settings";
 
 /** Debe coincidir con TILE_CACHE en public/sw.js. */
 const TILE_CACHE = "caminos-tiles-v3";
@@ -35,7 +35,7 @@ export const QUALITY_OPTIONS: Array<{
  * Inter es vectorial (MapLibre), así que tampoco aplica.
  */
 export function styleAllowsOfflineDownloads(style: MapStyle): boolean {
-  if (style.id === "mapa-inter") return false;
+  if (isMapLibreStyle(style.id)) return false;
   try {
     return new URL(style.url).hostname.endsWith("arcgisonline.com");
   } catch {

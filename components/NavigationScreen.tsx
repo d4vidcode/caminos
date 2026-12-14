@@ -24,6 +24,7 @@ import {
   routingErrorMessage,
 } from "@/services/valhalla";
 import type { LatLng, RoutePlan } from "@/types/navigation";
+import { isMapLibreStyle } from "@/types/settings";
 import { formatAccuracy } from "@/utils/format";
 import { prefetchRouteTiles } from "@/utils/tilePrefetch";
 import { Button, Modal } from "@heroui/react";
@@ -157,7 +158,7 @@ export function NavigationScreen({
   const badgeSquash =
     style.id === "neon-violet"
       ? Math.cos((48 * Math.PI) / 180)
-      : style.id === "mapa-inter" && hasWebGL2
+      : isMapLibreStyle(style.id) && hasWebGL2
         ? Math.cos((65 * Math.PI) / 180)
         : 1;
   const voiceEnabled = settings.voice.enabled;

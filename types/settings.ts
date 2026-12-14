@@ -9,6 +9,9 @@ export type MapStyleId =
   | "vice-city"
   | "neon-violet"
   | "mapa-inter"
+  | "inter-bright"
+  | "inter-positron"
+  | "inter-satellite"
   | "osm-standard"
   | "opentopo"
   | "cyclosm"
@@ -180,6 +183,37 @@ export const MAP_STYLES: MapStyle[] = [
     previewColor: "#e8eae4",
   },
   {
+    id: "inter-bright",
+    name: "Inter Bright 3D",
+    description: "Claro con edificios en 3D (MapLibre, sin terreno).",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+    attribution: "© OpenFreeMap | © OpenStreetMap contributors",
+    maxNativeZoom: 19,
+    maxZoom: 19,
+    previewColor: "#eef1ee",
+  },
+  {
+    id: "inter-positron",
+    name: "Inter Positron",
+    description: "Claro y minimalista de MapLibre; deja lucir la ruta.",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    attribution: "© OpenFreeMap | © OpenStreetMap contributors",
+    maxNativeZoom: 19,
+    maxZoom: 19,
+    previewColor: "#f7f7f7",
+  },
+  {
+    id: "inter-satellite",
+    name: "Inter Satélite",
+    description: "Imagen aérea Esri sobre MapLibre, con zoom e inclinación 3D.",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    attribution:
+      "Esri, Maxar, Earthstar Geographics | © OpenStreetMap contributors",
+    maxNativeZoom: 19,
+    maxZoom: 19,
+    previewColor: "#39433a",
+  },
+  {
     id: "osm-standard",
     name: "OpenStreetMap",
     description: "El mapa clásico de OSM, claro y muy detallado.",
@@ -240,6 +274,18 @@ export const MAP_STYLES: MapStyle[] = [
 
 export function getMapStyle(id: MapStyleId): MapStyle {
   return MAP_STYLES.find((s) => s.id === id) ?? MAP_STYLES[0];
+}
+
+/** Estilos que se renderizan con MapLibre (CDN) si hay WebGL2. */
+export const MAPLIBRE_STYLE_IDS: MapStyleId[] = [
+  "mapa-inter",
+  "inter-bright",
+  "inter-positron",
+  "inter-satellite",
+];
+
+export function isMapLibreStyle(id: MapStyleId): boolean {
+  return MAPLIBRE_STYLE_IDS.includes(id);
 }
 
 /**

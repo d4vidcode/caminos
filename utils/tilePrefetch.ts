@@ -1,5 +1,5 @@
 import type { LatLng } from "@/types/navigation";
-import type { MapStyle } from "@/types/settings";
+import { isMapLibreStyle, type MapStyle } from "@/types/settings";
 
 /** Debe coincidir con TILE_CACHE en public/sw.js. */
 const TILE_CACHE = "caminos-tiles-v3";
@@ -141,7 +141,7 @@ export async function prefetchRouteTiles(
 ): Promise<void> {
   const shapes = Array.isArray(shape[0]) ? (shape as LatLng[][]) : [shape as LatLng[]];
   const usable = shapes.filter((item) => item.length >= 2);
-  if (shouldSkipPrefetch() || usable.length === 0) return;
+  if (shouldSkipPrefetch() || usable.length === 0 || isMapLibreStyle(style.id)) return;
 
   let alreadyCached = new Set<string>();
   try {
